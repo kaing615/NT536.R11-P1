@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "puzzles": {
+    "directory_torn": {
+      "unlockAfterMs": 45000,
+      "tiers": [
+        {
+          "level": 1,
+          "text": "Văn phòng có vài chỗ trông khác thường."
+        },
+        {
+          "level": 2,
+          "text": "Thử nhìn dưới và sau các vật nhỏ trên bàn."
+        },
+        {
+          "level": 3,
+          "text": "Còn mảnh giấy chưa nhặt — nhìn vòng sáng.",
+          "highlightHotspots": ["hs_scrap_keyboard", "hs_scrap_mug", "hs_scrap_frame"]
+        }
+      ]
+    }
+  }
+}

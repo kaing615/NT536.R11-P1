@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "startPage": "page_title",
+  "pages": [
+    {
+      "id": "page_title",
+      "stage": "title",
+      "title": "Tiêu đề",
+      "transitionIn": "fade",
+      "preloadNext": ["page_intro"],
+      "panels": [
+        {
+          "id": "title_main",
+          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "background": {
+            "desktop": "/assets/art/pages/title.webp",
+            "mobile": "/assets/art/pages/title_m.webp"
+          },
+          "hotspots": [
+            {
+              "id": "hs_start",
+              "label": "Bắt đầu",
+              "shape": { "kind": "rect", "rect": { "x": 35, "y": 70, "w": 30, "h": 10 } },
+              "action": { "type": "start_game" }
+            },
+            {
+              "id": "hs_continue",
+              "label": "Tiếp tục",
+              "shape": { "kind": "rect", "rect": { "x": 35, "y": 82, "w": 30, "h": 8 } },
+              "action": { "type": "continue" },
+              "when": { "flagsAll": ["hasSave"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "page_intro",
+      "stage": "intro",
+      "title": "Truyện mở màn",
+      "sequenceDialogueId": "intro_sequence",
+      "transitionIn": "panel-slide",
+      "onSequenceEnd": { "type": "goto", "pageId": "page_office", "stage": "office" },
+      "preloadNext": ["page_office"],
+      "panels": [
+        {
+          "id": "p1",
+          "frame": { "x": 2, "y": 3, "w": 47, "h": 45 },
+          "background": {
+            "desktop": "/assets/art/pages/intro_1.webp",
+            "mobile": "/assets/art/pages/intro_1_m.webp"
+          },
+          "revealWithLine": 0,
+          "bubbles": [
+            {
+              "id": "b_p1",
+              "speaker": "BẠN",
+              "text": "Thêm mười phút nữa thôi.",
+              "style": "think",
+              "anchor": { "x": 70, "y": 18 }
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "frame": { "x": 51, "y": 3, "w": 47, "h": 45 },
+          "clipPath": "polygon(4% 0, 100% 0, 100% 100%, 0 100%)",
+          "background": {
+            "desktop": "/assets/art/pages/intro_2.webp",
+            "mobile": "/assets/art/pages/intro_2_m.webp"
+          },
+          "revealWithLine": 1,
+          "sfxLetters": [
+            {
+              "id": "sfx_ram",
+              "text": "RẦM!",
+              "anchor": { "x": 55, "y": 40 },
+              "anim": "shake"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "frame": { "x": 2, "y": 51, "w": 47, "h": 46 },
+          "background": {
+            "desktop": "/assets/art/pages/intro_3.webp",
+            "mobile": "/assets/art/pages/intro_3_m.webp"
+          },
+          "revealWithLine": 2,
+          "bubbles": [
+            {
+              "id": "b_p3",
+              "speaker": "ORION",
+              "text": "Hai mươi hai giờ bốn mươi bảy…",
+              "style": "orion",
+              "anchor": { "x": 50, "y": 78 }
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "frame": { "x": 51, "y": 51, "w": 47, "h": 46 },
+          "background": {
+            "desktop": "/assets/art/pages/intro_4.webp",
+            "mobile": "/assets/art/pages/intro_4_m.webp"
+          },
+          "revealWithLine": 3,
+          "bubbles": [
+            {
+              "id": "b_p4",
+              "speaker": "BẠN",
+              "text": "Phải tìm cách thôi.",
+              "style": "say",
+              "anchor": { "x": 28, "y": 22 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "page_office",
+      "stage": "office",
+      "title": "Văn phòng — tầng 7",
+      "transitionIn": "flip",
+      "preloadNext": [],
+      "panels": [
+        {
+          "id": "office_wide",
+          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "background": {
+            "desktop": "/assets/art/pages/office_hub.webp",
+            "mobile": "/assets/art/pages/office_hub_m.webp"
+          },
+          "props": [
+            {
+              "id": "prop_phone",
+              "src": "/assets/art/props/phone.webp",
+              "rect": { "x": 12, "y": 58, "w": 14, "h": 18 },
+              "z": 2
+            },
+            {
+              "id": "prop_keyboard",
+              "src": "/assets/art/props/keyboard.webp",
+              "rect": { "x": 28, "y": 62, "w": 22, "h": 10 },
+              "z": 2
+            },
+            {
+              "id": "prop_mug",
+              "src": "/assets/art/props/mug.webp",
+              "rect": { "x": 52, "y": 55, "w": 8, "h": 12 },
+              "z": 2
+            },
+            {
+              "id": "prop_frame",
+              "src": "/assets/art/props/photo_frame.webp",
+              "rect": { "x": 64, "y": 48, "w": 10, "h": 14 },
+              "z": 2
+            }
+          ],
+          "hotspots": [
+            {
+              "id": "hs_phone",
+              "label": "Điện thoại bàn",
+              "shape": { "kind": "rect", "rect": { "x": 12, "y": 58, "w": 14, "h": 18 } },
+              "action": { "type": "dialogue", "dialogueId": "office_phone_locked" },
+              "highlightProp": "prop_phone"
+            },
+            {
+              "id": "hs_window",
+              "label": "Cửa sổ",
+              "shape": { "kind": "rect", "rect": { "x": 70, "y": 8, "w": 26, "h": 36 } },
+              "action": { "type": "dialogue", "dialogueId": "office_window" }
+            },
+            {
+              "id": "hs_door_main",
+              "label": "Cửa thoát hiểm",
+              "shape": { "kind": "rect", "rect": { "x": 42, "y": 18, "w": 16, "h": 32 } },
+              "action": { "type": "dialogue", "dialogueId": "door_main_locked" }
+            },
+            {
+              "id": "hs_door_side",
+              "label": "Cửa phụ",
+              "shape": { "kind": "rect", "rect": { "x": 2, "y": 22, "w": 10, "h": 40 } },
+              "action": { "type": "dialogue", "dialogueId": "door_side_locked" },
+              "when": { "flagsNone": ["directory_complete"] }
+            },
+            {
+              "id": "hs_scrap_keyboard",
+              "label": "Mảnh giấy dưới bàn phím",
+              "shape": { "kind": "rect", "rect": { "x": 30, "y": 68, "w": 10, "h": 6 } },
+              "action": { "type": "pickup", "itemId": "scrap_a" },
+              "when": { "flagsNone": ["got_scrap_a"] },
+              "highlightProp": "prop_keyboard"
+            },
+            {
+              "id": "hs_scrap_mug",
+              "label": "Mảnh giấy trong cốc",
+              "shape": { "kind": "rect", "rect": { "x": 52, "y": 55, "w": 8, "h": 12 } },
+              "action": { "type": "pickup", "itemId": "scrap_b" },
+              "when": { "flagsNone": ["got_scrap_b"] },
+              "highlightProp": "prop_mug"
+            },
+            {
+              "id": "hs_scrap_frame",
+              "label": "Mảnh giấy sau khung ảnh",
+              "shape": {
+                "kind": "polygon",
+                "points": [
+                  { "x": 64, "y": 48 },
+                  { "x": 74, "y": 48 },
+                  { "x": 74, "y": 62 },
+                  { "x": 64, "y": 62 }
+                ]
+              },
+              "action": { "type": "pickup", "itemId": "scrap_c" },
+              "when": { "flagsNone": ["got_scrap_c"] },
+              "highlightProp": "prop_frame"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

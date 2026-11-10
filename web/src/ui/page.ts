@@ -1,0 +1,183 @@
+import type { Game } from "@/engine/game";
+import { evalCondition } from "@/engine/conditions";
+import { getDialogue } from "@/engine/scene-loader";
+import type { HotspotDef, PanelDef } from "@/engine/types";
+import { applyTransition } from "./transitions";
+import { renderOverlayBubble } from "./bubble";
+
+function pct(n: number): string {
+  return `${n}%`;
+}
+
+function shapeStyle(hs: HotspotDef): string {
+  if (hs.shape.kind === "rect") {
+    const r = hs.shape.rect;
+    return `left:${pct(r.x)};top:${pct(r.y)};width:${pct(r.w)};height:${pct(r.h)};`;
+  }
+  // polygon → bounding box + clip-path
+  const xs = hs.shape.points.map((p) => p.x);
+  const ys = hs.shape.points.map((p) => p.y);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const maxX = Math.max(...xs);
+  const maxY = Math.max(...ys);
+  const clip = hs.shape.points
+    .map((p) => `${((p.x - minX) / (maxX - minX || 1)) * 100}% ${((p.y - minY) / (maxY - minY || 1)) * 100}%`)
+    .join(", ");
+  return `left:${pct(minX)};top:${pct(minY)};width:${pct(maxX - minX)};height:${pct(maxY - minY)};clip-path:polygon(${clip});`;
+}
+
+function renderPanel(
+  panel: PanelDef,
+  game: Game,
+  lineIndex: number,
+  showHotspotOutline: boolean,
+): HTMLElement {
+  const el = document.createElement("article");
+  el.className = "comic-panel";
+  el.dataset.panelId = panel.id;
+  const f = panel.frame;
+  el.style.left = pct(f.x);
+  el.style.top = pct(f.y);
+  el.style.width = pct(f.w);
+  el.style.height = pct(f.h);
+  if (panel.clipPath) el.style.clipPath = panel.clipPath;
+
+  const mobile = window.matchMedia("(max-width: 720px)").matches;
+  const bg = mobile && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
+  const img = document.createElement("img");
+  img.className = "panel-bg";
+  img.src = bg;
+  img.alt = "";
+  img.decoding = "async";
+  img.loading = "lazy";
+  el.append(img);
+
+  for (const prop of panel.props ?? []) {
+    const p = document.createElement("img");
+    p.className = "panel-prop";
+    p.src = prop.src;
+    p.alt = "";
+    p.dataset.propId = prop.id;
+    p.style.left = pct(prop.rect.x);
+    p.style.top = pct(prop.rect.y);
+    p.style.width = pct(prop.rect.w);
+    p.style.height = pct(prop.rect.h);
+    p.style.zIndex = String(prop.z ?? 2);
+    el.append(p);
+  }
+
+  // Intro: ẩn panel chưa tới dòng
+  if (typeof panel.revealWithLine === "number" && lineIndex < panel.revealWithLine) {
+    el.classList.add("is-hidden");
+  } else if (typeof panel.revealWithLine === "number") {
+    el.classList.add("is-revealed");
+  }
+
+  for (const sfx of panel.sfxLetters ?? []) {
+    if (typeof panel.revealWithLine === "number" && lineIndex < panel.revealWithLine) continue;
+    const s = document.createElement("span");
+    s.className = `sfx-letter sfx-${sfx.anim ?? "pop"}`;
+    s.textContent = sfx.text;
+    s.style.left = pct(sfx.anchor.x);
+    s.style.top = pct(sfx.anchor.y);
+    el.append(s);
+  }
+
+  const hintHl = String(game.save.flags.hintHighlight ?? "").split(",").filter(Boolean);
+
+  for (const hs of panel.hotspots ?? []) {
+    if (!evalCondition(hs.when, game.save)) continue;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hotspot";
+    btn.dataset.hotspotId = hs.id;
+    btn.setAttribute("aria-label", hs.label);
+    btn.title = hs.label;
+    btn.setAttribute("style", shapeStyle(hs));
+    if (showHotspotOutline || hintHl.includes(hs.id)) btn.classList.add("outline");
+    btn.addEventListener("focus", () => {
+      if (hs.highlightProp) {
+        el.querySelector(`[data-prop-id="${hs.highlightProp}"]`)?.classList.add("is-lit");
+      }
+    });
+    btn.addEventListener("blur", () => {
+      el.querySelectorAll(".panel-prop.is-lit").forEach((n) => n.classList.remove("is-lit"));
+    });
+    btn.addEventListener("mouseenter", () => {
+      if (hs.highlightProp) {
+        el.querySelector(`[data-prop-id="${hs.highlightProp}"]`)?.classList.add("is-lit");
+      }
+    });
+    btn.addEventListener("mouseleave", () => {
+      if (document.activeElement !== btn) {
+        el.querySelectorAll(".panel-prop.is-lit").forEach((n) => n.classList.remove("is-lit"));
+      }
+    });
+    btn.addEventListener("click", () => game.runAction(hs.action));
+    el.append(btn);
+  }
+
+  return el;
+}
+
+export function renderPageView(
+  mount: HTMLElement,
+  game: Game,
+  opts: { showHotspotOutline: boolean },
+): void {
+  const page = game.getPage();
+  if (!page) {
+    mount.textContent = "Thiếu trang";
+    return;
+  }
+
+  const stage = document.createElement("div");
+  stage.className = "page-stage";
+  stage.dataset.pageId = page.id;
+
+  const board = document.createElement("div");
+  board.className = "page-board";
+  board.setAttribute("role", "main");
+  board.setAttribute("aria-label", page.title);
+
+  const seqLines = page.sequenceDialogueId ? getDialogue(page.sequenceDialogueId) : [];
+  const lineIndex =
+    game.activeDialogueId === page.sequenceDialogueId
+      ? game.activeLine
+      : page.sequenceDialogueId
+        ? game.save.lineIndex
+        : 99;
+
+  for (const panel of page.panels) {
+    board.append(renderPanel(panel, game, lineIndex, opts.showHotspotOutline));
+  }
+
+  const overlay = document.createElement("div");
+  overlay.className = "dialogue-layer";
+  overlay.dataset.dialogue = "1";
+
+  if (game.activeDialogueId) {
+    const lines = getDialogue(game.activeDialogueId);
+    const line = lines[game.activeLine];
+    if (line) {
+      renderOverlayBubble(overlay, line, game.save.settings.fontScale);
+      if (line.sfxLetter) {
+        const sfx = document.createElement("span");
+        sfx.className = "sfx-letter sfx-pop sfx-overlay";
+        sfx.textContent = line.sfxLetter;
+        overlay.append(sfx);
+      }
+    }
+  } else if (page.sequenceDialogueId && seqLines.length && game.save.stage === "intro") {
+    // Chưa mở overlay — auto mở sequence
+    game.activeDialogueId = page.sequenceDialogueId;
+    game.activeLine = game.save.lineIndex;
+    const line = seqLines[game.activeLine];
+    if (line) renderOverlayBubble(overlay, line, game.save.settings.fontScale);
+  }
+
+  stage.append(board, overlay);
+  mount.replaceChildren(stage);
+  void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
+}

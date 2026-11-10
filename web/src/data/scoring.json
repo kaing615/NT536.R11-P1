@@ -1,0 +1,13 @@
+{
+  "baseStars": 3,
+  "penalties": {
+    "hintUsed": 0.35,
+    "fail": 0.25,
+    "skip": 0.75,
+    "perMinutes": 8
+  },
+  "thresholds": {
+    "three": 2.5,
+    "two": 1.25
+  }
+}

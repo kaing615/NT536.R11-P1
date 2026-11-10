@@ -1,0 +1,183 @@
+/* ORION comic game — navy / teal / orange accent, graphic-novel UI */
+:root {
+  --ink: #0a0e14;
+  --panel: #121822;
+  --line: #1e2a3a;
+  --fog: #d7dde8;
+  --fog-dim: #8b97a8;
+  --teal: #2a6f7a;
+  --teal-bright: #3d9aaa;
+  --orange: #e08a3c;
+  --orange-dim: #a86428;
+  --alarm: #d9534f;
+  --font: "Segoe UI", "Be Vietnam Pro", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-scale: 1;
+  --touch: 44px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  font-size: calc(1rem * var(--font-scale));
+  line-height: 1.45;
+  color: var(--fog);
+  background: radial-gradient(ellipse at 20% 0%, #152033, var(--ink) 55%);
+}
+
+html[data-high-contrast="1"] {
+  --fog: #f4f7fb;
+  --fog-dim: #c5cedb;
+  --line: #4a5d75;
+}
+
+html[data-reduced-motion="1"] *,
+html[data-reduced-motion="1"] *::before,
+html[data-reduced-motion="1"] *::after {
+  animation: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--orange);
+  color: #111;
+  padding: 0.5rem 0.75rem;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+.btn {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fog);
+  font: inherit;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--orange);
+  border-color: var(--orange-dim);
+  color: #1a1008;
+  font-weight: 650;
+}
+.btn-danger {
+  border-color: var(--alarm);
+  color: var(--alarm);
+}
+
+.a11y-warn {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(5, 8, 12, 0.92);
+}
+.a11y-warn[hidden] {
+  display: none;
+}
+.a11y-card {
+  width: min(28rem, 100%);
+  padding: 1.35rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  display: grid;
+  gap: 0.85rem;
+}
+.a11y-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.a11y-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  color: var(--fog-dim);
+}
+
+.game-root {
+  min-height: 100vh;
+}
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 1rem;
+}
+.modal-card {
+  width: min(26rem, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1.1rem;
+  display: grid;
+  gap: 0.65rem;
+}
+.modal-card label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+
+.debug-panel {
+  position: fixed;
+  right: 0.5rem;
+  bottom: 4.5rem;
+  width: min(18rem, 92vw);
+  max-height: 50vh;
+  overflow: auto;
+  z-index: 60;
+  background: #0c121c;
+  border: 1px solid var(--teal);
+  padding: 0.6rem;
+  font-size: 0.8rem;
+}
+.debug-panel pre {
+  white-space: pre-wrap;
+  font-size: 0.7rem;
+}

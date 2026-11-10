@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "dialogues": {
+    "intro_sequence": [
+      {
+        "id": "intro_1",
+        "speaker": "BẠN",
+        "text": "Thêm mười phút nữa thôi.",
+        "style": "think",
+        "panelId": "p1"
+      },
+      {
+        "id": "intro_2",
+        "speaker": "SFX",
+        "text": "Cả tầng tắt phụt. Chỉ còn đèn đỏ khẩn cấp.",
+        "style": "say",
+        "panelId": "p2",
+        "sfxLetter": "RẦM!"
+      },
+      {
+        "id": "intro_3",
+        "speaker": "ORION",
+        "text": "Hai mươi hai giờ bốn mươi bảy. Hệ thống an ninh Orion đã kích hoạt khóa toàn bộ.",
+        "style": "orion",
+        "panelId": "p3"
+      },
+      {
+        "id": "intro_4a",
+        "speaker": "ORION",
+        "text": "Các đường dây nội bộ vẫn hoạt động. Cửa thoát hiểm chỉ mở bằng mật mã ba chữ số.",
+        "style": "orion",
+        "panelId": "p4"
+      },
+      {
+        "id": "intro_4b",
+        "speaker": "BẠN",
+        "text": "Phải tìm cách thôi.",
+        "style": "say",
+        "panelId": "p4"
+      }
+    ],
+    "office_window": [
+      {
+        "id": "win_1",
+        "speaker": "BẠN",
+        "text": "Mưa lớn quá, cửa cuốn kín hết rồi.",
+        "style": "say"
+      }
+    ],
+    "office_phone_locked": [
+      {
+        "id": "ph_1",
+        "speaker": "BẠN",
+        "text": "Điện thoại bàn còn sáng… nhưng danh bạ đâu rồi?",
+        "style": "think"
+      }
+    ],
+    "scrap_found": [
+      {
+        "id": "sc_1",
+        "speaker": "BẠN",
+        "text": "Một mảnh giấy xé dở… có mấy con số.",
+        "style": "say"
+      }
+    ],
+    "door_main_locked": [
+      {
+        "id": "dm_1",
+        "speaker": "ORION",
+        "text": "Cửa thoát hiểm yêu cầu mật mã. Hãy thu thập manh mối trước.",
+        "style": "orion"
+      }
+    ],
+    "door_side_locked": [
+      {
+        "id": "ds_1",
+        "speaker": "BẠN",
+        "text": "Cửa phụ khóa. Có lẽ cần danh bạ nội bộ trước.",
+        "style": "think"
+      }
+    ]
+  }
+}
