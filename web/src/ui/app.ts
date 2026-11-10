@@ -1,7 +1,7 @@
 import { Game } from "@/engine/game";
 import { loadSave } from "@/engine/save";
 import { getPuzzle, type PuzzleId } from "@/puzzles";
-import { mountPhonePanel } from "@/phone";
+import { mountPhonePanel, PhoneController } from "@/phone";
 import { mountDoorKeypad } from "@/door/keypad";
 import { renderHud } from "./hud";
 import { renderPageView } from "./page";
@@ -11,6 +11,8 @@ import { mountEndingOverlay } from "./ending";
 
 export function mountApp(root: HTMLElement): Game {
   const game = new Game();
+  const phone = new PhoneController();
+  game.phone = phone;
 
   // Luôn mở ở title; Tiếp tục khôi phục từ localStorage (không ghi đè disk)
   const disk = loadSave();
@@ -29,6 +31,25 @@ export function mountApp(root: HTMLElement): Game {
   }
   game.applySettingsPatch({});
 
+  // Bridge → endings (113 / door)
+  phone.addHooks({
+    onBridgeEnd: (result) => {
+      if (result === "WIN") game.goEnding("win");
+      else if (result === "ALARM") game.goEnding("alarm");
+      else game.goEnding("police");
+    },
+    onDoorWrong: (triesLeft) => {
+      game.save.flags.door_tries = triesLeft;
+      game.persist();
+      game.announce(`Còn ${triesLeft} lần`);
+    },
+    onClipStart: (clip) => {
+      // Giai đoạn D: phụ đề theo clip
+      game.announce(`♪ ${clip}`);
+    },
+    announce: (m) => game.announce(m),
+  });
+
   const shell = document.createElement("div");
   shell.className = "app-shell";
   const pageMount = document.createElement("div");
@@ -43,6 +64,36 @@ export function mountApp(root: HTMLElement): Game {
   root.append(shell);
 
   let disposeOverlay: (() => void) | null = null;
+  let phoneBootstrapped = false;
+
+  const ensurePhone = async (isNewGame: boolean) => {
+    if (phoneBootstrapped && !isNewGame) return;
+    phoneBootstrapped = true;
+    await phone.bootstrap({
+      isNewGame,
+      alreadyResetFlag: Boolean(game.save.flags.ast_reset_done),
+    });
+    if (phone.didResetAstDb()) {
+      game.save.flags.ast_reset_done = true;
+      game.persist();
+    }
+  };
+
+  // Hook start/continue
+  const origStart = game.startNewGame.bind(game);
+  game.startNewGame = () => {
+    origStart();
+    phoneBootstrapped = false;
+    void phone.dispose().then(() => {
+      phoneBootstrapped = false;
+      void ensurePhone(true);
+    });
+  };
+  const origContinue = game.continueGame.bind(game);
+  game.continueGame = () => {
+    origContinue();
+    void ensurePhone(false);
+  };
 
   const paintOverlay = () => {
     disposeOverlay?.();
@@ -76,17 +127,32 @@ export function mountApp(root: HTMLElement): Game {
     }
 
     if (game.overlay === "phone") {
+      void ensurePhone(false);
       disposeOverlay = mountPhonePanel(overlayHost, {
         save: game.save,
+        controller: phone,
         announce: (m) => game.announce(m),
-        playLocal: (src) => game.playLocal(src),
-        onEmergency113: () => game.goEnding("police"),
+        onEmergency113: () => {
+          // SIP sẽ phát ending; offline cũng fire END POLICE
+          if (phone.mode === "offline") game.goEnding("police");
+          // sip: chờ bridge END hoặc timeout
+          window.setTimeout(() => {
+            if (game.save.stage !== "ending_police") game.goEnding("police");
+          }, 2500);
+        },
         onClose: () => game.closeOverlay(),
+        onExtHeard: (ext) => {
+          if (ext === "101") game.save.flags.heard101 = true;
+          if (ext === "102") game.save.flags.heard102 = true;
+          if (ext === "103") game.save.flags.heard103 = true;
+          game.persist();
+        },
       });
       return;
     }
 
     if (game.overlay === "door") {
+      void ensurePhone(false);
       disposeOverlay = mountDoorKeypad(overlayHost, {
         announce: (m) => game.announce(m),
         playLocal: (src) => game.playLocal(src),
@@ -98,6 +164,7 @@ export function mountApp(root: HTMLElement): Game {
         onWin: () => game.goEnding("win"),
         onAlarm: () => game.goEnding("alarm"),
         onClose: () => game.closeOverlay(),
+        phone,
       });
       return;
     }
@@ -125,6 +192,12 @@ export function mountApp(root: HTMLElement): Game {
   game.subscribe(paint);
   paint();
   void game.preloadForPage(game.save.pageId);
+
+  // Offline khi mất mạng
+  window.addEventListener("offline", () => {
+    phone.forceOffline("Mất kết nối mạng");
+    game.announce("Chế độ ngoại tuyến — tiến trình được giữ");
+  });
 
   window.addEventListener("keydown", (ev) => {
     if (ev.key === " " || ev.key === "Enter") {
@@ -156,7 +229,9 @@ export function mountApp(root: HTMLElement): Game {
   })();
 
   if (import.meta.env.DEV) {
-    (window as unknown as { __ORION_GAME__?: Game }).__ORION_GAME__ = game;
+    (window as unknown as { __ORION_GAME__?: Game; __ORION_PHONE__?: PhoneController }).__ORION_GAME__ =
+      game;
+    (window as unknown as { __ORION_PHONE__?: PhoneController }).__ORION_PHONE__ = phone;
   }
 
   return game;

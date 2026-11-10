@@ -7,7 +7,7 @@ import { getDialogue, getPage, pageAssetUrls, preloadUrls } from "./scene-loader
 import { clearSave, loadSave, newSave, unlockStage, writeSave } from "./save";
 import { canEnterStage, finishIntro, goToStage, openEnding } from "./state-machine";
 import { applySkipRewards, getPuzzle, type PuzzleId } from "@/puzzles";
-
+import type { PhoneController } from "@/phone/controller";
 
 export type GameListener = () => void;
 
@@ -15,6 +15,8 @@ export type OverlayKind = "puzzle" | "phone" | "door" | "ending" | null;
 
 export class Game {
   save: SaveData;
+  /** Giai đoạn C — gắn từ app.ts */
+  phone: PhoneController | null = null;
   /** Thoại overlay hiện tại */
   activeDialogueId: string | null = null;
   activeLine = 0;

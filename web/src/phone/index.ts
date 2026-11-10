@@ -1,105 +1,187 @@
 import ui from "@/data/ui-strings.json";
 import type { SaveData } from "@/engine/types";
+import { PhoneController } from "./controller";
+import type { PhoneLcdState } from "./types";
 
-export type PhoneHandlers = {
+export { PhoneController } from "./controller";
+export type { PhoneLcdState, PhoneMode } from "./types";
+
+export type PhonePanelHandlers = {
   save: SaveData;
+  controller: PhoneController;
   announce: (msg: string) => void;
   onEmergency113: () => void;
   onClose: () => void;
-  playLocal: (src: string) => void;
+  /** Gọi xong ext — cập nhật flag heard* phía game nếu muốn */
+  onExtHeard?: (ext: string) => void;
 };
 
-const EXTS: Array<{
-  ext: string;
-  label: string;
-  unlockFlag?: string;
-  audio: (save: SaveData) => string;
-}> = [
-  {
-    ext: "101",
-    label: "101 Bảo vệ",
-    unlockFlag: "phone_101",
-    audio: () => "/assets/audio/guard_clue1.wav",
-  },
-  {
-    ext: "102",
-    label: "102 Kho lưu trữ",
-    unlockFlag: "phone_102",
-    audio: () => "/assets/audio/archive_clue2.wav",
-  },
-  {
-    ext: "103",
-    label: "103 M.",
-    unlockFlag: "phone_103",
-    audio: (save) =>
-      save.flags.heard101
-        ? "/assets/audio/friend_clue3.wav"
-        : "/assets/audio/friend_refuse.wav",
-  },
+const DIRECTORY: Array<{ ext: string; label: string; unlock: keyof SaveData["flags"] | string }> = [
+  { ext: "101", label: "101 Bảo vệ", unlock: "phone_101" },
+  { ext: "102", label: "102 Kho lưu trữ", unlock: "phone_102" },
+  { ext: "103", label: "103 M.", unlock: "phone_103" },
 ];
 
-/** Panel điện thoại bàn — Giai đoạn B: Nghe thử WAV local; 113 → KẾT 3. */
-export function mountPhonePanel(root: HTMLElement, h: PhoneHandlers): () => void {
+function lcdLabel(state: PhoneLcdState): string {
+  const map: Record<PhoneLcdState, string> = {
+    idle: "Sẵn sàng",
+    connecting: "Đang kết nối…",
+    registering: "Đăng ký…",
+    ready: "Sẵn sàng",
+    dialing: "Đang gọi…",
+    ringing: "Đổ chuông…",
+    talking: "Đang nói chuyện",
+    ended: "Kết thúc",
+    offline: "Ngoại tuyến",
+    error: "Lỗi",
+  };
+  return map[state] || state;
+}
+
+/** Giao diện điện thoại bàn truyện tranh — Giai đoạn C. */
+export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () => void {
   const wrap = document.createElement("div");
-  wrap.className = "puzzle-shell phone-panel";
+  wrap.className = "puzzle-shell phone-panel phone-comic";
   wrap.innerHTML = `
     <header class="puzzle-head">
       <h2>${ui.phone.title}</h2>
       <button type="button" class="btn" data-close>${ui.puzzle.close}</button>
     </header>
-    <p class="puzzle-help">${ui.phone.offline}</p>
-    <ul class="phone-list"></ul>
-    <button type="button" class="btn btn-danger phone-113" data-113>${ui.phone.emergency}</button>
+    <p class="phone-mode-label" data-mode hidden>Chế độ ngoại tuyến</p>
+    <div class="phone-body">
+      <div class="phone-lcd">
+        <div class="phone-lcd-status" data-lcd-status>Sẵn sàng</div>
+        <div class="phone-lcd-msg" data-lcd-msg aria-live="polite"></div>
+        <canvas class="phone-wave" width="220" height="36" aria-hidden="true"></canvas>
+        <div class="phone-lcd-digits" data-digits></div>
+      </div>
+      <audio data-remote-audio playsinline></audio>
+      <div class="phone-quick" data-quick></div>
+      <div class="phone-pad" role="group" aria-label="Bàn phím số">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "*", 0, "#"]
+          .map((k) => `<button type="button" class="btn door-key" data-digit="${k}">${k}</button>`)
+          .join("")}
+      </div>
+      <div class="phone-actions">
+        <button type="button" class="btn btn-primary" data-call>${ui.phone.call}</button>
+        <button type="button" class="btn" data-hangup>${ui.phone.hangup}</button>
+        <button type="button" class="btn btn-danger" data-113>${ui.phone.emergency}</button>
+      </div>
+    </div>
   `;
   root.append(wrap);
-  const list = wrap.querySelector(".phone-list")!;
 
-  for (const row of EXTS) {
-    const locked = row.unlockFlag ? !h.save.flags[row.unlockFlag] : false;
-    const li = document.createElement("li");
-    li.className = "phone-row";
-    const callBtn = document.createElement("button");
-    callBtn.type = "button";
-    callBtn.className = "btn btn-primary";
-    callBtn.textContent = `${ui.phone.call} ${row.ext}`;
-    callBtn.disabled = locked;
-    callBtn.title = locked ? ui.phone.locked : row.label;
+  const statusEl = wrap.querySelector("[data-lcd-status]")!;
+  const msgEl = wrap.querySelector("[data-lcd-msg]")!;
+  const digitsEl = wrap.querySelector("[data-digits]")!;
+  const modeEl = wrap.querySelector<HTMLElement>("[data-mode]")!;
+  const audioEl = wrap.querySelector<HTMLAudioElement>("[data-remote-audio]")!;
+  const canvas = wrap.querySelector<HTMLCanvasElement>(".phone-wave")!;
+  const quick = wrap.querySelector("[data-quick]")!;
 
-    const listenBtn = document.createElement("button");
-    listenBtn.type = "button";
-    listenBtn.className = "btn";
-    listenBtn.textContent = ui.phone.listen;
-    listenBtn.disabled = locked;
+  let buffer = "";
 
-    const label = document.createElement("span");
-    label.textContent = locked ? `${row.label} (${ui.phone.locked})` : row.label;
+  const playSfx = (name: "key" | "ring" | "pickup" | "hangup" | "dial") => {
+    const a = new Audio(`/assets/audio/sfx/${name}.wav`);
+    a.volume = h.save.settings.volSfx;
+    void a.play().catch(() => undefined);
+  };
 
-    const play = () => {
-      const src = row.audio(h.save);
-      h.playLocal(src);
-      if (row.ext === "101") h.save.flags.heard101 = true;
-      if (row.ext === "102") h.save.flags.heard102 = true;
-      if (row.ext === "103" && h.save.flags.heard101) h.save.flags.heard103 = true;
-      h.announce(`${ui.phone.listen} ${row.ext}`);
-    };
+  const unsub = h.controller.addHooks({
+    setLcd: (state, message, offline) => {
+      statusEl.textContent = lcdLabel(state);
+      msgEl.textContent = message;
+      modeEl.hidden = !offline;
+      wrap.classList.toggle("is-offline", offline);
+    },
+    setWaveStream: (stream) => {
+      if (stream) h.controller.getWave().attach(stream, audioEl, canvas);
+      else h.controller.getWave().detach();
+    },
+    playFileOnWave: (url) => h.controller.getWave().playFile(url, audioEl, canvas),
+    playSfx,
+    announce: h.announce,
+  });
 
-    callBtn.addEventListener("click", play);
-    listenBtn.addEventListener("click", play);
-    li.append(label, callBtn, listenBtn);
-    list.append(li);
+  for (const row of DIRECTORY) {
+    const locked = !h.save.flags[row.unlock as string];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn phone-speed";
+    btn.textContent = row.label;
+    btn.disabled = locked;
+    btn.title = locked ? ui.phone.locked : row.label;
+    btn.addEventListener("click", async () => {
+      buffer = row.ext;
+      digitsEl.textContent = buffer;
+      playSfx("key");
+      await h.controller.callExt(row.ext);
+      h.onExtHeard?.(row.ext);
+    });
+    quick.append(btn);
   }
 
-  wrap.querySelector("[data-113]")?.addEventListener("click", () => {
-    // Không hỏi xác nhận — thẳng KẾT 3
-    h.playLocal("/assets/audio/ending3_police.wav");
+  wrap.querySelectorAll<HTMLButtonElement>("[data-digit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playSfx("key");
+      if (buffer.length >= 4) return;
+      buffer += btn.dataset.digit!;
+      digitsEl.textContent = buffer;
+    });
+  });
+
+  wrap.querySelector("[data-call]")?.addEventListener("click", async () => {
+    if (!buffer) {
+      h.announce("Nhập số máy");
+      return;
+    }
+    // Khóa theo tiến trình (chỉ UI game)
+    if (buffer === "101" && !h.save.flags.phone_101) {
+      h.announce(ui.phone.locked);
+      return;
+    }
+    if (buffer === "102" && !h.save.flags.phone_102) {
+      h.announce(ui.phone.locked);
+      return;
+    }
+    if (buffer === "103" && !h.save.flags.phone_103) {
+      h.announce(ui.phone.locked);
+      return;
+    }
+    await h.controller.callExt(buffer);
+    h.onExtHeard?.(buffer);
+  });
+
+  wrap.querySelector("[data-hangup]")?.addEventListener("click", () => {
+    void h.controller.hangup();
+    buffer = "";
+    digitsEl.textContent = "";
+  });
+
+  wrap.querySelector("[data-113]")?.addEventListener("click", async () => {
+    // Không hỏi xác nhận
+    buffer = "113";
+    digitsEl.textContent = "113";
+    await h.controller.callExt("113");
     h.onEmergency113();
   });
 
   wrap.querySelector("[data-close]")?.addEventListener("click", () => h.onClose());
-  return () => wrap.remove();
+
+  // Reflect current mode
+  if (h.controller.mode === "offline") {
+    modeEl.hidden = false;
+    wrap.classList.add("is-offline");
+    statusEl.textContent = lcdLabel("offline");
+  }
+
+  return () => {
+    unsub();
+    wrap.remove();
+  };
 }
 
-/** Stub giữ API cũ */
+/** @deprecated */
 export function openPhoneStub(announce: (msg: string) => void): void {
   announce("Dùng nút Điện thoại trên HUD.");
 }

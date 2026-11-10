@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "gen:placeholders": "node scripts/gen-placeholders.mjs",
     "test:phase-b": "node scripts/phase-b-tests.mjs",
-    "test:playthrough-b": "node scripts/playthrough-b.mjs"
+    "test:playthrough-b": "node scripts/playthrough-b.mjs",
+    "test:phase-c": "node scripts/phase-c-tests.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.14.0",
@@ -24,5 +25,8 @@
     "typescript": "5.6.3",
     "typescript-eslint": "8.14.0",
     "vite": "5.4.11"
+  },
+  "dependencies": {
+    "sip.js": "0.21.2"
   }
 }

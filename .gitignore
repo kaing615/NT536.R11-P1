@@ -1,6 +1,7 @@
 .env
 accounts.csv
-web/public/accounts.json
+# accounts.json được commit cho demo lớp (rủi ro credential — xem docs/PHASE_C.md)
+# web/public/accounts.json
 asterisk/conf/pjsip_users.conf
 asterisk/conf/pjsip_transports.conf
 asterisk/runtime/pjsip_transports.conf

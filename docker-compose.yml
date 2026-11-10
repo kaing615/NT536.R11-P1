@@ -61,6 +61,28 @@ services:
     networks:
       - orion-net
 
+  account-lease:
+    build:
+      context: ./services/account-lease
+      dockerfile: Dockerfile
+    image: orion-account-lease:1.0.0
+    container_name: orion-account-lease
+    restart: unless-stopped
+    environment:
+      LEASE_PORT: "8790"
+      LEASE_TTL_MS: "90000"
+      LEASE_TOKEN: ${LEASE_TOKEN:-}
+      LEASE_CORS: ${LEASE_CORS:-*}
+    ports:
+      - "127.0.0.1:8790:8790"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    networks:
+      - orion-net
+
   event-bridge:
     build:
       context: ./services/event-bridge

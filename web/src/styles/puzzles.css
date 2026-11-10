@@ -261,7 +261,77 @@
   min-height: 3rem;
 }
 
-/* Phone */
+/* Phone comic */
+.phone-comic .phone-body {
+  display: grid;
+  gap: 0.65rem;
+}
+.phone-mode-label {
+  margin: 0 0 0.4rem;
+  padding: 0.35rem 0.55rem;
+  background: #3a2a10;
+  border: 1px solid var(--orange-dim);
+  color: var(--orange);
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+.phone-mode-label[hidden] {
+  display: none;
+}
+.phone-lcd {
+  padding: 0.65rem 0.75rem;
+  border: 2px solid #1a3a22;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #0c1a12, #050805);
+  font-family: var(--mono);
+  color: #7dffa0;
+  min-height: 6.5rem;
+}
+.phone-lcd-status {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.phone-lcd-msg {
+  min-height: 2.2em;
+  font-size: 0.9rem;
+  margin: 0.25rem 0;
+}
+.phone-wave {
+  width: 100%;
+  height: 36px;
+  display: block;
+  background: #0a1a12;
+}
+.phone-lcd-digits {
+  margin-top: 0.35rem;
+  font-size: 1.35rem;
+  letter-spacing: 0.2em;
+  min-height: 1.4em;
+}
+.phone-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.phone-speed {
+  flex: 1 1 8rem;
+}
+.phone-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+.phone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.phone-comic.is-offline .phone-lcd {
+  border-color: var(--orange-dim);
+  color: #ffd08a;
+}
 .phone-list {
   list-style: none;
   margin: 0 0 0.75rem;
@@ -277,9 +347,6 @@
   padding: 0.5rem;
   border: 1px solid var(--line);
   background: #0c121c;
-}
-.phone-row span {
-  flex: 1 1 8rem;
 }
 .phone-113 {
   width: 100%;

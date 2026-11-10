@@ -42,8 +42,10 @@
     "call": "Gọi",
     "hangup": "Cúp",
     "locked": "Số này chưa mở khóa",
-    "offline": "Chế độ nghe local (chưa Asterisk)",
-    "emergency": "113"
+    "offline": "Chế độ ngoại tuyến",
+    "emergency": "113",
+    "connecting": "Đang kết nối…",
+    "ready": "Sẵn sàng"
   },
   "ending": {
     "stars": "Sao",
