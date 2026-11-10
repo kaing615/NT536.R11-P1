@@ -42,3 +42,11 @@ rồi mới để SIP.js kết nối WSS.
 PJSIP không có allow_guest (đó là chan_sip). An toàn tương đương:
 không tạo endpoint anonymous; AMI/ARI disabled; context=escape;
 không trunk / không Dial() ra ngoài; max_contacts=1.
+
+DevOps (skill devops-engineer)
+-------------------------------
+- CI: .github/workflows/ci-asterisk.yml (build + Trivy CRITICAL/HIGH + smoke REGISTER)
+- Resource limits + log rotate trong docker-compose.yml
+- Runbook rollback: docs/RUNBOOK.md
+- Local gần-CI: ./scripts/ci-local.sh
+- Rollback nhanh: git checkout <good> && docker compose up -d --build --force-recreate

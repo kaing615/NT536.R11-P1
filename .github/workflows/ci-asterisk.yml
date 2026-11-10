@@ -1,0 +1,95 @@
+# CI hạ tầng Orion Escape — build, scan, smoke (không deploy production)
+name: ci-asterisk
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-asterisk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE_NAME: orion-escape-asterisk:20.21.0
+  EXTERNAL_IP: 127.0.0.1
+  TLS_SAN_IP: 127.0.0.1
+  TLS_SAN_DNS: localhost
+
+jobs:
+  build-scan-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Prepare runtime secrets (ephemeral — không commit)
+        run: |
+          cp .env.example .env
+          ./scripts/gen-accounts.sh
+          ./scripts/gen-certs.sh 127.0.0.1 localhost
+          test -f asterisk/conf/pjsip_users.conf
+          test -f asterisk/keys/asterisk.crt
+
+      - name: Build image
+        run: docker compose build
+
+      - name: Trivy vulnerability scan (CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          vuln-type: os,library
+
+      - name: Start stack
+        run: docker compose up -d
+
+      - name: Wait for healthy
+        run: |
+          for i in $(seq 1 40); do
+            st=$(docker inspect --format '{{.State.Health.Status}}' orion-asterisk || echo missing)
+            echo "health=$st"
+            if [ "$st" = "healthy" ]; then exit 0; fi
+            if [ "$st" = "unhealthy" ]; then docker logs orion-asterisk | tail -100; exit 1; fi
+            sleep 3
+          done
+          docker logs orion-asterisk | tail -100
+          exit 1
+
+      - name: Smoke — version / transports / endpoints
+        run: |
+          docker compose exec -T asterisk asterisk -rx "core show version" | tee /tmp/ast-version.txt
+          grep -q "Asterisk 20" /tmp/ast-version.txt
+          docker compose exec -T asterisk asterisk -rx "pjsip show transports" | tee /tmp/ast-transports.txt
+          grep -q "transport-udp" /tmp/ast-transports.txt
+          grep -q "transport-wss" /tmp/ast-transports.txt
+          docker compose exec -T asterisk asterisk -rx "pjsip show endpoints" | tee /tmp/ast-endpoints.txt
+          grep -q "Objects found: 40" /tmp/ast-endpoints.txt
+          # chan_sip phải không load
+          ! docker compose exec -T asterisk asterisk -rx "module show like chan_sip" | grep -q "chan_sip.so"
+
+      - name: Smoke — SIP REGISTER sv01
+        run: |
+          SIP_SERVER=127.0.0.1 SIP_CONTACT_IP=127.0.0.1 python3 scripts/sip-register-smoke.py
+          docker compose exec -T asterisk asterisk -rx "pjsip show contacts" | grep -q "sv01"
+
+      - name: Upload smoke logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asterisk-smoke-logs
+          path: |
+            /tmp/ast-*.txt
+          if-no-files-found: ignore
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
