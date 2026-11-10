@@ -220,8 +220,7 @@
               "when": {
                 "flagsAll": ["scraps_ready"],
                 "flagsNone": ["directory_complete"]
-              },
-              "chrome": "cta"
+              }
             }
           ]
         }

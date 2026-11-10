@@ -78,52 +78,106 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
   transform: translateY(-1px);
 }
 
-/* Hotspot: nét amber nhẹ luôn thấy — dễ tìm chỗ bấm */
+/* Hotspot scene: idle trong suốt; hover = sáng vàng + tên (không box) */
 .hotspot {
   position: absolute;
   z-index: 5;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: 4px;
   background: transparent;
   cursor: pointer;
   min-width: 44px;
   min-height: 44px;
   box-shadow: none;
+  overflow: visible;
   transition:
     background-color 140ms var(--ease-out),
-    box-shadow 140ms var(--ease-out),
     filter 140ms var(--ease-out),
     transform var(--press) var(--ease-out);
 }
-/* Không vẽ hộp lúc idle — art sạch; hover mới hiện nét amber */
 .hotspot-glow {
-  box-shadow: none;
   background: transparent;
+  box-shadow: none;
+  filter: none;
 }
 .hotspot-glow:hover,
 .hotspot-glow:focus-visible {
-  background: color-mix(in srgb, var(--amber) 16%, transparent);
-  box-shadow:
-    inset 0 0 0 2px var(--amber),
-    0 0 12px color-mix(in srgb, var(--amber) 30%, transparent);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, #ffc06a 38%, transparent) 0%,
+    color-mix(in srgb, #e8953a 12%, transparent) 55%,
+    transparent 78%
+  );
+  filter: brightness(1.12) saturate(1.15);
   outline: none;
+  box-shadow: none;
 }
 .hotspot:active {
   transform: scale(0.985);
 }
 .hotspot:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
-}
-.hotspot.outline,
-html[data-debug-hotspots="1"] .hotspot {
-  box-shadow: inset 0 0 0 2px var(--teal-bright);
-  background: var(--teal-soft);
-  animation: hotspot-pulse 1.5s var(--ease-out) infinite;
+  outline: none;
 }
 
-/* CTA rõ nét — nền hổ phách, chữ đen */
+/* Tên vật — chữ vàng nổi, không khung box */
+.hotspot-name {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -40%) scale(0.96);
+  z-index: 8;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffe6a8;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  max-width: min(90vw, 18rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow:
+    0 0 12px rgba(232, 149, 58, 0.85),
+    0 1px 0 #05070b,
+    1px 1px 0 #05070b,
+    -1px 1px 0 #05070b,
+    1px -1px 0 #05070b,
+    -1px -1px 0 #05070b;
+  box-shadow: none;
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.hotspot-glow:hover .hotspot-name,
+.hotspot-glow:focus-visible .hotspot-name,
+.hotspot-glow.is-hinted .hotspot-name {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Gợi ý / debug: sáng nhẹ + hiện tên — vẫn không vẽ khung box */
+.hotspot-glow.is-hinted,
+html[data-debug-hotspots="1"] .hotspot-glow {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, #ffc06a 32%, transparent) 0%,
+    transparent 75%
+  );
+  filter: brightness(1.08);
+  animation: hotspot-pulse 1.6s var(--ease-out) infinite;
+}
+html[data-debug-hotspots="1"] .hotspot-glow .hotspot-name {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Title menu: nút hiện sẵn (không phải hotspot scene) */
 .hotspot-cta {
   display: grid;
   place-items: center;
@@ -131,12 +185,6 @@ html[data-debug-hotspots="1"] .hotspot {
   background: linear-gradient(180deg, #f0a84a, var(--amber)) !important;
   color: #1a1008 !important;
   box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.5) !important;
-  transform: none;
-  clip-path: none;
-}
-.hotspot-cta:nth-of-type(even) {
-  transform: none;
-  clip-path: none;
 }
 .hotspot-cta:hover,
 .hotspot-cta:focus-visible {
@@ -149,12 +197,6 @@ html[data-debug-hotspots="1"] .hotspot {
   font-size: clamp(1.05rem, 2.2vw, 1.3rem);
   letter-spacing: 0;
   pointer-events: none;
-}
-[data-hotspot-id="hs_assemble"].hotspot-cta {
-  background: #ffe08a !important;
-}
-[data-hotspot-id="hs_assemble"] .hotspot-cta-label {
-  font-size: clamp(0.9rem, 1.8vw, 1.05rem);
 }
 
 /* Brand title — tấm nền tối để chữ đọc rõ trên art */

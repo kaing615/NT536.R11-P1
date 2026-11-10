@@ -94,15 +94,21 @@ function renderPanel(
     btn.className = chrome === "cta" ? "hotspot hotspot-cta" : "hotspot hotspot-glow";
     btn.dataset.hotspotId = hs.id;
     btn.setAttribute("aria-label", hs.label);
-    btn.title = hs.label;
     btn.setAttribute("style", shapeStyle(hs));
     if (chrome === "cta") {
+      // Title menu: nút hiện sẵn
       const span = document.createElement("span");
       span.className = "hotspot-cta-label";
       span.textContent = hs.label;
       btn.append(span);
+    } else {
+      // Scene: hover sáng vàng + hiện tên (không box)
+      const tag = document.createElement("span");
+      tag.className = "hotspot-name";
+      tag.textContent = hs.label;
+      btn.append(tag);
     }
-    if (showHotspotOutline || hintHl.includes(hs.id)) btn.classList.add("outline");
+    if (showHotspotOutline || hintHl.includes(hs.id)) btn.classList.add("is-hinted");
     btn.addEventListener("focus", () => {
       if (hs.highlightProp) {
         el.querySelector(`[data-prop-id="${hs.highlightProp}"]`)?.classList.add("is-lit");
