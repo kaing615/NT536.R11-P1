@@ -257,11 +257,24 @@ export function createSoftphone(ui) {
       return;
     }
 
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatus("error");
+      renderError(ui.errorBox, ErrorCode.MIC_DENIED, "Trình duyệt không hỗ trợ getUserMedia.");
+      showDemoFallback(true);
+      return;
+    }
+
     setStatus("connecting", "Xin quyền micro + mở WSS…");
     try {
-      await navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then((stream) => {
-        stream.getTracks().forEach((t) => t.stop());
-      });
+      const micPromise = navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const timed = Promise.race([
+        micPromise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Hết thời gian chờ quyền micro (15s).")), 15_000),
+        ),
+      ]);
+      const stream = await timed;
+      stream.getTracks().forEach((t) => t.stop());
     } catch (err) {
       setStatus("error");
       renderError(ui.errorBox, ErrorCode.MIC_DENIED, String(err.message || err));

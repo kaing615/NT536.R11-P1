@@ -31,12 +31,19 @@ export function initNotebook({ a, b, c, clearBtn, hint }) {
     syncHint();
   }
 
-  inputs.forEach((el) => {
-    el.addEventListener("input", () => {
+  function persistFromInputs() {
+    inputs.forEach((el) => {
       el.value = el.value.replace(/\D/g, "").slice(0, 1);
-      write({ a: a.value, b: b.value, c: c.value });
-      syncHint();
     });
+    write({ a: a.value, b: b.value, c: c.value });
+    syncHint();
+  }
+
+  // input + change + blur: một số automation/IME chỉ phát change
+  inputs.forEach((el) => {
+    el.addEventListener("input", persistFromInputs);
+    el.addEventListener("change", persistFromInputs);
+    el.addEventListener("blur", persistFromInputs);
   });
 
   clearBtn.addEventListener("click", () => {
