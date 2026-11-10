@@ -12,6 +12,8 @@ export default defineConfig(({ mode }) => ({
   },
   define: {
     __ORION_DEMO_BUILD__: JSON.stringify(mode === "demo" || isDemo),
+    // Cursor / custom Vite client may reference this; keep empty in local/dev.
+    __WS_TOKEN__: JSON.stringify(process.env.WS_TOKEN ?? ""),
   },
   server: {
     host: true,

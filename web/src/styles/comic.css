@@ -5,14 +5,18 @@
   min-height: calc(100vh - 5.25rem);
 }
 
+/* Khung trang truyện — viền mực cứng, khớp overlay comic */
 .page-stage {
   width: min(1100px, 100%);
-  aspect-ratio: 16 / 10;
+  /* Khớp art desktop 1280×720 — tránh object-fit:cover crop lệch hotspot */
+  aspect-ratio: 16 / 9;
   position: relative;
   background: var(--ink);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
+  border: 3px solid #05070b;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    var(--shadow);
   overflow: hidden;
 }
 
@@ -24,9 +28,9 @@
 .comic-panel {
   position: absolute;
   overflow: hidden;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 70%, #000);
+  border: 2px solid #05070b;
   background: var(--ink-elevated);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 .comic-panel.is-hidden {
   opacity: 0;
@@ -64,22 +68,23 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
   position: absolute;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
   transition:
     filter 160ms var(--ease-out),
     transform 160ms var(--ease-out);
 }
 .panel-prop.is-lit {
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--amber) 70%, transparent)) brightness(1.12);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--amber) 65%, transparent)) brightness(1.1);
   transform: translateY(-1px);
 }
 
+/* Hotspot trong suốt — không “box” đè lên art; chỉ hiện mực khi hover/focus */
 .hotspot {
   position: absolute;
   z-index: 5;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: 1px;
   background: transparent;
   cursor: pointer;
   min-width: 44px;
@@ -87,6 +92,7 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
   transition:
     border-color 120ms var(--ease-out),
     background-color 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
     transform var(--press) var(--ease-out);
 }
 .hotspot:active {
@@ -94,8 +100,9 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
 }
 .hotspot:hover,
 .hotspot:focus-visible {
-  border-color: color-mix(in srgb, var(--amber) 65%, transparent);
-  background: var(--amber-soft);
+  border-color: color-mix(in srgb, var(--amber) 75%, #05070b);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   outline: none;
 }
 .hotspot:focus-visible {
@@ -106,7 +113,7 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
 html[data-debug-hotspots="1"] .hotspot {
   border-color: var(--teal-bright);
   background: var(--teal-soft);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal-bright) 35%, transparent);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   animation: hotspot-pulse 1.5s var(--ease-out) infinite;
 }
 
@@ -118,7 +125,7 @@ html[data-debug-hotspots="1"] .hotspot {
   font-size: clamp(1.25rem, 3vw, 2.1rem);
   letter-spacing: -0.02em;
   color: var(--amber);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
   pointer-events: none;
   transform: translate(-50%, -50%) rotate(-7deg);
 }
@@ -167,35 +174,62 @@ html[data-debug-hotspots="1"] .hotspot {
   margin: 0 auto;
 }
 
+/* Bong bóng thoại giấy — viền mực, không glass */
 .bubble {
-  background: color-mix(in srgb, #f4f1ea 94%, white);
-  color: #171717;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 18px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 2.5px solid #05070b;
+  border-radius: 3px 14px 14px 14px;
   padding: 0.85rem 1.05rem 0.65rem;
-  box-shadow: var(--shadow-soft);
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  bottom: -10px;
+  width: 14px;
+  height: 14px;
+  background: var(--paper);
+  border-right: 2.5px solid #05070b;
+  border-bottom: 2.5px solid #05070b;
+  transform: rotate(45deg);
 }
 .bubble-think {
-  border-radius: 22px;
-  background: #e9eef6;
+  border-radius: 18px;
+  background: #e6ebf2;
+}
+.bubble-think::after {
+  background: #e6ebf2;
+  border-radius: 2px;
 }
 .bubble-orion {
-  background: color-mix(in srgb, var(--ink-elevated) 88%, var(--teal));
+  background: color-mix(in srgb, var(--ink-elevated) 92%, var(--teal));
   color: #b7e7ef;
-  border-color: color-mix(in srgb, var(--teal-bright) 55%, transparent);
-  box-shadow: 0 0 0 1px var(--teal-soft), var(--shadow-soft);
+  border-color: #05070b;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.5);
   font-family: var(--mono);
+}
+.bubble-orion::after {
+  background: color-mix(in srgb, var(--ink-elevated) 92%, var(--teal));
 }
 .bubble-shout {
   background: #ffe6cf;
   font-weight: 700;
+  transform: rotate(-0.6deg);
+}
+.bubble-shout::after {
+  background: #ffe6cf;
 }
 .bubble-speaker {
   display: block;
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 700;
   margin-bottom: 0.28rem;
   color: var(--amber-deep);
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 .bubble-orion .bubble-speaker {
   color: var(--teal-bright);
@@ -210,7 +244,7 @@ html[data-debug-hotspots="1"] .hotspot {
 .bubble-hint {
   margin: 0.45rem 0 0;
   font-size: 0.78rem;
-  color: #666;
+  color: #5a5046;
 }
 
 .page-stage[data-transition="fade"] {
@@ -271,9 +305,10 @@ html[data-debug-hotspots="1"] .hotspot {
 
 @media (max-width: 720px) {
   .page-stage {
-    aspect-ratio: 3 / 4;
-    width: 100%;
-    border-radius: 12px;
+    /* Khớp art mobile 720×1280 */
+    aspect-ratio: 9 / 16;
+    width: min(420px, 100%);
+    border-radius: 2px;
   }
   .page-mount {
     padding: 0.5rem 0.5rem 0.2rem;

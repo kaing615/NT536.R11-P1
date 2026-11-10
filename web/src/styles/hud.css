@@ -3,10 +3,9 @@
   bottom: 0;
   z-index: 40;
   padding: 0.55rem 0.75rem 0.85rem;
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
-  border-top: 1px solid var(--line);
-  backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+  background: color-mix(in srgb, var(--ink) 92%, #0a1018);
+  border-top: 3px solid #05070b;
+  box-shadow: 0 -6px 0 rgba(0, 0, 0, 0.25);
 }
 
 .hud {
@@ -19,25 +18,28 @@
 .hud-btn {
   min-height: var(--touch);
   padding: 0.45rem 0.9rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink-elevated) 75%, transparent);
+  border: 2px solid #05070b;
+  border-radius: var(--radius-control);
+  background: var(--ink-elevated);
   color: var(--fog);
   font: inherit;
   font-size: 0.92rem;
   cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
   transition:
     transform var(--press) var(--ease-out),
     border-color 150ms var(--ease-out),
     color 150ms var(--ease-out),
-    background-color 150ms var(--ease-out);
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
 }
 .hud-btn:hover {
-  border-color: color-mix(in srgb, var(--amber) 50%, var(--line-strong));
+  border-color: color-mix(in srgb, var(--amber) 65%, #05070b);
   color: var(--amber);
 }
 .hud-btn:active {
-  transform: scale(0.97);
+  transform: translate(1px, 1px) scale(0.98);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
 }
 .hud-btn:focus-visible {
   outline: 2px solid var(--amber);
@@ -48,12 +50,19 @@
   margin: 0.65rem auto 0;
   width: min(34rem, 100%);
   padding: 0.95rem 1rem;
-  border: 1px solid var(--line-strong);
+  border: 3px solid #05070b;
   border-radius: var(--radius-sheet);
-  background: var(--panel);
-  backdrop-filter: blur(20px) saturate(150%);
+  background: var(--panel-solid);
   box-shadow: var(--shadow-soft);
   animation: sheet-in 0.28s var(--ease-out);
+  position: relative;
+}
+.hud-panel::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(232, 149, 58, 0.14);
+  pointer-events: none;
 }
 .hud-panel h2 {
   margin: 0 0 0.55rem;
@@ -92,21 +101,32 @@
   align-items: center;
   min-height: var(--touch);
   padding: 0.3rem 0.65rem;
-  border: 1px solid var(--line);
+  border: 2px solid #05070b;
   border-radius: var(--radius-control);
-  background: var(--ink-elevated);
-  color: inherit;
+  background: var(--paper);
+  color: var(--paper-ink);
   cursor: pointer;
+  font-weight: 650;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  transform: rotate(-0.8deg);
   transition:
     transform var(--press) var(--ease-out),
     border-color 150ms var(--ease-out);
 }
+.inv-item:nth-child(2n) {
+  transform: rotate(0.7deg);
+}
 .inv-item:active {
-  transform: scale(0.97);
+  transform: scale(0.97) rotate(0deg);
 }
 .inv-item:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+.inv-item img {
+  width: 1.6rem;
+  height: 1.6rem;
+  object-fit: contain;
 }
 .inv-desc {
   margin: 0.6rem 0 0;
@@ -130,10 +150,11 @@
   text-align: center;
   font-size: 1.3rem;
   font-family: var(--mono);
-  background: var(--ink-elevated);
-  border: 1px solid var(--line-strong);
+  background: #050805;
+  border: 2px solid #05070b;
   border-radius: var(--radius-control);
-  color: var(--amber);
+  color: var(--lcd);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
   transition: border-color 150ms var(--ease-out);
 }
 .note-digits input:focus-visible {
