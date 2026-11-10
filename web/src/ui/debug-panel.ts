@@ -12,7 +12,10 @@ export function mountDebugPanel(game: Game, host: HTMLElement): () => void {
     </label>
     <button type="button" data-dbg="goto">Nhảy trang</button>
     <button type="button" data-dbg="scrap">+ 3 mảnh giấy</button>
-    <button type="button" data-dbg="flag">Flag directory_complete</button>
+    <button type="button" data-dbg="flags-win">Flags → cửa</button>
+    <button type="button" data-dbg="end-win">KẾT 1</button>
+    <button type="button" data-dbg="end-alarm">KẾT 2</button>
+    <button type="button" data-dbg="end-police">KẾT 3</button>
     <label><input type="checkbox" data-dbg="hs"/> Outline hotspot</label>
     <pre data-dbg="state"></pre>
   `;
@@ -32,9 +35,11 @@ export function mountDebugPanel(game: Game, host: HTMLElement): () => void {
       {
         stage: game.save.stage,
         page: game.save.pageId,
+        overlay: game.overlay,
         line: game.activeLine,
         inv: game.save.inventory,
         flags: game.save.flags,
+        endings: game.save.endingsOpened,
       },
       null,
       2,
@@ -53,10 +58,27 @@ export function mountDebugPanel(game: Game, host: HTMLElement): () => void {
     game.debugSetFlag("got_scrap_a", true);
     game.debugSetFlag("got_scrap_b", true);
     game.debugSetFlag("got_scrap_c", true);
+    game.debugSetFlag("scraps_ready", true);
   });
-  panel.querySelector('[data-dbg="flag"]')?.addEventListener("click", () => {
-    game.debugSetFlag("directory_complete", true);
+  panel.querySelector('[data-dbg="flags-win"]')?.addEventListener("click", () => {
+    for (const k of [
+      "directory_complete",
+      "cctv_complete",
+      "terminal_complete",
+      "cables_complete",
+      "phone_101",
+      "phone_102",
+      "phone_103",
+      "heard101",
+    ]) {
+      game.debugSetFlag(k, true);
+    }
   });
+  panel.querySelector('[data-dbg="end-win"]')?.addEventListener("click", () => game.goEnding("win"));
+  panel.querySelector('[data-dbg="end-alarm"]')?.addEventListener("click", () => game.goEnding("alarm"));
+  panel.querySelector('[data-dbg="end-police"]')?.addEventListener("click", () =>
+    game.goEnding("police"),
+  );
 
   const hs = panel.querySelector<HTMLInputElement>('[data-dbg="hs"]')!;
   hs.addEventListener("change", () => {

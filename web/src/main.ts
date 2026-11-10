@@ -1,6 +1,8 @@
 import "./styles/main.css";
 import "./styles/comic.css";
 import "./styles/hud.css";
+import "./styles/puzzles.css";
+
 import { mountApp } from "./ui/app";
 import { loadSave, writeSave } from "./engine/save";
 
@@ -13,8 +15,10 @@ function initA11yGate(): Promise<void> {
       resolve();
       return;
     }
-    // Đã xác nhận trong session
-    if (sessionStorage.getItem("orion.a11yOk") === "1") {
+    // Debug / agent: bỏ cổng cảnh báo để nghiệm thu tự động
+    const qs = new URLSearchParams(location.search);
+    if (qs.has("debug") || qs.has("skipA11y") || sessionStorage.getItem("orion.a11yOk") === "1") {
+      sessionStorage.setItem("orion.a11yOk", "1");
       gate.hidden = true;
       resolve();
       return;

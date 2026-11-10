@@ -55,11 +55,35 @@
         "style": "think"
       }
     ],
+    "office_phone_ready": [
+      {
+        "id": "ph_r1",
+        "speaker": "BẠN",
+        "text": "Danh bạ nội bộ! 100 Cửa chính, 101 Bảo vệ, 102 Kho, 103 «M.»",
+        "style": "say"
+      }
+    ],
     "scrap_found": [
       {
         "id": "sc_1",
         "speaker": "BẠN",
         "text": "Một mảnh giấy xé dở… có mấy con số.",
+        "style": "say"
+      }
+    ],
+    "scraps_ready": [
+      {
+        "id": "sr_1",
+        "speaker": "BẠN",
+        "text": "Đủ ba mảnh rồi. Ghép lại trên bàn xem sao.",
+        "style": "think"
+      }
+    ],
+    "directory_done": [
+      {
+        "id": "dd_1",
+        "speaker": "BẠN",
+        "text": "Danh bạ nội bộ! … «M.» — cửa phụ sang phòng bảo vệ mở rồi.",
         "style": "say"
       }
     ],
@@ -77,6 +101,165 @@
         "speaker": "BẠN",
         "text": "Cửa phụ khóa. Có lẽ cần danh bạ nội bộ trước.",
         "style": "think"
+      }
+    ],
+    "stage_locked": [
+      {
+        "id": "sl_1",
+        "speaker": "ORION",
+        "text": "Khu vực này chưa mở khóa. Hãy hoàn thành manh mối trước.",
+        "style": "orion"
+      }
+    ],
+    "guard_enter": [
+      {
+        "id": "ge_1",
+        "speaker": "BẠN",
+        "text": "Phòng bảo vệ… màn hình CCTV còn sáng.",
+        "style": "say"
+      }
+    ],
+    "cctv_done": [
+      {
+        "id": "cd_1",
+        "speaker": "BẠN",
+        "text": "Chú Khải đã để thứ gì đó trong ngăn tủ số ba!",
+        "style": "say"
+      },
+      {
+        "id": "cd_2",
+        "speaker": "BẠN",
+        "text": "Gọi số một-không-một xem sao.",
+        "style": "think"
+      }
+    ],
+    "archive_enter": [
+      {
+        "id": "ae_1",
+        "speaker": "BẠN",
+        "text": "Kho lưu trữ. Terminal cũ vẫn chạy.",
+        "style": "say"
+      }
+    ],
+    "terminal_done": [
+      {
+        "id": "td_1",
+        "speaker": "ORION",
+        "text": "ĐĂNG NHẬP THÀNH CÔNG. TRUY XUẤT HỒ SƠ SỰ CỐ: ĐƯỜNG DÂY 102 ĐÃ MỞ.",
+        "style": "orion"
+      }
+    ],
+    "hacker_enter": [
+      {
+        "id": "he_1",
+        "speaker": "BẠN",
+        "text": "Phòng kỹ thuật — bảng nối dây tắt nguồn.",
+        "style": "say"
+      }
+    ],
+    "cables_done": [
+      {
+        "id": "cb_1",
+        "speaker": "SFX",
+        "text": "Đèn nguồn sáng.",
+        "style": "say",
+        "sfxLetter": "BÍP!"
+      },
+      {
+        "id": "cb_2",
+        "speaker": "BẠN",
+        "text": "Điện thoại có điện rồi. Số một-không-ba.",
+        "style": "say"
+      }
+    ],
+    "door_enter": [
+      {
+        "id": "de_1",
+        "speaker": "ORION",
+        "text": "Quý khách có ba lần nhập mật mã.",
+        "style": "orion"
+      }
+    ],
+    "door_wrong": [
+      {
+        "id": "dw_1",
+        "speaker": "SFX",
+        "text": "Tín hiệu từ chối.",
+        "style": "say",
+        "sfxLetter": "TÚT-TÚT!"
+      },
+      {
+        "id": "dw_2",
+        "speaker": "ORION",
+        "text": "Mật mã không chính xác.",
+        "style": "orion"
+      }
+    ],
+    "ending_win": [
+      {
+        "id": "ew_1",
+        "speaker": "ORION",
+        "text": "Mật mã chính xác. Chúc quý khách một đêm bình yên.",
+        "style": "orion"
+      },
+      {
+        "id": "ew_2",
+        "speaker": "BẠN",
+        "text": "Cửa mở… mình thoát rồi.",
+        "style": "say"
+      },
+      {
+        "id": "ew_3",
+        "speaker": "BẠN",
+        "text": "Sao vẫn thấy lạnh ở gáy vậy?",
+        "style": "think"
+      },
+      {
+        "id": "ew_4",
+        "speaker": "SFX",
+        "text": "Điện thoại bàn trong văn phòng trống reo lên.",
+        "style": "say",
+        "sfxLetter": "RING…"
+      }
+    ],
+    "ending_alarm": [
+      {
+        "id": "ea_1",
+        "speaker": "ORION",
+        "text": "Ba lần xác thực thất bại. Lực lượng an ninh đang đến vị trí của quý khách.",
+        "style": "orion"
+      },
+      {
+        "id": "ea_2",
+        "speaker": "BẠN",
+        "text": "Không… hết lượt rồi.",
+        "style": "say"
+      },
+      {
+        "id": "ea_3",
+        "speaker": "SFX",
+        "text": "Đèn đỏ nhấp nháy. Bước chân ngoài hành lang.",
+        "style": "say"
+      }
+    ],
+    "ending_police": [
+      {
+        "id": "ep_1",
+        "speaker": "CẢNH SÁT",
+        "text": "Anh ở yên đó. Tòa nhà đang báo động đột nhập.",
+        "style": "shout"
+      },
+      {
+        "id": "ep_2",
+        "speaker": "BẠN",
+        "text": "Khoan! Tôi bị kẹt!",
+        "style": "shout"
+      },
+      {
+        "id": "ep_3",
+        "speaker": "ORION",
+        "text": "Cuộc gọi khẩn cấp đã được ghi nhận.",
+        "style": "orion"
       }
     ]
   }

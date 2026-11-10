@@ -1,0 +1,55 @@
+{
+  "puzzle": {
+    "hint": "Gợi ý",
+    "skip": "Bỏ qua câu đố",
+    "close": "Đóng",
+    "confirm": "Xác nhận",
+    "clear": "Xóa",
+    "win": "Đã giải xong!",
+    "wrong": "Chưa đúng — thử lại."
+  },
+  "directory": {
+    "title": "Danh bạ bị xé",
+    "help": "Kéo 3 mảnh vào đúng ô (Tab chọn mảnh, mũi tên + Enter đặt).",
+    "slotA": "Ô A",
+    "slotB": "Ô B",
+    "slotC": "Ô C"
+  },
+  "cctv": {
+    "title": "Dòng thời gian CCTV",
+    "help": "Sắp 4 khung theo giờ tăng dần.",
+    "locker": "Mở ngăn tủ số 3",
+    "needOrder": "Sắp xếp đúng trước khi mở tủ."
+  },
+  "terminal": {
+    "title": "Mật khẩu terminal",
+    "prompt": "Tên người trực ca đêm?",
+    "ok": "ĐĂNG NHẬP THÀNH CÔNG. TRUY XUẤT HỒ SƠ SỰ CỐ: ĐƯỜNG DÂY 102 ĐÃ MỞ.",
+    "listen101": "Nghe lại tin nhắn bảo vệ (local)"
+  },
+  "cables": {
+    "title": "Nối dây",
+    "help": "Nối đầu trái–phải cùng màu (và cùng ký hiệu)."
+  },
+  "door": {
+    "title": "Cửa thoát hiểm",
+    "mockNote": "Mock server (Giai đoạn B) — production dùng Asterisk.",
+    "tries": "Lượt còn"
+  },
+  "phone": {
+    "title": "Điện thoại bàn",
+    "listen": "Nghe thử",
+    "call": "Gọi",
+    "hangup": "Cúp",
+    "locked": "Số này chưa mở khóa",
+    "offline": "Chế độ nghe local (chưa Asterisk)",
+    "emergency": "113"
+  },
+  "ending": {
+    "stars": "Sao",
+    "opened": "Kết thúc đã mở",
+    "replay": "Chơi lại",
+    "tryOther": "Thử kết thúc khác",
+    "hub": "Về văn phòng"
+  }
+}

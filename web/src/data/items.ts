@@ -1,6 +1,6 @@
 import type { InventoryItem } from "@/engine/types";
 
-/** Catalog vật phẩm — Giai đoạn A chỉ có mảnh danh bạ. */
+/** Catalog vật phẩm. */
 export const ITEMS: Record<string, InventoryItem> = {
   scrap_a: {
     id: "scrap_a",
@@ -19,5 +19,11 @@ export const ITEMS: Record<string, InventoryItem> = {
     name: "Mảnh danh bạ C",
     description: "Góc giấy: 102 Kho · 103 M.",
     icon: "/assets/art/props/scrap_c.webp",
+  },
+  cassette: {
+    id: "cassette",
+    name: "Máy cassette",
+    description: "Lấy từ ngăn tủ số 3 — manh mối âm thanh.",
+    icon: "/assets/art/props/scrap_a.webp",
   },
 };

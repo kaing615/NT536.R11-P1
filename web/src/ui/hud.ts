@@ -3,11 +3,21 @@ import { listItems } from "@/engine/inventory";
 import { getNotebookDigits, setNotebookDigit } from "@/engine/notebook";
 import { hintsRemaining, useNextHint } from "@/engine/hint";
 
+function activeHintPuzzle(game: Game): string {
+  if (game.activePuzzleId) return game.activePuzzleId;
+  if (!game.save.flags.directory_complete) return "directory_torn";
+  if (!game.save.flags.cctv_complete) return "cctv_timeline";
+  if (!game.save.flags.terminal_complete) return "terminal_password";
+  if (!game.save.flags.cables_complete) return "cable_patch";
+  return "directory_torn";
+}
+
 export function renderHud(mount: HTMLElement, game: Game, openSettings: () => void): void {
   const save = game.save;
   const items = listItems(save);
   const [a, b, c] = getNotebookDigits(save);
-  const hintsLeft = hintsRemaining(save, "directory_torn");
+  const puzzleId = activeHintPuzzle(game);
+  const hintsLeft = hintsRemaining(save, puzzleId);
 
   mount.innerHTML = `
     <div class="hud" role="toolbar" aria-label="HUD game">
@@ -17,7 +27,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
       <button type="button" class="hud-btn" data-hud="note" aria-expanded="false" aria-controls="hud-note">
         Sổ tay
       </button>
-      <button type="button" class="hud-btn" data-hud="phone" title="Giai đoạn C">
+      <button type="button" class="hud-btn" data-hud="phone" title="Nghe thử local">
         Điện thoại
       </button>
       <button type="button" class="hud-btn" data-hud="hint">
@@ -70,10 +80,10 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   });
   mount.querySelector('[data-hud="phone"]')?.addEventListener("click", () => {
-    game.announce("Điện thoại nội bộ sẽ mở ở Giai đoạn C");
+    game.openPhone();
   });
   mount.querySelector('[data-hud="hint"]')?.addEventListener("click", () => {
-    const text = useNextHint(game.save, "directory_torn");
+    const text = useNextHint(game.save, puzzleId);
     game.announce(text ?? "Hết gợi ý cho câu đố này");
     game.notify();
   });
@@ -92,6 +102,10 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
       const it = items.find((x) => x.id === btn.dataset.item);
       const desc = mount.querySelector("[data-inv-desc]");
       if (desc && it) desc.textContent = `${it.name}: ${it.description}`;
+      // Mở bàn ghép nếu chọn scrap khi đủ 3
+      if (it && it.id.startsWith("scrap_") && game.save.flags.scraps_ready && !game.save.flags.directory_complete) {
+        game.openPuzzle("directory_torn");
+      }
     });
   });
 }

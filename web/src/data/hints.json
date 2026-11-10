@@ -18,6 +18,59 @@
           "highlightHotspots": ["hs_scrap_keyboard", "hs_scrap_mug", "hs_scrap_frame"]
         }
       ]
+    },
+    "cctv_timeline": {
+      "unlockAfterMs": 45000,
+      "tiers": [
+        {
+          "level": 1,
+          "text": "Camera ghi theo giờ — hãy nhìn các mốc thời gian."
+        },
+        {
+          "level": 2,
+          "text": "Sắp xếp từ sớm đến muộn: 22:31 → 22:47."
+        },
+        {
+          "level": 3,
+          "text": "Khung cuối hé lộ ngăn tủ số 3 — nhấn nút mở tủ khi đã đúng thứ tự.",
+          "highlightHotspots": ["hs_cctv", "hs_locker"]
+        }
+      ]
+    },
+    "terminal_password": {
+      "unlockAfterMs": 45000,
+      "tiers": [
+        {
+          "level": 1,
+          "text": "Tên đó đã được nói ở đâu đó rồi."
+        },
+        {
+          "level": 2,
+          "text": "Hãy nghe lại tin nhắn của bảo vệ."
+        },
+        {
+          "level": 3,
+          "text": "Chữ cái đầu: K…"
+        }
+      ]
+    },
+    "cable_patch": {
+      "unlockAfterMs": 45000,
+      "tiers": [
+        {
+          "level": 1,
+          "text": "Mỗi cáp có màu và ký hiệu riêng — nối cùng cặp."
+        },
+        {
+          "level": 2,
+          "text": "Đừng chỉ nhìn màu: khớp cả hình (▲■●◆) hoặc chữ A–D."
+        },
+        {
+          "level": 3,
+          "text": "Nối lần lượt A→A, B→B, C→C, D→D từ trái sang phải.",
+          "highlightHotspots": ["hs_cables"]
+        }
+      ]
     }
   }
 }

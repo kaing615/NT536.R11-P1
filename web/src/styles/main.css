@@ -169,13 +169,15 @@ html[data-reduced-motion="1"] *::after {
   right: 0.5rem;
   bottom: 4.5rem;
   width: min(18rem, 92vw);
-  max-height: 50vh;
+  max-height: 40vh;
   overflow: auto;
-  z-index: 60;
+  z-index: 45;
   background: #0c121c;
   border: 1px solid var(--teal);
   padding: 0.6rem;
   font-size: 0.8rem;
+  /* Không chặn hotspot phía dưới vùng trống */
+  pointer-events: auto;
 }
 .debug-panel pre {
   white-space: pre-wrap;

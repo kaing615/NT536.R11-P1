@@ -20,6 +20,7 @@ export type HotspotAction =
   | { type: "puzzle"; puzzleId: string }
   | { type: "goto"; pageId: string; stage?: StageId }
   | { type: "phone"; ext?: string }
+  | { type: "door" }
   | { type: "advance" }
   | { type: "start_game" }
   | { type: "continue" }
