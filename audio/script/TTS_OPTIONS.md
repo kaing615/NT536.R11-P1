@@ -1,11 +1,11 @@
-# TTS nháp — so sánh nhanh
+# TTS — so sánh nhanh
 
-| | **Piper (mặc định)** | **edge-tts** |
+| | **edge-tts (mặc định)** | **Piper (offline dự phòng)** |
 |---|---|---|
-| Mạng | Offline sau khi tải model | Cần Internet |
-| Giọng VI | `vi_VN-diemdam-medium` (HF) | `vi-VN-HoaiMyNeural` / `NamMinhNeural` |
-| Chất lượng | Đủ test dialplan | Tự nhiên hơn |
-| Demo mất mạng | Ổn | Rủi ro |
-| Lệnh | `python3 scripts/tts_draft.py` | `python3 scripts/tts_draft.py --engine edge` |
+| Mạng | Cần Internet khi gen | Offline sau khi tải model |
+| Giọng VI | HoaiMy (nữ/ORION/máy), NamMinh (Khải/Minh) | `vi_VN-diemdam-medium` |
+| Cảm xúc | `rate` / `pitch` theo `voice_hint` | `length-scale` |
+| Demo mất mạng | Gen trước, giữ `audio/asterisk/` | Gen lại được offline |
+| Lệnh | `python3 scripts/tts_draft.py` | `python3 scripts/tts_draft.py --engine piper` |
 
-Model Piper lưu tại `audio/models/` (gitignore). Lần đầu script tự tải.
+Model Piper: `audio/models/` (gitignore).
