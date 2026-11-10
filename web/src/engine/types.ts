@@ -82,6 +82,8 @@ export interface HotspotDef {
   when?: Condition;
   /** Highlight prop layer id */
   highlightProp?: string;
+  /** cta = nút comic hiện label (title); glow = hotspot art (mặc định) */
+  chrome?: "cta" | "glow";
 }
 
 export interface PanelDef {

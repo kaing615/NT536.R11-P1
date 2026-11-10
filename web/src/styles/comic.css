@@ -78,32 +78,39 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
   transform: translateY(-1px);
 }
 
-/* Hotspot trong suốt — không “box” đè lên art; chỉ hiện mực khi hover/focus */
+/* Hotspot: glow amber trên prop — không vẽ “box” cứng */
 .hotspot {
   position: absolute;
   z-index: 5;
   padding: 0;
-  border: 2px solid transparent;
-  border-radius: 1px;
+  border: 0;
+  border-radius: 2px;
   background: transparent;
   cursor: pointer;
   min-width: 44px;
   min-height: 44px;
+  box-shadow: none;
   transition:
-    border-color 120ms var(--ease-out),
-    background-color 120ms var(--ease-out),
-    box-shadow 120ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    filter 140ms var(--ease-out),
     transform var(--press) var(--ease-out);
+}
+.hotspot-glow:hover,
+.hotspot-glow:focus-visible {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--amber) 28%, transparent) 0%,
+    transparent 72%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--amber) 45%, transparent),
+    0 0 18px color-mix(in srgb, var(--amber) 35%, transparent);
+  outline: none;
+  filter: brightness(1.04);
 }
 .hotspot:active {
   transform: scale(0.985);
-}
-.hotspot:hover,
-.hotspot:focus-visible {
-  border-color: color-mix(in srgb, var(--amber) 75%, #05070b);
-  background: color-mix(in srgb, var(--amber) 12%, transparent);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
-  outline: none;
 }
 .hotspot:focus-visible {
   outline: 2px solid var(--amber);
@@ -111,10 +118,90 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
 }
 .hotspot.outline,
 html[data-debug-hotspots="1"] .hotspot {
-  border-color: var(--teal-bright);
+  box-shadow: 0 0 0 2px var(--teal-bright);
   background: var(--teal-soft);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   animation: hotspot-pulse 1.5s var(--ease-out) infinite;
+}
+
+/* CTA comic caption — title / assemble */
+.hotspot-cta {
+  display: grid;
+  place-items: center;
+  border: 2.5px solid #05070b !important;
+  background:
+    linear-gradient(180deg, #f3e8d6 0%, #e4d4bc 100%) !important;
+  color: #1a120c;
+  box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.55) !important;
+  transform: rotate(-1.4deg);
+  clip-path: polygon(1% 8%, 97% 0, 100% 88%, 94% 100%, 3% 96%, 0 22%);
+}
+.hotspot-cta:nth-of-type(even) {
+  transform: rotate(1deg);
+  clip-path: polygon(0 4%, 96% 1%, 100% 78%, 92% 100%, 2% 94%);
+}
+.hotspot-cta:hover,
+.hotspot-cta:focus-visible {
+  filter: brightness(1.05);
+  background: linear-gradient(180deg, #fff1dc 0%, #efd8b4 100%) !important;
+}
+.hotspot-cta-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+/* Assemble = sticky note nhỏ trên bàn */
+#hs_assemble.hotspot-cta,
+[data-hotspot-id="hs_assemble"].hotspot-cta {
+  transform: rotate(-3deg);
+  background: #ffe8a8 !important;
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.45) !important;
+}
+[data-hotspot-id="hs_assemble"] .hotspot-cta-label {
+  font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+}
+
+/* Brand title trong vùng wash trái của art */
+.title-brand {
+  position: absolute;
+  z-index: 7;
+  left: 4%;
+  top: 10%;
+  width: min(34%, 20rem);
+  pointer-events: none;
+  color: var(--fog);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+.title-brand-kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.title-brand-name {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.55rem, 3.6vw, 2.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.title-brand-line {
+  margin: 0;
+  max-width: 28ch;
+  color: var(--fog-dim);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+@media (max-width: 720px) {
+  .title-brand {
+    left: 6%;
+    top: 6%;
+    width: 72%;
+  }
 }
 
 .sfx-letter {

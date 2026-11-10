@@ -10,7 +10,7 @@ export const directoryPuzzle: PuzzleModule = {
   isComplete: (save) => Boolean(save.flags.directory_complete),
   mount(ctx: PuzzleContext) {
     const wrap = document.createElement("div");
-    wrap.className = "puzzle-shell";
+    wrap.className = "puzzle-shell puzzle-blotter";
     wrap.innerHTML = `
       <header class="puzzle-head">
         <h2>${ui.directory.title}</h2>
@@ -55,7 +55,8 @@ export const directoryPuzzle: PuzzleModule = {
         btn.type = "button";
         btn.className = "dir-piece";
         btn.dataset.piece = id;
-        btn.textContent = id.replace("scrap_", "Mảnh ").toUpperCase();
+        const letter = id.replace("scrap_", "").toUpperCase();
+        btn.innerHTML = `<img src="/assets/art/props/${id}.webp" alt="" width="36" height="36"/><span>Mảnh ${letter}</span>`;
         btn.draggable = true;
         btn.addEventListener("dragstart", (e) => {
           e.dataTransfer?.setData("text/plain", id);

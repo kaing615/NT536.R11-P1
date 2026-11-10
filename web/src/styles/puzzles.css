@@ -13,6 +13,14 @@
   overflow: auto;
   animation: overlay-in 0.24s var(--ease-out);
 }
+/* Phone: neo gần máy bàn vẽ sẵn (góc dưới trái) — không “app modal” giữa màn */
+.modal-overlay-host:has(.phone-chassis) {
+  place-items: end start;
+  padding: 1rem 1rem 5.5rem 3%;
+  background:
+    radial-gradient(55% 70% at 18% 78%, transparent 0%, color-mix(in srgb, var(--ink) 58%, transparent) 100%),
+    color-mix(in srgb, var(--ink) 35%, transparent);
+}
 .modal-overlay-host[hidden] {
   display: none !important;
 }
@@ -107,10 +115,26 @@
   min-height: 1.4em;
 }
 
-/* Directory */
+/* Directory — blotter + scrap giấy xé */
+.puzzle-blotter {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.04), transparent 40%),
+    repeating-linear-gradient(
+      0deg,
+      #1a140f 0 1px,
+      #16110d 1px 3px
+    ),
+    #17120e;
+}
 .dir-board {
   display: grid;
   gap: 0.85rem;
+  padding: 0.75rem;
+  border: 2px solid #05070b;
+  background:
+    linear-gradient(180deg, rgba(90, 64, 40, 0.25), transparent 40%),
+    #2a2118;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 .dir-slots {
   display: grid;
@@ -119,11 +143,11 @@
 }
 .dir-slot {
   min-height: 4.75rem;
-  border: 2px dashed color-mix(in srgb, var(--fog-dim) 45%, transparent);
+  border: 2px dashed color-mix(in srgb, #c4b39a 55%, transparent);
   display: grid;
   place-items: center;
   font-family: var(--mono);
-  background: color-mix(in srgb, var(--ink) 70%, #1a120c);
+  background: color-mix(in srgb, #0c0907 70%, #2a2118);
   transition:
     border-color 150ms var(--ease-out),
     background-color 150ms var(--ease-out);
@@ -141,11 +165,11 @@
 .dir-pieces {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 .dir-piece {
   min-height: var(--touch);
-  padding: 0.45rem 0.8rem;
+  padding: 0.4rem 0.7rem;
   border: 2px solid #1a120c;
   background: #efe6d8;
   color: #1a120c;
@@ -154,15 +178,26 @@
   font-weight: 700;
   font-family: var(--font-display);
   letter-spacing: -0.02em;
-  transform: rotate(-1.5deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transform: rotate(-2deg);
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  clip-path: polygon(2% 6%, 96% 0, 100% 92%, 8% 100%, 0 78%);
   transition: transform var(--press) var(--ease-out);
 }
+.dir-piece img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
 .dir-piece:nth-child(2) {
-  transform: rotate(1.2deg);
+  transform: rotate(1.6deg);
+  clip-path: polygon(0 4%, 94% 0, 100% 88%, 12% 100%, 0 70%);
 }
 .dir-piece:nth-child(3) {
-  transform: rotate(-0.6deg);
+  transform: rotate(-0.8deg);
+  clip-path: polygon(4% 0, 100% 8%, 96% 100%, 0 90%);
 }
 .dir-piece:active {
   transform: scale(0.97) rotate(0deg);
@@ -183,6 +218,7 @@
   background: #efe6d8;
   color: #1a120c;
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  transform: rotate(-0.4deg);
 }
 .dir-result[hidden] {
   display: none;
@@ -381,32 +417,82 @@
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
 }
 
-/* Phone — thân máy bàn / diegetic */
-.phone-comic {
-  width: min(26rem, 100%);
-  padding: 0.85rem 0.85rem 1rem;
-  background:
-    linear-gradient(165deg, #1a222e 0%, #0e141c 55%, #0a0e14 100%);
+/* Phone chassis — giống máy bàn trong art */
+.phone-chassis {
+  width: min(22rem, 94vw);
+  position: relative;
+  padding: 0.85rem 0.9rem 1rem;
   border: 3px solid #05070b;
+  border-radius: 14px 14px 8px 8px;
+  background:
+    linear-gradient(155deg, #3a424e 0%, #1c232e 38%, #0e131a 100%);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-    8px 12px 0 rgba(0, 0, 0, 0.55);
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 -3px 0 rgba(0, 0, 0, 0.35) inset,
+    12px 16px 0 rgba(0, 0, 0, 0.55);
+  animation: sheet-rise 0.3s var(--ease-out);
+  transform: rotate(-1.2deg);
 }
-.phone-comic::before {
-  border-color: rgba(78, 180, 196, 0.2);
+.phone-x {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 2;
+  width: 2.1rem;
+  height: 2.1rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #05070b;
+  border-radius: 2px;
+  background: #1a222e;
+  color: var(--fog);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
 }
-.phone-comic .phone-body {
+.phone-x:hover {
+  color: var(--amber);
+}
+.phone-handset {
+  display: grid;
+  grid-template-columns: 1.15fr 1.5fr 1.15fr;
+  gap: 0.2rem;
+  align-items: end;
+  margin: 0.35rem 0.55rem 0.85rem;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.4));
+}
+.phone-handset-ear,
+.phone-handset-mic {
+  height: 2.1rem;
+  border: 2.5px solid #05070b;
+  border-radius: 14px 14px 10px 10px;
+  background:
+    linear-gradient(180deg, #4a5564 0%, #232b36 55%, #151b24 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+.phone-handset-bridge {
+  height: 1.05rem;
+  margin-bottom: 0.35rem;
+  border: 2.5px solid #05070b;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #353e4a, #171d26);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+.phone-body {
   display: grid;
   gap: 0.55rem;
 }
 .phone-mode-label {
   margin: 0 0 0.35rem;
-  padding: 0.35rem 0.55rem;
+  padding: 0.3rem 0.5rem;
   background: var(--amber-soft);
   border: 2px solid color-mix(in srgb, var(--amber) 50%, #05070b);
   color: var(--amber);
   font-weight: 650;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  text-align: center;
 }
 .phone-mode-label[hidden] {
   display: none;
@@ -414,25 +500,28 @@
 .phone-lcd {
   padding: 0.65rem 0.7rem;
   border: 3px solid #05070b;
+  border-radius: 3px;
   background: linear-gradient(180deg, #0c1a12, #050805);
   font-family: var(--mono);
   color: var(--lcd);
-  min-height: 6.2rem;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+  min-height: 5.6rem;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .phone-lcd-status {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   opacity: 0.8;
   text-transform: lowercase;
 }
 .phone-lcd-msg {
   min-height: 2.1em;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   margin: 0.25rem 0;
 }
 .phone-wave {
   width: 100%;
-  height: 34px;
+  height: 30px;
   display: block;
   background: #0a1a12;
 }
@@ -446,16 +535,26 @@
 .phone-quick {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 .phone-speed {
-  flex: unset;
+  min-height: 2.5rem;
   width: 100%;
-  font-size: 0.78rem;
-  padding: 0.45rem 0.35rem;
-  border-radius: 2px;
-  border-width: 2px;
-  border-color: #05070b;
+  font-size: 0.72rem;
+  padding: 0.35rem 0.25rem;
+  border: 2px solid #05070b;
+  border-radius: 3px;
+  background: #1a222e;
+  color: var(--fog-dim);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+.phone-speed:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.phone-speed:not(:disabled):hover {
+  color: var(--amber);
 }
 .phone-pad {
   display: grid;
@@ -463,21 +562,47 @@
   gap: 0.4rem;
   padding: 0.55rem;
   border: 2px solid #05070b;
+  border-radius: 4px;
   background: #0a0e14;
 }
-.phone-pad .door-key,
-.phone-actions .btn {
-  border-radius: 2px;
-  border-width: 2px;
-  border-color: #05070b;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+.phone-key {
+  min-height: 3rem;
+  border: 2px solid #05070b;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2a323e, #161c26);
+  color: var(--fog);
+  font: inherit;
+  font-weight: 650;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    2px 2px 0 rgba(0, 0, 0, 0.45);
+  transition: transform var(--press) var(--ease-out);
+}
+.phone-key:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+.phone-key:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 .phone-actions {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
-.phone-comic.is-offline .phone-lcd {
+.phone-key-call {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--amber) 88%, white), var(--amber));
+  color: #1a1008;
+}
+.phone-key-113 {
+  background: color-mix(in srgb, var(--alarm) 35%, #1a222e);
+  color: #ffc4c1;
+  min-width: 3.4rem;
+}
+.phone-chassis.is-offline .phone-lcd {
   border-color: color-mix(in srgb, var(--amber) 40%, #05070b);
   color: #ffd08a;
 }
@@ -572,7 +697,14 @@
   .phone-actions {
     grid-template-columns: 1fr 1fr;
   }
-  .phone-113 {
+  .phone-key-113 {
     grid-column: 1 / -1;
+  }
+  .modal-overlay-host:has(.phone-chassis) {
+    place-items: center;
+    padding: 1rem 1rem 5.5rem;
+  }
+  .phone-chassis {
+    transform: none;
   }
 }

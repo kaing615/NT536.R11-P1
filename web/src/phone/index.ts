@@ -38,16 +38,18 @@ function lcdLabel(state: PhoneLcdState): string {
   return map[state] || state;
 }
 
-/** Giao diện điện thoại bàn truyện tranh — Giai đoạn C. */
+/** Giao diện điện thoại bàn diegetic — khớp máy vẽ trên bàn. */
 export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () => void {
   const wrap = document.createElement("div");
-  wrap.className = "puzzle-shell phone-panel phone-comic";
+  wrap.className = "phone-chassis phone-panel";
   wrap.innerHTML = `
-    <header class="puzzle-head">
-      <h2>${ui.phone.title}</h2>
-      <button type="button" class="btn" data-close>${ui.puzzle.close}</button>
-    </header>
-    <p class="phone-mode-label" data-mode hidden>Chế độ ngoại tuyến</p>
+    <button type="button" class="phone-x" data-close aria-label="${ui.puzzle.close}">×</button>
+    <div class="phone-handset" aria-hidden="true">
+      <span class="phone-handset-ear"></span>
+      <span class="phone-handset-bridge"></span>
+      <span class="phone-handset-mic"></span>
+    </div>
+    <p class="phone-mode-label" data-mode hidden>Ngoại tuyến</p>
     <div class="phone-body">
       <div class="phone-lcd">
         <div class="phone-lcd-status" data-lcd-status>Sẵn sàng</div>
@@ -59,13 +61,13 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
       <div class="phone-quick" data-quick></div>
       <div class="phone-pad" role="group" aria-label="Bàn phím số">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "*", 0, "#"]
-          .map((k) => `<button type="button" class="btn door-key" data-digit="${k}">${k}</button>`)
+          .map((k) => `<button type="button" class="phone-key" data-digit="${k}">${k}</button>`)
           .join("")}
       </div>
       <div class="phone-actions">
-        <button type="button" class="btn btn-primary" data-call>${ui.phone.call}</button>
-        <button type="button" class="btn" data-hangup>${ui.phone.hangup}</button>
-        <button type="button" class="btn btn-danger" data-113>${ui.phone.emergency}</button>
+        <button type="button" class="phone-key phone-key-call" data-call>${ui.phone.call}</button>
+        <button type="button" class="phone-key phone-key-hang" data-hangup>${ui.phone.hangup}</button>
+        <button type="button" class="phone-key phone-key-113" data-113>${ui.phone.emergency}</button>
       </div>
     </div>
   `;
@@ -107,7 +109,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
     const locked = !h.save.flags[row.unlock as string];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "btn phone-speed";
+    btn.className = "phone-speed";
     btn.textContent = row.label;
     btn.disabled = locked;
     btn.title = locked ? ui.phone.locked : row.label;
@@ -135,7 +137,6 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
       h.announce("Nhập số máy");
       return;
     }
-    // Khóa theo tiến trình (chỉ UI game)
     if (buffer === "101" && !h.save.flags.phone_101) {
       h.announce(ui.phone.locked);
       return;
@@ -159,7 +160,6 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   });
 
   wrap.querySelector("[data-113]")?.addEventListener("click", async () => {
-    // Không hỏi xác nhận
     buffer = "113";
     digitsEl.textContent = "113";
     await h.controller.callExt("113");
@@ -168,7 +168,6 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
 
   wrap.querySelector("[data-close]")?.addEventListener("click", () => h.onClose());
 
-  // Reflect current mode
   if (h.controller.mode === "offline") {
     modeEl.hidden = false;
     wrap.classList.add("is-offline");

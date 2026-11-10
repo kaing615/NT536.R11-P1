@@ -90,11 +90,18 @@ function renderPanel(
     if (!evalCondition(hs.when, game.save)) continue;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "hotspot";
+    const chrome = hs.chrome ?? "glow";
+    btn.className = chrome === "cta" ? "hotspot hotspot-cta" : "hotspot hotspot-glow";
     btn.dataset.hotspotId = hs.id;
     btn.setAttribute("aria-label", hs.label);
     btn.title = hs.label;
     btn.setAttribute("style", shapeStyle(hs));
+    if (chrome === "cta") {
+      const span = document.createElement("span");
+      span.className = "hotspot-cta-label";
+      span.textContent = hs.label;
+      btn.append(span);
+    }
     if (showHotspotOutline || hintHl.includes(hs.id)) btn.classList.add("outline");
     btn.addEventListener("focus", () => {
       if (hs.highlightProp) {
@@ -175,6 +182,18 @@ export function renderPageView(
     game.activeLine = game.save.lineIndex;
     const line = seqLines[game.activeLine];
     if (line) renderOverlayBubble(overlay, line, game.save.settings.fontScale);
+  }
+
+  // Title: brand + CTA nằm trong vùng wash trái của art (không đè điện thoại)
+  if (page.stage === "title") {
+    const brand = document.createElement("div");
+    brand.className = "title-brand";
+    brand.innerHTML = `
+      <p class="title-brand-kicker">ORION TOWER · 22:47</p>
+      <h1 class="title-brand-name">Tòa nhà đóng cửa</h1>
+      <p class="title-brand-line">Điện thoại bàn là lối thoát duy nhất.</p>
+    `;
+    stage.append(brand);
   }
 
   stage.append(board, overlay);
