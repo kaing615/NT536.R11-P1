@@ -18,3 +18,5 @@ audio/models/
 audio/raw/
 audio/mixed/
 audio/asterisk16/
+!audio/raw/.gitkeep
+!audio/mixed/.gitkeep
