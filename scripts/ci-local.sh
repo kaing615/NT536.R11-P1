@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Chạy gần giống CI trên máy local/WSL (Build → Smoke; Trivy nếu có)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${ROOT}"

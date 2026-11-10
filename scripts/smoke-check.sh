@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Nghiệm thu Giai đoạn 1 — chạy sau: docker compose up -d
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

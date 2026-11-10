@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Smoke đăng ký SIP UDP (Digest) tới Asterisk PJSIP — không cần softphone GUI."""
 from __future__ import annotations
 
 import hashlib
@@ -10,13 +9,10 @@ import sys
 import time
 from pathlib import Path
 
-
 def md5(*parts: str) -> str:
     return hashlib.md5(":".join(parts).encode()).hexdigest()
 
-
 def parse_challenge(header_value: str) -> dict[str, str]:
-    """header_value ví dụ: Digest realm="asterisk", nonce="...", qop="auth"."""
     body = header_value.strip()
     if body.lower().startswith("digest"):
         body = body[6:].strip()
@@ -28,7 +24,6 @@ def parse_challenge(header_value: str) -> dict[str, str]:
         k, v = part.split("=", 1)
         out[k.strip().lower()] = v.strip().strip('"')
     return out
-
 
 def build_register(
     user: str,
@@ -85,9 +80,7 @@ def build_register(
     lines.extend(["Content-Length: 0", "", ""])
     return "\r\n".join(lines).encode()
 
-
 def recv_sip_for_call(sock: socket.socket, call_id: str, timeout: float = 5.0) -> str:
-    """Đọc UDP đến khi thấy response cùng Call-ID (bỏ OPTIONS qualify của Asterisk)."""
     sock.settimeout(timeout)
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -97,14 +90,12 @@ def recv_sip_for_call(sock: socket.socket, call_id: str, timeout: float = 5.0) -
             raw = sock.recv(65535).decode(errors="replace")
         except socket.timeout:
             break
-        # Bỏ request đến (OPTIONS/NOTIFY…) — chỉ lấy SIP/2.0 response
         if not raw.startswith("SIP/2.0"):
             continue
         if f"Call-ID: {call_id}" not in raw and f"Call-ID:{call_id}" not in raw:
             continue
         return raw
     raise socket.timeout
-
 
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
@@ -168,7 +159,6 @@ def main() -> int:
         return 0
     print("FAIL: REGISTER not accepted", file=sys.stderr)
     return 1
-
 
 if __name__ == "__main__":
     try:

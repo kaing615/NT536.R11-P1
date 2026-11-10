@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Tạo chứng chỉ TLS self-signed cho LAN (WebRTC/WSS)
-# Usage:
-#   ./scripts/gen-certs.sh                 # đọc .env nếu có
-#   ./scripts/gen-certs.sh 192.168.80.5 laptop.local
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,7 +6,6 @@ KEYS="${ROOT}/asterisk/keys"
 mkdir -p "${KEYS}"
 
 if [ -f "${ROOT}/.env" ]; then
-  # shellcheck disable=SC1091
   set -a; source "${ROOT}/.env"; set +a
 fi
 
@@ -52,7 +47,6 @@ openssl req -x509 -nodes -newkey rsa:2048 \
   -config "${CNF}"
 
 cat "${KEYS}/asterisk.key" "${KEYS}/asterisk.crt" > "${KEYS}/asterisk.pem"
-# Asterisk res_crypto từ chối key nếu group/other readable
 chmod 600 "${KEYS}/asterisk.key"
 chmod 644 "${KEYS}/asterisk.crt" "${KEYS}/asterisk.pem"
 

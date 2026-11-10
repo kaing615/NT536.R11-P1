@@ -1,4 +1,3 @@
-# Bí mật / sinh tự động — KHÔNG commit
 .env
 accounts.csv
 asterisk/conf/pjsip_users.conf
@@ -7,8 +6,8 @@ asterisk/runtime/pjsip_transports.conf
 asterisk/keys/*
 !asterisk/keys/.gitkeep
 !asterisk/keys/openssl.cnf.example
-
-# Runtime / OS
+.agents/skills/devops-engineer/
+.agents/skills/devops-engineer/**
 *.log
 *.tmp
 .DS_Store

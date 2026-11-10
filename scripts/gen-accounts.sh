@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Sinh tài khoản PJSIP sv01..sv20 (softphone) + sv01w..sv20w (WebRTC)
-# Output: asterisk/conf/pjsip_users.conf + accounts.csv (KHÔNG commit)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,11 +12,7 @@ if ! command -v openssl >/dev/null 2>&1; then
 fi
 
 umask 077
-{
-  echo "; AUTO-GENERATED bởi scripts/gen-accounts.sh — KHÔNG sửa tay / KHÔNG commit"
-  echo "; $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo
-} > "${OUT_CONF}"
+: > "${OUT_CONF}"
 
 echo "softphone_user,webrtc_user,password,callerid_num,callerid_name,sip_server,sip_port,wss_url" > "${OUT_CSV}"
 
@@ -32,7 +26,6 @@ for num in $(seq 1 "${COUNT}"); do
   pw="$(gen_password)"
 
   cat >> "${OUT_CONF}" <<EOF
-; === ${id} softphone (UDP) / ${wid} WebRTC (WSS) — cùng mật khẩu ===
 [${id}](softphone-endpoint)
 auth=${id}
 aors=${id}
@@ -57,7 +50,6 @@ password=${pw}
 
 EOF
 
-  # callerid WebRTC = svNN để AstDB dùng chung khóa escape/svNN/*
   echo "${id},${wid},${pw},${id},${id},HOST_IP,5060,wss://HOST_IP:8089/ws" >> "${OUT_CSV}"
 done
 

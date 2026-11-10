@@ -1,4 +1,3 @@
-# CI hạ tầng Orion Escape — build, scan, smoke (không deploy production)
 name: ci-asterisk
 
 on:
@@ -73,7 +72,6 @@ jobs:
           grep -q "transport-wss" /tmp/ast-transports.txt
           docker compose exec -T asterisk asterisk -rx "pjsip show endpoints" | tee /tmp/ast-endpoints.txt
           grep -q "Objects found: 40" /tmp/ast-endpoints.txt
-          # chan_sip phải không load
           ! docker compose exec -T asterisk asterisk -rx "module show like chan_sip" | grep -q "chan_sip.so"
 
       - name: Smoke — SIP REGISTER sv01

@@ -1,17 +1,12 @@
-# Tòa nhà đóng cửa — hạ tầng Asterisk (PJSIP + WSS)
-# Target: Windows 11 + WSL2 Ubuntu 24.04 + Docker Desktop
-# DevOps: pin image tag, healthcheck, resource limits, logging, rollback via compose
 
 services:
   asterisk:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    # Pin tag theo version Asterisk — KHÔNG dùng :latest
     image: orion-escape-asterisk:20.21.0
     container_name: orion-asterisk
     restart: unless-stopped
-    # .env optional (CI có thể không có file); biến vẫn có default bên dưới
     env_file:
       - path: .env
         required: false
@@ -35,7 +30,6 @@ services:
       - asterisk-lib:/var/lib/asterisk
       - asterisk-logs:/var/log/asterisk
       - asterisk-spool:/var/spool/asterisk
-    # Giới hạn tài nguyên laptop demo (DevOps MUST: resource limits)
     deploy:
       resources:
         limits:

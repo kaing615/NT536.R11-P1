@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Firewall tối thiểu (Linux/WSL nếu bật ufw). Trên Windows: mở cùng port trong Windows Defender Firewall.
 set -euo pipefail
 
 echo "Mở port Orion Escape (cần sudo)..."
