@@ -21,5 +21,10 @@ RUN apt-get update \
 COPY docker/asterisk-entrypoint.sh /usr/local/bin/asterisk-entrypoint.sh
 RUN chmod 755 /usr/local/bin/asterisk-entrypoint.sh
 
+# Healthcheck ở image-level (compose vẫn override/dùng thêm)
+HEALTHCHECK --interval=15s --timeout=10s --start-period=45s --retries=10 \
+  CMD asterisk -rx "core show version" || exit 1
+
+# Asterisk tự drop quyền bằng -U asterisk (entrypoint gốc andrius map PUID/PGID)
 ENTRYPOINT ["/usr/local/bin/asterisk-entrypoint.sh"]
 CMD ["/usr/sbin/asterisk", "-vvvdddf", "-T", "-W", "-U", "asterisk", "-p"]

@@ -1,21 +1,20 @@
-# Tòa nhà đóng cửa — Giai đoạn 1: hạ tầng Asterisk (PJSIP + WSS)
-# Môi trường mục tiêu: Windows 11 + WSL2 Ubuntu 24.04 + Docker Desktop
-#
-# Chọn network: KHÔNG dùng network_mode: host trên WSL2.
-# Lý do: Docker Desktop/WSL2 không expose host network như Linux thuần;
-# RTP dễ gãy nếu giả định host mode. Thay bằng bridge + map cổng +
-# external_media_address / external_signaling_address / local_net.
+# Tòa nhà đóng cửa — hạ tầng Asterisk (PJSIP + WSS)
+# Target: Windows 11 + WSL2 Ubuntu 24.04 + Docker Desktop
+# DevOps: pin image tag, healthcheck, resource limits, logging, rollback via compose
 
 services:
   asterisk:
     build:
       context: .
       dockerfile: docker/Dockerfile
+    # Pin tag theo version Asterisk — KHÔNG dùng :latest
     image: orion-escape-asterisk:20.21.0
     container_name: orion-asterisk
     restart: unless-stopped
+    # .env optional (CI có thể không có file); biến vẫn có default bên dưới
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       EXTERNAL_IP: ${EXTERNAL_IP:-127.0.0.1}
       LOCAL_NET: ${LOCAL_NET:-127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
@@ -25,9 +24,9 @@ services:
       PGID: ${PGID:-1000}
       ASTERISK_TERMINAL_OPTS: ""
     ports:
-      - "5060:5060/udp"                 # SIP UDP — softphone
-      - "8089:8089/tcp"                 # HTTPS + WSS — WebRTC
-      - "10000-10100:10000-10100/udp"   # RTP hẹp — dễ mở firewall Windows
+      - "5060:5060/udp"
+      - "8089:8089/tcp"
+      - "10000-10100:10000-10100/udp"
     volumes:
       - ./asterisk/conf:/opt/escape/conf:ro
       - ./asterisk/runtime:/etc/asterisk/runtime:rw
@@ -36,6 +35,20 @@ services:
       - asterisk-lib:/var/lib/asterisk
       - asterisk-logs:/var/log/asterisk
       - asterisk-spool:/var/spool/asterisk
+    # Giới hạn tài nguyên laptop demo (DevOps MUST: resource limits)
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 768M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test:
         [

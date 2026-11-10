@@ -7,6 +7,7 @@ import os
 import random
 import socket
 import sys
+import time
 from pathlib import Path
 
 
@@ -85,9 +86,24 @@ def build_register(
     return "\r\n".join(lines).encode()
 
 
-def recv_sip(sock: socket.socket, timeout: float = 3.0) -> str:
+def recv_sip_for_call(sock: socket.socket, call_id: str, timeout: float = 5.0) -> str:
+    """Đọc UDP đến khi thấy response cùng Call-ID (bỏ OPTIONS qualify của Asterisk)."""
     sock.settimeout(timeout)
-    return sock.recv(65535).decode(errors="replace")
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        remaining = max(0.1, deadline - time.time())
+        sock.settimeout(remaining)
+        try:
+            raw = sock.recv(65535).decode(errors="replace")
+        except socket.timeout:
+            break
+        # Bỏ request đến (OPTIONS/NOTIFY…) — chỉ lấy SIP/2.0 response
+        if not raw.startswith("SIP/2.0"):
+            continue
+        if f"Call-ID: {call_id}" not in raw and f"Call-ID:{call_id}" not in raw:
+            continue
+        return raw
+    raise socket.timeout
 
 
 def main() -> int:
@@ -116,7 +132,7 @@ def main() -> int:
         build_register(user, password, server, port, branch, call_id, from_tag, 1, local_ip, local_port),
         (server, port),
     )
-    resp1 = recv_sip(sock)
+    resp1 = recv_sip_for_call(sock, call_id)
     print("--- response 1 ---")
     print(resp1.split("\r\n\r\n")[0])
     status1 = resp1.split("\r\n", 1)[0]
@@ -144,7 +160,7 @@ def main() -> int:
         ),
         (server, port),
     )
-    resp2 = recv_sip(sock)
+    resp2 = recv_sip_for_call(sock, call_id)
     print("--- response 2 ---")
     print(resp2.split("\r\n\r\n")[0])
     if "200" in resp2.split("\r\n", 1)[0]:
