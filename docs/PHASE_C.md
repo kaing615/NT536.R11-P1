@@ -57,4 +57,6 @@ Micro / HTTPS / WSS cert / Asterisk offline / hết lease / mất cuộc gọi �
 cd services/account-lease && npm test
 cd web && npm run build
 # Offline ép: VITE_FORCE_OFFLINE=1 npm run dev
+# SIP smoke (cần compose asterisk+lease+bridge + Vite):
+#   node scripts/sip-smoke.mjs
 ```
