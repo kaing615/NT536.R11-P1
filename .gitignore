@@ -14,6 +14,10 @@ asterisk/keys/*
 __pycache__/
 *.pyc
 .venv/
+node_modules/
+services/**/node_modules/
+web/node_modules/
+web/dist/
 audio/models/
 audio/raw/
 audio/mixed/
