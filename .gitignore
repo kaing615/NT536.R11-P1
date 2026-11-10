@@ -14,3 +14,7 @@ asterisk/keys/*
 __pycache__/
 *.pyc
 .venv/
+audio/models/
+audio/raw/
+audio/mixed/
+audio/asterisk16/
