@@ -1,0 +1,59 @@
+# Tòa nhà đóng cửa — Giai đoạn 1: hạ tầng Asterisk (PJSIP + WSS)
+# Môi trường mục tiêu: Windows 11 + WSL2 Ubuntu 24.04 + Docker Desktop
+#
+# Chọn network: KHÔNG dùng network_mode: host trên WSL2.
+# Lý do: Docker Desktop/WSL2 không expose host network như Linux thuần;
+# RTP dễ gãy nếu giả định host mode. Thay bằng bridge + map cổng +
+# external_media_address / external_signaling_address / local_net.
+
+services:
+  asterisk:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: orion-escape-asterisk:20.21.0
+    container_name: orion-asterisk
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      EXTERNAL_IP: ${EXTERNAL_IP:-127.0.0.1}
+      LOCAL_NET: ${LOCAL_NET:-127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      TLS_SAN_IP: ${TLS_SAN_IP:-127.0.0.1}
+      TLS_SAN_DNS: ${TLS_SAN_DNS:-localhost}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      ASTERISK_TERMINAL_OPTS: ""
+    ports:
+      - "5060:5060/udp"                 # SIP UDP — softphone
+      - "8089:8089/tcp"                 # HTTPS + WSS — WebRTC
+      - "10000-10100:10000-10100/udp"   # RTP hẹp — dễ mở firewall Windows
+    volumes:
+      - ./asterisk/conf:/opt/escape/conf:ro
+      - ./asterisk/runtime:/etc/asterisk/runtime:rw
+      - ./asterisk/keys:/etc/asterisk/keys:rw
+      - ./asterisk/sounds/custom:/var/lib/asterisk/sounds/custom:ro
+      - asterisk-lib:/var/lib/asterisk
+      - asterisk-logs:/var/log/asterisk
+      - asterisk-spool:/var/spool/asterisk
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "asterisk -rx 'core waitfullybooted' >/dev/null 2>&1 && asterisk -rx 'pjsip show transports' | grep -q 'transport-udp' && asterisk -rx 'pjsip show transports' | grep -q 'transport-wss'",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 45s
+    networks:
+      - orion-net
+
+networks:
+  orion-net:
+    driver: bridge
+
+volumes:
+  asterisk-lib:
+  asterisk-logs:
+  asterisk-spool:

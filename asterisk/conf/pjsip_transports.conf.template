@@ -1,0 +1,22 @@
+; Transport PJSIP — file này được entrypoint render (thay __EXTERNAL_IP__ / __LOCAL_NET__)
+; WSL2: external_* = IP mà client Windows/softphone dùng để tới Docker
+
+[transport-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0:5060
+; Địa chỉ báo trong SDP/Contact khi đi ra ngoài mạng local
+external_media_address=__EXTERNAL_IP__
+external_signaling_address=__EXTERNAL_IP__
+; Các mạng coi là local — không thay bằng external_*
+local_net=__LOCAL_NET__
+
+[transport-wss]
+type=transport
+protocol=wss
+bind=0.0.0.0:8089
+; WSS dùng cert của http.conf (tlsenable) — không đặt cert_file ở đây
+; (Asterisk help: cert_file là TLS ONLY, not WSS)
+external_media_address=__EXTERNAL_IP__
+external_signaling_address=__EXTERNAL_IP__
+local_net=__LOCAL_NET__

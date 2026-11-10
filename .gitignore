@@ -1,0 +1,17 @@
+# Bí mật / sinh tự động — KHÔNG commit
+.env
+accounts.csv
+asterisk/conf/pjsip_users.conf
+asterisk/conf/pjsip_transports.conf
+asterisk/runtime/pjsip_transports.conf
+asterisk/keys/*
+!asterisk/keys/.gitkeep
+!asterisk/keys/openssl.cnf.example
+
+# Runtime / OS
+*.log
+*.tmp
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
