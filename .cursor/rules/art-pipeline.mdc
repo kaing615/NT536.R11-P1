@@ -3,24 +3,41 @@ description: Higgsfield art pipeline for graphic novel game "Tòa nhà đóng c�
 globs:
   - public/assets/art/**
   - docs/prompt_higgsfield_toa_nha_dong_cua.md
+  - docs/ART_PIPELINE.md
 alwaysApply: false
 ---
 
 # Art pipeline — Tòa nhà đóng cửa
 
-Source of truth: `docs/prompt_higgsfield_toa_nha_dong_cua.md`
+Source of truth:
+- Prompts: `docs/prompt_higgsfield_toa_nha_dong_cua.md`
+- Manifest: `public/assets/art/scenes.json`
+- Setup notes: `docs/ART_PIPELINE.md`
+
+## Product fit (locked decisions)
+
+1. This is a **still-frame interactive graphic novel**, not a Genjutsu motion-transfer product.
+2. **Never** call Genjutsu / `hf_mult_motion_control` / `hf_mult_replace_object` for this repo.
+3. Generate **images first**. Video only after selected stills, via gentle image-to-video.
+4. One locked image model for all frames after style lock. Never mix models mid-batch.
+5. Text, digits, SFX labels, CCTV clocks, hotspots, wire puzzle, phone LCD = **code/HTML**, not AI.
+
+## Higgsfield destination
+
+Reuse IDs from `scenes.json` → `higgsfield` (do not invent):
+
+- project: Toa nha dong cua — Orion Escape
+- Pass the matching `folder_id` (`style_lock` / `characters` / `frames` / `clips`) on generate calls.
 
 ## Hard rules
 
-1. One locked image model for all frames after style lock. Never mix models mid-batch.
-2. Always expand `{STYLE}` at the end of every image prompt. Expand `{BAN}` / `{KHAI}` / `{MINH}` when the prompt references them (or attach character refs).
-3. Every prompt must keep: no text, no lettering, no numbers, no logos, no watermark.
-4. Aspect ratio `16:9`, resolution `2k` when the model supports it.
-5. File naming: `public/assets/art/raw/<id>_v<n>.png` — never overwrite.
-6. Generate exactly 2 variants per requested frame ID, then **stop** and wait for the human to pick.
-7. Do **not** call `generate_video` unless the user explicitly asks for clips after frames are locked.
-8. Do **not** generate frame IDs outside the user's current list.
-9. Text overlays, hotspots, wire puzzles, phone UI digits = code/HTML, not Higgsfield.
+1. Expand `{STYLE}` at the end of every image prompt. Expand `{BAN}` / `{KHAI}` / `{MINH}` when referenced (or attach character refs).
+2. Keep: no text, no lettering, no numbers, no logos, no watermark.
+3. Aspect ratio `16:9`, resolution `2k` when supported.
+4. File naming: `public/assets/art/raw/<id>_v<n>.png` — never overwrite.
+5. Exactly 2 variants per requested frame ID, then **stop** for human pick.
+6. Do **not** call `generate_video` unless the user asks after frames are locked.
+7. Do **not** generate frame IDs outside the user's current list.
 
 ## STYLE block
 
@@ -36,10 +53,8 @@ graphic novel illustration, bold black ink outlines, flat cel shading, subtle ha
 
 ## Locked model
 
-Fill after style lock (step 2.1):
-
-- Model ID: _(pending)_
-- Notes: _(pending)_
+- Model ID: _(pending style lock)_
+- Preferred candidates when credits work: `gpt_image_2_6` (instruction / no-text), `recraft_v4_1` (illustration + palette), then pick one.
 
 ## Priority order
 
