@@ -2,46 +2,80 @@
   position: sticky;
   bottom: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--ink) 92%, transparent);
+  padding: 0.55rem 0.75rem 0.85rem;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
   border-top: 1px solid var(--line);
-  padding: 0.45rem 0.65rem 0.65rem;
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
 }
 
 .hud {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
   justify-content: center;
 }
 
 .hud-btn {
   min-height: var(--touch);
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-elevated) 75%, transparent);
   color: var(--fog);
   font: inherit;
+  font-size: 0.92rem;
   cursor: pointer;
+  transition:
+    transform var(--press) var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
 }
-.hud-btn:focus-visible,
 .hud-btn:hover {
-  border-color: var(--orange-dim);
-  color: var(--orange);
+  border-color: color-mix(in srgb, var(--amber) 50%, var(--line-strong));
+  color: var(--amber);
+}
+.hud-btn:active {
+  transform: scale(0.97);
+}
+.hud-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 .hud-panel {
-  margin: 0.55rem auto 0;
-  width: min(32rem, 100%);
-  padding: 0.75rem;
-  border: 1px solid var(--line);
+  margin: 0.65rem auto 0;
+  width: min(34rem, 100%);
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sheet);
   background: var(--panel);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: var(--shadow-soft);
+  animation: sheet-in 0.28s var(--ease-out);
 }
 .hud-panel h2 {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .hud-panel[hidden] {
   display: none;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .inv-list {
@@ -50,42 +84,59 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 .inv-item {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.45rem;
   align-items: center;
   min-height: var(--touch);
-  padding: 0.25rem 0.5rem;
+  padding: 0.3rem 0.65rem;
   border: 1px solid var(--line);
-  background: #0c121c;
+  border-radius: var(--radius-control);
+  background: var(--ink-elevated);
   color: inherit;
   cursor: pointer;
+  transition:
+    transform var(--press) var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+.inv-item:active {
+  transform: scale(0.97);
+}
+.inv-item:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 .inv-desc {
-  margin: 0.5rem 0 0;
+  margin: 0.6rem 0 0;
   color: var(--fog-dim);
   font-size: 0.9rem;
 }
 
 .note-digits {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 .note-digits label {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.3rem;
   font-size: 0.85rem;
   color: var(--fog-dim);
 }
 .note-digits input {
-  width: 2.75rem;
+  width: 2.85rem;
   height: var(--touch);
   text-align: center;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-family: var(--mono);
-  background: #0c121c;
-  border: 1px solid var(--line);
-  color: var(--orange);
+  background: var(--ink-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--amber);
+  transition: border-color 150ms var(--ease-out);
+}
+.note-digits input:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
