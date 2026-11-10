@@ -120,7 +120,8 @@ export class PhoneController {
   }
 
   async callExt(ext: string): Promise<void> {
-    this.emitHooks((h) => h.playSfx?.("dial"));
+    // Offline: không phát beep dial đè lên manh mối (file ngắn dễ bị cảm giác “cúp ngang”)
+    if (this.mode !== "offline") this.emitHooks((h) => h.playSfx?.("dial"));
     if (this.mode === "offline") {
       await this.callOffline(ext);
       return;
