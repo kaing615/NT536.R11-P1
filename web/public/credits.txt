@@ -1,0 +1,15 @@
+ORION Escape — credit âm thanh / media
+
+Giọng thoại
+- edge-tts (Microsoft Neural voices): vi-VN-HoaiMyNeural, vi-VN-NamMinhNeural,
+  en-US-EmmaMultilingualNeural, en-US-BrianMultilingualNeural
+- Dự phòng offline: Piper vi_VN-diemdam-medium
+
+SFX / nhạc
+- Danh sách nguồn và license: audio/sfx/SOURCES.md (ưu tiên CC0)
+- Thay thế trailer/demo: đặt file vào web/public/media/
+
+Phần mềm
+- SIP.js 0.21.2 (MIT) — vendor: web/public/vendor/sip.js-0.21.2/
+- Vite 5.4.11, Express 4.21.2
+- Fonts: Space Grotesk, IBM Plex Mono (SIL OFL) — web/public/fonts/

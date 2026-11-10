@@ -1,0 +1,6 @@
+{
+  "wssUrl": "",
+  "sipDomain": "",
+  "useLease": true,
+  "iceServers": []
+}

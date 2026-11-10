@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141820"/>
+      <stop offset="50%" stop-color="#0c0e12"/>
+      <stop offset="100%" stop-color="#090a0c"/>
+    </linearGradient>
+    <linearGradient id="sodium" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0a010" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e0a010" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g opacity="0.28" stroke="#3a404c" stroke-width="1">
+    <path d="M0 700H1600M0 760H1600M0 820H1600"/>
+  </g>
+  <g fill="#16191f" stroke="#3a404c" stroke-width="2">
+    <path d="M620 820 V210 h360 V820 Z"/>
+    <path d="M680 210 V130 h240 V210 Z"/>
+    <path d="M760 130 V70 h80 V130 Z"/>
+  </g>
+  <g fill="#e0a010" opacity="0.42">
+<rect x="665" y="240" width="16" height="9"/><rect x="725" y="240" width="16" height="9"/><rect x="785" y="240" width="16" height="9"/><rect x="845" y="240" width="16" height="9"/><rect x="905" y="240" width="16" height="9"/><rect x="665" y="278" width="16" height="9"/><rect x="725" y="278" width="16" height="9"/><rect x="785" y="278" width="16" height="9"/><rect x="845" y="278" width="16" height="9"/><rect x="905" y="278" width="16" height="9"/><rect x="665" y="316" width="16" height="9"/><rect x="725" y="316" width="16" height="9"/><rect x="785" y="316" width="16" height="9"/><rect x="845" y="316" width="16" height="9"/><rect x="905" y="316" width="16" height="9"/><rect x="665" y="354" width="16" height="9"/><rect x="725" y="354" width="16" height="9"/><rect x="785" y="354" width="16" height="9"/><rect x="845" y="354" width="16" height="9"/><rect x="905" y="354" width="16" height="9"/><rect x="665" y="392" width="16" height="9"/><rect x="725" y="392" width="16" height="9"/><rect x="785" y="392" width="16" height="9"/><rect x="845" y="392" width="16" height="9"/><rect x="905" y="392" width="16" height="9"/><rect x="665" y="430" width="16" height="9"/><rect x="725" y="430" width="16" height="9"/><rect x="785" y="430" width="16" height="9"/><rect x="845" y="430" width="16" height="9"/><rect x="905" y="430" width="16" height="9"/><rect x="665" y="468" width="16" height="9"/><rect x="725" y="468" width="16" height="9"/><rect x="785" y="468" width="16" height="9"/><rect x="845" y="468" width="16" height="9"/><rect x="905" y="468" width="16" height="9"/><rect x="665" y="506" width="16" height="9"/><rect x="725" y="506" width="16" height="9"/><rect x="785" y="506" width="16" height="9"/><rect x="845" y="506" width="16" height="9"/><rect x="905" y="506" width="16" height="9"/><rect x="665" y="544" width="16" height="9"/><rect x="725" y="544" width="16" height="9"/><rect x="785" y="544" width="16" height="9"/><rect x="845" y="544" width="16" height="9"/><rect x="905" y="544" width="16" height="9"/><rect x="665" y="582" width="16" height="9"/><rect x="725" y="582" width="16" height="9"/><rect x="785" y="582" width="16" height="9"/><rect x="845" y="582" width="16" height="9"/><rect x="905" y="582" width="16" height="9"/><rect x="665" y="620" width="16" height="9"/><rect x="725" y="620" width="16" height="9"/><rect x="785" y="620" width="16" height="9"/><rect x="845" y="620" width="16" height="9"/><rect x="905" y="620" width="16" height="9"/><rect x="665" y="658" width="16" height="9"/><rect x="725" y="658" width="16" height="9"/><rect x="785" y="658" width="16" height="9"/><rect x="845" y="658" width="16" height="9"/><rect x="905" y="658" width="16" height="9"/><rect x="665" y="696" width="16" height="9"/><rect x="725" y="696" width="16" height="9"/><rect x="785" y="696" width="16" height="9"/><rect x="845" y="696" width="16" height="9"/><rect x="905" y="696" width="16" height="9"/><rect x="665" y="734" width="16" height="9"/><rect x="725" y="734" width="16" height="9"/><rect x="785" y="734" width="16" height="9"/><rect x="845" y="734" width="16" height="9"/><rect x="905" y="734" width="16" height="9"/><rect x="665" y="772" width="16" height="9"/><rect x="725" y="772" width="16" height="9"/><rect x="785" y="772" width="16" height="9"/><rect x="845" y="772" width="16" height="9"/><rect x="905" y="772" width="16" height="9"/>
+  </g>
+  <rect x="780" y="760" width="40" height="60" fill="#090a0c" stroke="#e0a010" stroke-width="2"/>
+  <rect x="720" y="0" width="160" height="900" fill="url(#sodium)"/>
+  <text x="72" y="118" fill="#d2d7de" font-family="Chakra Petch, sans-serif" font-size="36" font-weight="700" letter-spacing="-1">ORION</text>
+  <text x="72" y="152" fill="#8b93a1" font-family="IBM Plex Mono, monospace" font-size="15">22:47 LOCKDOWN</text>
+</svg>

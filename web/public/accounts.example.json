@@ -1,0 +1,13 @@
+{
+  "generated_at": "REPLACE",
+  "pool": "sv01..sv20",
+  "note": "Chay: node scripts/gen-accounts-json.mjs (tu accounts.csv). Khong commit accounts.json that.",
+  "accounts": [
+    {
+      "softphone_user": "sv01",
+      "user": "sv01w",
+      "password": "CHANGE_ME",
+      "callerid": "sv01"
+    }
+  ]
+}

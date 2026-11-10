@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090a0c" />
+    <meta
+      name="description"
+      content="ORION — Tòa nhà đóng cửa. Escape room VoIP trên Asterisk: gọi nội bộ, thu thập manh mối, mở cửa thoát hiểm."
+    />
+    <title>ORION — Tòa nhà đóng cửa</title>
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#goi">Tới máy gọi</a>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="ORION — đầu trang">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">ORION</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+        Mục lục
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Điều hướng chính">
+        <a href="#luat">Luật chơi</a>
+        <a href="#goi">Máy gọi</a>
+        <a href="#so-tay">Sổ tay</a>
+        <a href="#hau-truong">Hậu trường</a>
+        <a href="#nhom">Nhóm</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-plane" aria-hidden="true">
+          <img
+            class="hero-img"
+            src="/media/hero-tower.svg"
+            width="1600"
+            height="900"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero-copy">
+          <p class="brand-hero">ORION</p>
+          <h1 id="hero-title">Tòa nhà đóng cửa</h1>
+          <p class="hero-lead">
+            Điện thoại bàn còn sống. Ba manh mối. Một mật mã. Đừng gọi 113.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#goi">Mở máy gọi</a>
+            <a class="btn btn-ghost" href="#trailer">Trailer</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="trailer" class="section trailer" aria-labelledby="trailer-title">
+        <div class="section-head">
+          <h2 id="trailer-title">Trailer</h2>
+          <p>Video có poster — không tự phát tiếng.</p>
+        </div>
+        <div class="media-frame">
+          <video
+            id="trailer-video"
+            controls
+            playsinline
+            preload="none"
+            poster="/media/trailer-poster.jpg"
+            controlslist="nodownload"
+          >
+            <source src="/media/demo-fallback.mp4" type="video/mp4" />
+            Trình duyệt không phát được video.
+          </video>
+        </div>
+      </section>
+
+      <section id="luat" class="section rules" aria-labelledby="rules-title">
+        <div class="section-head">
+          <h2 id="rules-title">Luật chơi</h2>
+          <p>Ba tầng gọi. Không spoil mật mã.</p>
+        </div>
+        <ol class="rule-steps">
+          <li>
+            <span class="step-num" aria-hidden="true">0</span>
+            <div>
+              <h3>Gọi số 0</h3>
+              <p>Nghe ORION. Phiên chơi của bạn được reset.</p>
+            </div>
+            <img class="step-art" src="/icons/ui-intro.svg" alt="" width="52" height="52" />
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">101–103</span>
+            <div>
+              <h3>Lấy manh mối</h3>
+              <p>Gọi 101, 102, 103. Ghi chữ số vào sổ tay.</p>
+            </div>
+            <img class="step-art" src="/icons/ui-clues.svg" alt="" width="52" height="52" />
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">100</span>
+            <div>
+              <h3>Mở cửa</h3>
+              <p>Tại máy 100, nhập mật mã 3 số bằng DTMF.</p>
+            </div>
+            <img class="step-art" src="/icons/ui-door.svg" alt="" width="52" height="52" />
+          </li>
+        </ol>
+      </section>
+
+      <section id="goi" class="section softphone-section" aria-labelledby="goi-title">
+        <div class="section-head">
+          <h2 id="goi-title">Máy gọi sảnh</h2>
+          <p>Softphone WebRTC · SIP.js 0.21 · WSS Asterisk</p>
+        </div>
+
+        <div class="phone-layout">
+          <aside class="phone-status" aria-live="polite">
+            <div class="pbx-bezel">
+              <span>LINE STATUS</span>
+              <span class="pbx-lamp" id="pbx-lamp" aria-hidden="true"></span>
+            </div>
+            <div class="status-row">
+              <img id="status-icon" src="/icons/state-idle.svg" alt="" width="40" height="40" />
+              <div>
+                <p class="status-label" id="status-label">Chưa kết nối</p>
+                <p class="status-meta" id="status-meta">Bấm Kết nối để đăng ký máy gọi</p>
+              </div>
+            </div>
+            <dl class="meta-grid">
+              <div>
+                <dt>Tài khoản</dt>
+                <dd id="acct-label">—</dd>
+              </div>
+              <div>
+                <dt>Thời gian</dt>
+                <dd id="call-timer">00:00</dd>
+              </div>
+            </dl>
+            <canvas id="viz" class="viz" width="640" height="120" aria-label="Sóng âm thanh nhận"></canvas>
+            <div id="error-box" class="error-box" hidden role="alert"></div>
+            <div id="demo-fallback" class="demo-fallback" hidden>
+              <p>Máy gọi không kết nối được. Xem bản demo quay sẵn:</p>
+              <video controls playsinline preload="none" poster="/media/trailer-poster.jpg">
+                <source src="/media/demo-fallback.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </aside>
+
+          <div class="phone-pad">
+            <div class="pbx-bezel">
+              <span>ORION LOBBY PBX</span>
+              <span>EXT</span>
+            </div>
+            <div class="dial-display" aria-live="polite">
+              <span id="dial-value">0</span>
+            </div>
+            <div class="pad-grid" role="group" aria-label="Bàn phím số">
+              <button type="button" class="pad-key" data-digit="1">1</button>
+              <button type="button" class="pad-key" data-digit="2">2</button>
+              <button type="button" class="pad-key" data-digit="3">3</button>
+              <button type="button" class="pad-key" data-digit="4">4</button>
+              <button type="button" class="pad-key" data-digit="5">5</button>
+              <button type="button" class="pad-key" data-digit="6">6</button>
+              <button type="button" class="pad-key" data-digit="7">7</button>
+              <button type="button" class="pad-key" data-digit="8">8</button>
+              <button type="button" class="pad-key" data-digit="9">9</button>
+              <button type="button" class="pad-key" data-digit="*">*</button>
+              <button type="button" class="pad-key" data-digit="0">0</button>
+              <button type="button" class="pad-key" data-digit="#">#</button>
+            </div>
+            <div class="quick-dials" role="group" aria-label="Số nội bộ nhanh">
+              <button type="button" class="chip" data-quick="0">0 Intro</button>
+              <button type="button" class="chip" data-quick="100">100 Cửa</button>
+              <button type="button" class="chip" data-quick="101">101</button>
+              <button type="button" class="chip" data-quick="102">102</button>
+              <button type="button" class="chip" data-quick="103">103</button>
+              <button type="button" class="chip chip-warn" data-quick="113">113</button>
+            </div>
+            <div class="phone-actions">
+              <button type="button" class="btn btn-ghost" id="btn-connect">Kết nối</button>
+              <button type="button" class="btn btn-primary" id="btn-call" disabled>Gọi</button>
+              <button type="button" class="btn btn-danger" id="btn-hangup" disabled>Cúp</button>
+            </div>
+            <audio id="remote-audio" autoplay playsinline></audio>
+          </div>
+        </div>
+      </section>
+
+      <section id="so-tay" class="section notebook-section" aria-labelledby="notebook-title">
+        <div class="section-head">
+          <h2 id="notebook-title">Sổ tay manh mối</h2>
+          <p>Chỉ lưu trên máy bạn. Không tự giải mã.</p>
+        </div>
+        <form id="notebook-form" class="notebook" autocomplete="off">
+          <label>
+            Chữ số 1
+            <input id="clue-a" name="a" inputmode="numeric" maxlength="1" pattern="[0-9]" />
+          </label>
+          <label>
+            Chữ số 2
+            <input id="clue-b" name="b" inputmode="numeric" maxlength="1" pattern="[0-9]" />
+          </label>
+          <label>
+            Chữ số 3
+            <input id="clue-c" name="c" inputmode="numeric" maxlength="1" pattern="[0-9]" />
+          </label>
+          <div class="notebook-actions">
+            <button type="button" class="btn btn-ghost" id="clue-clear">Xóa</button>
+            <p class="notebook-hint" id="notebook-hint">Trống — ghi khi nghe manh mối.</p>
+          </div>
+        </form>
+      </section>
+
+      <section id="hau-truong" class="section tech-section" aria-labelledby="tech-title">
+        <div class="section-head">
+          <h2 id="tech-title">Hậu trường kỹ thuật</h2>
+          <p>SIP đăng ký / mời gọi và RTP mang tiếng + DTMF.</p>
+        </div>
+        <div class="diagram-wrap">
+          <svg id="sip-diagram" viewBox="0 0 960 420" role="img" aria-labelledby="sip-diagram-title">
+            <title id="sip-diagram-title">Sơ đồ SIP và RTP giữa trình duyệt và Asterisk</title>
+          </svg>
+        </div>
+        <ul class="tech-notes">
+          <li>WSS <code>wss://host:8089/ws</code> — REGISTER, INVITE, BYE.</li>
+          <li>DTMF cửa 100: <code>sendDtmf()</code> → RFC 4733 cho <code>Read()</code>.</li>
+          <li>RTP: ulaw/alaw trên LAN (ICE host).</li>
+        </ul>
+      </section>
+
+      <section id="stats" class="section stats-section" aria-labelledby="stats-title">
+        <div class="section-head">
+          <h2 id="stats-title">Thống kê</h2>
+          <p>Đọc-chỉ từ <code>escape.log</code> khi lease server chạy.</p>
+        </div>
+        <div id="stats-panel" class="stats-panel">
+          <p>Đang tải…</p>
+        </div>
+      </section>
+
+      <section id="nhom" class="section team-section" aria-labelledby="team-title">
+        <div class="section-head">
+          <h2 id="team-title">Nhóm thực hiện</h2>
+          <p>NT536 — VoIP escape room trên Asterisk.</p>
+        </div>
+        <ul class="team-list">
+          <li>
+            <img src="/icons/ui-person.svg" alt="" width="48" height="48" />
+            <div>
+              <strong>Tam NGUYEN</strong>
+              <span>Asterisk / dialplan / audio</span>
+            </div>
+          </li>
+          <li>
+            <img src="/icons/ui-person.svg" alt="" width="48" height="48" />
+            <div>
+              <strong>Nhóm R11-P1</strong>
+              <span>Softphone WebRTC · UX · nghiệm thu</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>Credit</strong>
+        <p>
+          Giọng edge-tts · SFX xem
+          <a href="/credits.txt">credits.txt</a> /
+          <code>audio/sfx/SOURCES.md</code>.
+        </p>
+      </div>
+      <div>
+        <strong>Bảo mật demo</strong>
+        <p>
+          Pool chỉ vào <code>[escape]</code>, <code>max_contacts=1</code>, không trunk.
+          Credential client vẫn rủi ro — ưu tiên lease server.
+        </p>
+      </div>
+      <p class="footer-copy">ORION Escape · Vite · SIP.js 0.21.2</p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
