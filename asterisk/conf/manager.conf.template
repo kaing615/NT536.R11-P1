@@ -1,0 +1,19 @@
+; Rendered by docker/asterisk-entrypoint.sh → /etc/asterisk/manager.conf
+; AMI chỉ phục vụ event-bridge nội bộ. KHÔNG publish 5038 ra Internet.
+[general]
+enabled = yes
+port = 5038
+bindaddr = __AMI_BIND__
+webenabled = no
+timestampevents = yes
+displayconnects = no
+
+[bridge]
+secret = __AMI_SECRET__
+deny = 0.0.0.0/0.0.0.0
+permit = 127.0.0.1/255.255.255.255
+; Docker bridge / mạng nội bộ (mặc định 172.16.0.0/12). Siết thêm bằng AMI_PERMIT trong .env.
+permit = __AMI_PERMIT__
+; Chỉ đọc lớp user (UserEvent). write rỗng = không điều khiển kênh/AMI action nguy hiểm.
+read = user
+write =

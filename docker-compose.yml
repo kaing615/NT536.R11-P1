@@ -18,10 +18,15 @@ services:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
       ASTERISK_TERMINAL_OPTS: ""
+      AMI_SECRET: ${AMI_SECRET:-}
+      AMI_BIND: ${AMI_BIND:-0.0.0.0}
+      AMI_PERMIT: ${AMI_PERMIT:-172.16.0.0/255.240.0.0}
     ports:
       - "5060:5060/udp"
       - "8089:8089/tcp"
       - "10000-10100:10000-10100/udp"
+      # AMI: chỉ mở khi debug tay — mặc định comment. Không bao giờ 0.0.0.0:5038.
+      # - "127.0.0.1:5038:5038"
     volumes:
       - ./asterisk/conf:/opt/escape/conf:ro
       - ./asterisk/runtime:/etc/asterisk/runtime:rw

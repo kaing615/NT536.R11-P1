@@ -5,9 +5,14 @@ EXTERNAL_IP="${EXTERNAL_IP:-127.0.0.1}"
 LOCAL_NET="${LOCAL_NET:-127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}"
 TLS_SAN_IP="${TLS_SAN_IP:-$EXTERNAL_IP}"
 TLS_SAN_DNS="${TLS_SAN_DNS:-localhost}"
+AMI_SECRET="${AMI_SECRET:-}"
+AMI_BIND="${AMI_BIND:-0.0.0.0}"
+# Asterisk permit dùng IP/mask; 172.16.0.0/12 = mạng Docker phổ biến
+AMI_PERMIT="${AMI_PERMIT:-172.16.0.0/255.240.0.0}"
 
 echo "[orion] EXTERNAL_IP=${EXTERNAL_IP}"
 echo "[orion] LOCAL_NET=${LOCAL_NET}"
+echo "[orion] AMI_BIND=${AMI_BIND}"
 
 mkdir -p /etc/asterisk /etc/asterisk/runtime /etc/asterisk/keys
 
@@ -42,6 +47,28 @@ if [ -f /etc/asterisk/pjsip_transports.conf.template ]; then
   echo "[orion] Đã render pjsip_transports.conf"
 else
   echo "[orion] CẢNH BÁO: thiếu pjsip_transports.conf.template" >&2
+fi
+
+if [ -f /etc/asterisk/manager.conf.template ]; then
+  if [ -z "${AMI_SECRET}" ]; then
+    echo "[orion] CẢNH BÁO: AMI_SECRET trống — đặt trong .env (manager disabled-safe)." >&2
+    AMI_SECRET="CHANGE_ME_SET_AMI_SECRET_IN_DOT_ENV"
+  fi
+  # Escape & \ cho sed
+  _ami_secret_esc=$(printf '%s' "${AMI_SECRET}" | sed -e 's/[&\\]/\\&/g')
+  _ami_permit_esc=$(printf '%s' "${AMI_PERMIT}" | sed -e 's/[&\\]/\\&/g')
+  _ami_bind_esc=$(printf '%s' "${AMI_BIND}" | sed -e 's/[&\\]/\\&/g')
+  sed \
+    -e "s|__AMI_SECRET__|${_ami_secret_esc}|g" \
+    -e "s|__AMI_PERMIT__|${_ami_permit_esc}|g" \
+    -e "s|__AMI_BIND__|${_ami_bind_esc}|g" \
+    /etc/asterisk/manager.conf.template \
+    > /etc/asterisk/manager.conf
+  chmod 600 /etc/asterisk/manager.conf
+  chown asterisk:asterisk /etc/asterisk/manager.conf 2>/dev/null || true
+  echo "[orion] Đã render manager.conf (bind=${AMI_BIND}, permit=${AMI_PERMIT})"
+else
+  echo "[orion] CẢNH BÁO: thiếu manager.conf.template" >&2
 fi
 
 CERT=/etc/asterisk/keys/asterisk.crt

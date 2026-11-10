@@ -4,7 +4,7 @@ FROM andrius/asterisk@sha256:1b5199feff51dfd0b24975e49292c7acc787026b297b043e2af
 USER root
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssl ca-certificates \
+    && apt-get install -y --no-install-recommends openssl ca-certificates netcat-openbsd \
     && rm -rf /var/lib/apt/lists/* \
     && cp -a /etc/asterisk /opt/asterisk-stock
 
