@@ -1,0 +1,46 @@
+---
+description: Higgsfield art pipeline for graphic novel game "Tòa nhà đóng cửa"
+globs:
+  - public/assets/art/**
+  - docs/prompt_higgsfield_toa_nha_dong_cua.md
+alwaysApply: false
+---
+
+# Art pipeline — Tòa nhà đóng cửa
+
+Source of truth: `docs/prompt_higgsfield_toa_nha_dong_cua.md`
+
+## Hard rules
+
+1. One locked image model for all frames after style lock. Never mix models mid-batch.
+2. Always expand `{STYLE}` at the end of every image prompt. Expand `{BAN}` / `{KHAI}` / `{MINH}` when the prompt references them (or attach character refs).
+3. Every prompt must keep: no text, no lettering, no numbers, no logos, no watermark.
+4. Aspect ratio `16:9`, resolution `2k` when the model supports it.
+5. File naming: `public/assets/art/raw/<id>_v<n>.png` — never overwrite.
+6. Generate exactly 2 variants per requested frame ID, then **stop** and wait for the human to pick.
+7. Do **not** call `generate_video` unless the user explicitly asks for clips after frames are locked.
+8. Do **not** generate frame IDs outside the user's current list.
+9. Text overlays, hotspots, wire puzzles, phone UI digits = code/HTML, not Higgsfield.
+
+## STYLE block
+
+```
+graphic novel illustration, bold black ink outlines, flat cel shading, subtle halftone dot texture, limited palette of deep navy, near-black and teal with a single warm orange accent, dramatic noir lighting, high contrast, clean composition, empty space left for speech bubbles, no text, no lettering, no numbers, no logos, no watermark, 16:9
+```
+
+## Character blocks
+
+- BAN: young office worker, short dark hair, oversized gray hoodie over a white shirt, ID lanyard badge, tired but determined expression
+- KHAI: elderly security guard, gray mustache, worn navy uniform jacket, kind weary eyes
+- MINH: young man, messy black hair, round glasses, dark hoodie, headset around his neck
+
+## Locked model
+
+Fill after style lock (step 2.1):
+
+- Model ID: _(pending)_
+- Notes: _(pending)_
+
+## Priority order
+
+`office_hub` → `door` → `phone_device` → remaining rooms → endings → intro → title
