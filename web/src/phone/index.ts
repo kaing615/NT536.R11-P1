@@ -44,11 +44,6 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   wrap.className = "phone-chassis phone-panel";
   wrap.innerHTML = `
     <button type="button" class="phone-x" data-close aria-label="${ui.puzzle.close}">×</button>
-    <div class="phone-handset" aria-hidden="true">
-      <span class="phone-handset-ear"></span>
-      <span class="phone-handset-bridge"></span>
-      <span class="phone-handset-mic"></span>
-    </div>
     <p class="phone-mode-label" data-mode hidden>Ngoại tuyến</p>
     <div class="phone-body">
       <div class="phone-lcd">
@@ -91,10 +86,16 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
 
   const unsub = h.controller.addHooks({
     setLcd: (state, message, offline) => {
-      statusEl.textContent = lcdLabel(state);
-      msgEl.textContent = message;
       modeEl.hidden = !offline;
       wrap.classList.toggle("is-offline", offline);
+      // Tránh trùng chữ: badge offline + 1 dòng LCD ngắn
+      if (offline) {
+        statusEl.textContent = "";
+        msgEl.textContent = message || "Offline — phát manh mối local.";
+      } else {
+        statusEl.textContent = lcdLabel(state);
+        msgEl.textContent = message;
+      }
     },
     setWaveStream: (stream) => {
       if (stream) h.controller.getWave().attach(stream, audioEl, canvas);
@@ -171,7 +172,8 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   if (h.controller.mode === "offline") {
     modeEl.hidden = false;
     wrap.classList.add("is-offline");
-    statusEl.textContent = lcdLabel("offline");
+    statusEl.textContent = "";
+    msgEl.textContent = "Offline — phát manh mối local.";
   }
 
   return () => {

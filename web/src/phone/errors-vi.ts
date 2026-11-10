@@ -24,7 +24,7 @@ export function errWssCert(host: string): string {
 }
 
 export function errAsteriskOffline(): string {
-  return "Asterisk offline hoặc không đăng ký được. Chuyển sang Chế độ ngoại tuyến — tiến trình game được giữ.";
+  return "Offline — phát manh mối local.";
 }
 
 export function errPoolExhausted(): string {

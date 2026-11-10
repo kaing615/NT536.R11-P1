@@ -2,45 +2,42 @@
   position: sticky;
   bottom: 0;
   z-index: 40;
-  padding: 0.55rem 0.75rem 0.85rem;
-  background:
-    linear-gradient(180deg, transparent, color-mix(in srgb, var(--ink) 88%, #0a1018) 28%),
-    color-mix(in srgb, var(--ink) 94%, #0a1018);
+  padding: 0.65rem 0.75rem 0.9rem;
+  background: #0a1018;
   border-top: 3px solid #05070b;
 }
 
 .hud {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
   justify-content: center;
 }
 
 .hud-btn {
   min-height: var(--touch);
-  padding: 0.4rem 0.85rem;
+  padding: 0.5rem 1rem;
   border: 2px solid #05070b;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #1a222e, #10151d);
-  color: var(--fog);
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  border-radius: 3px;
+  background: #e8edf5;
+  color: #0d1420;
+  font-family: var(--font);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0;
   cursor: pointer;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
   transition:
     transform var(--press) var(--ease-out),
-    color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
     box-shadow 150ms var(--ease-out);
 }
 .hud-btn:hover {
-  color: var(--amber);
-  border-color: color-mix(in srgb, var(--amber) 55%, #05070b);
+  background: #fff;
+  color: #7a3f0e;
 }
 .hud-btn:active {
-  transform: translate(1px, 1px) scale(0.98) rotate(0deg);
+  transform: translate(1px, 1px) scale(0.98);
   box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
 }
 .hud-btn:focus-visible {
@@ -51,28 +48,22 @@
 .hud-panel {
   margin: 0.65rem auto 0;
   width: min(34rem, 100%);
-  padding: 0.95rem 1rem;
+  padding: 1rem 1.05rem;
   border: 3px solid #05070b;
-  border-radius: 3px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-soft);
+  border-radius: 4px;
+  background: #1a222e;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.4);
   animation: sheet-in 0.28s var(--ease-out);
-  position: relative;
-}
-.hud-panel::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(232, 149, 58, 0.14);
-  pointer-events: none;
+  color: #f0f3f8;
 }
 .hud-panel h2 {
   margin: 0 0 0.55rem;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  color: #fff;
 }
 .hud-panel[hidden] {
   display: none;
@@ -102,25 +93,19 @@
   gap: 0.45rem;
   align-items: center;
   min-height: var(--touch);
-  padding: 0.3rem 0.65rem;
+  padding: 0.35rem 0.7rem;
   border: 2px solid #05070b;
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--paper-ink);
+  border-radius: 3px;
+  background: #efe6d8;
+  color: #1a120c;
   cursor: pointer;
-  font-weight: 650;
-  font-family: var(--font-display);
+  font-weight: 700;
+  font-family: var(--font);
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
-  clip-path: polygon(1% 8%, 97% 0, 100% 90%, 6% 100%, 0 72%);
-  transition:
-    transform var(--press) var(--ease-out),
-    border-color 150ms var(--ease-out);
-}
-.inv-item:nth-child(2n) {
-  transform: rotate(0.7deg);
+  transition: transform var(--press) var(--ease-out);
 }
 .inv-item:active {
-  transform: scale(0.97) rotate(0deg);
+  transform: scale(0.97);
 }
 .inv-item:focus-visible {
   outline: 2px solid var(--amber);
@@ -133,8 +118,8 @@
 }
 .inv-desc {
   margin: 0.6rem 0 0;
-  color: var(--fog-dim);
-  font-size: 0.9rem;
+  color: #c5d0df;
+  font-size: 0.95rem;
 }
 
 .note-digits {
@@ -144,21 +129,22 @@
 .note-digits label {
   display: grid;
   gap: 0.3rem;
-  font-size: 0.85rem;
-  color: var(--fog-dim);
+  font-size: 0.9rem;
+  color: #c5d0df;
+  font-weight: 600;
 }
 .note-digits input {
   width: 2.85rem;
   height: var(--touch);
   text-align: center;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-family: var(--mono);
-  background: #050805;
+  font-weight: 600;
+  background: #06140c;
   border: 2px solid #05070b;
-  border-radius: 2px;
-  color: var(--lcd);
-  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
-  transition: border-color 150ms var(--ease-out);
+  border-radius: 3px;
+  color: #8dffc0;
+  box-shadow: inset 0 0 0 1px rgba(141, 255, 192, 0.12);
 }
 .note-digits input:focus-visible {
   outline: 2px solid var(--amber);

@@ -155,10 +155,10 @@ html[data-reduced-motion="1"] *::after {
   box-shadow: none;
 }
 .btn-primary {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--amber) 88%, white), var(--amber));
+  background: linear-gradient(180deg, #ffc06a, var(--amber));
   border-color: #05070b;
   color: #1a1008;
-  font-weight: 650;
+  font-weight: 700;
 }
 .btn-primary:hover {
   filter: brightness(1.04);
