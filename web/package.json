@@ -13,7 +13,9 @@
     "gen:placeholders": "node scripts/gen-placeholders.mjs",
     "test:phase-b": "node scripts/phase-b-tests.mjs",
     "test:playthrough-b": "node scripts/playthrough-b.mjs",
-    "test:phase-c": "node scripts/phase-c-tests.mjs"
+    "test:phase-c": "node scripts/phase-c-tests.mjs",
+    "test:phase-d": "node scripts/phase-d-tests.mjs",
+    "test:playthrough-d": "node scripts/playthrough-d.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.14.0",
