@@ -18,13 +18,13 @@ export function errNotHttps(): string {
 
 export function errWssCert(host: string): string {
   return (
-    `Không kết nối được WSS tới Asterisk. Chứng chỉ self-signed cần được chấp nhận trước: ` +
-    `mở https://${host}:8089/ws trong tab mới, bấm «Nâng cao» → «Tiếp tục», rồi tải lại game.`
+    `Chưa nối Asterisk (WSS). Mở https://${host}:8089/ → chấp nhận cert → F5. ` +
+    `Cần docker: asterisk + account-lease + event-bridge.`
   );
 }
 
 export function errAsteriskOffline(): string {
-  return "Offline — phát manh mối local.";
+  return "Offline — WAV local. Kiểm tra Asterisk/lease hoặc chấp nhận cert :8089.";
 }
 
 export function errPoolExhausted(): string {

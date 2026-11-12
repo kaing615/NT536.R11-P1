@@ -13,7 +13,13 @@ import {
   type PhoneLcdState,
   type PhoneMode,
 } from "./types";
-import { errAsteriskOffline, errPoolExhausted } from "./errors-vi";
+import {
+  errAsteriskOffline,
+  errMicDenied,
+  errNotHttps,
+  errPoolExhausted,
+  errWssCert,
+} from "./errors-vi";
 import { mockDoorCheck } from "@/door/mock-server";
 
 export type PhoneUiHooks = {
@@ -61,8 +67,10 @@ export class PhoneController {
 
   async bootstrap(opts: { isNewGame: boolean; alreadyResetFlag: boolean }): Promise<void> {
     this.sip.on((p) => {
+      // Đã offline thì bỏ qua LCD/stream SIP (tránh đè «Đang nói chuyện» lên badge ngoại tuyến)
+      if (this.mode === "offline") return;
       if (p.state) {
-        this.emitHooks((h) => h.setLcd?.(p.state!, p.message || "", this.mode === "offline"));
+        this.emitHooks((h) => h.setLcd?.(p.state!, p.message || "", false));
       }
       if (p.message) this.emitHooks((h) => h.announce?.(p.message!));
       if (p.remoteStream !== undefined) {
@@ -89,22 +97,44 @@ export class PhoneController {
       const msg = String((e as Error)?.message || e);
       if (/pool|rảnh|503/i.test(msg)) {
         this.emitHooks((h) => h.announce?.(errPoolExhausted()));
+        this.enterOffline(errPoolExhausted());
+        return;
       }
-      this.enterOffline(errAsteriskOffline());
+      this.enterOffline(this.offlineReasonFromError(e));
     }
+  }
+
+  private offlineReasonFromError(e: unknown): string {
+    const msg = String((e as Error)?.message || e);
+    if (/insecure/i.test(msg)) return errNotHttps();
+    if (/getUserMedia|NotAllowedError|Permission|mic/i.test(msg)) return errMicDenied();
+    if (/certificate|CERT|wss|WebSocket|Failed to fetch|network|load/i.test(msg)) {
+      const host = this.lease?.account?.wssUrl
+        ? (() => {
+            try {
+              return new URL(this.lease!.account!.wssUrl).hostname;
+            } catch {
+              return "127.0.0.1";
+            }
+          })()
+        : "127.0.0.1";
+      return errWssCert(host);
+    }
+    return errAsteriskOffline();
   }
 
   private enterOffline(reason: string) {
     this.mode = "offline";
+    void this.sip.stop();
     this.emitHooks((h) => {
-      h.setLcd?.("offline", `Chế độ ngoại tuyến — ${reason}`, true);
+      h.setLcd?.("offline", reason, true);
+      h.setWaveStream?.(null);
       h.announce?.("Chế độ ngoại tuyến");
     });
   }
 
   /** Cho phép game ép offline (mất mạng). */
   forceOffline(reason = errAsteriskOffline()) {
-    void this.sip.stop();
     this.enterOffline(reason);
   }
 
@@ -134,14 +164,14 @@ export class PhoneController {
       }
       await this.sip.call(ext);
       this.emitHooks((h) => h.playSfx?.("pickup"));
-    } catch {
-      this.enterOffline(errAsteriskOffline());
+    } catch (e) {
+      this.enterOffline(this.offlineReasonFromError(e));
       await this.callOffline(ext);
     }
   }
 
   private async callOffline(ext: string) {
-    this.emitHooks((h) => h.setLcd?.("talking", `Ngoại tuyến — nghe ${ext}`, true));
+    this.emitHooks((h) => h.setLcd?.("talking", `Offline — nghe máy ${ext} (WAV local)`, true));
     let clip = EXT_CLIP[ext] || "invalid_line";
     if (ext === "103") clip = "friend_clue3";
     const url = LOCAL_CLIPS[clip] || LOCAL_CLIPS.invalid_line;
