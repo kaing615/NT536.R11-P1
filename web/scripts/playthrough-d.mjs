@@ -268,6 +268,8 @@ async function main() {
     await page.screenshot({ path: join(ART, "d-09-win-badges.png") });
     await page.locator("[data-other]").click();
     await page.waitForSelector("[data-title-record]");
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator(".ending-overlay").count(), 0, "về title thì đóng thẻ kết");
     const record = await page.locator("[data-title-record]").innerText();
     console.log("TITLE record:", record);
     assert.match(record, /Huy hiệu \d+\/9/);
@@ -284,6 +286,19 @@ async function main() {
     console.log("POLICE meta:", meta);
     assert.doesNotMatch(meta, /★/);
     assert.equal(await page.evaluate(() => window.__ORION_GAME__.save.bestStars), 0);
+    for (let i = 0; i < 8; i++) {
+      if (await page.locator("[data-next]").isHidden()) break;
+      await page.locator("[data-next]").click();
+    }
+    await page.locator("[data-hub]").click();
+    await page.waitForTimeout(300);
+    const hub = await page.evaluate(() => ({
+      overlay: window.__ORION_GAME__.overlay,
+      page: window.__ORION_GAME__.save.pageId,
+    }));
+    console.log("HUB after ending:", JSON.stringify(hub));
+    assert.equal(await page.locator(".ending-overlay").count(), 0, "về văn phòng thì đóng thẻ kết");
+    assert.equal(hub.page, "page_office");
     await page.close();
   }
 

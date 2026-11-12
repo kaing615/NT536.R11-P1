@@ -138,11 +138,13 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     game.save.bestStars = best;
     game.save.settings = settings;
     game.save.flags.hasSave = true;
+    game.overlay = null;
     game.activeDialogueId = null;
     game.notify();
     onDone();
   });
   btnHub.addEventListener("click", () => {
+    game.overlay = null;
     game.runAction({ type: "goto", pageId: "page_office", stage: "office" });
     onDone();
   });
