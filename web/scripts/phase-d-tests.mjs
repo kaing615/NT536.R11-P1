@@ -1,5 +1,5 @@
 /**
- * Kiểm thử Giai đoạn D — độ khó, đồng hồ tuần tra, nội dung câu đố.
+ * Kiểm thử Giai đoạn D — độ khó, đồng hồ tuần tra, nội dung câu đố, hồ sơ ẩn, huy hiệu.
  * Bundle module TS thật bằng esbuild rồi chạy trong Node.
  * Chạy: node scripts/phase-d-tests.mjs
  */
@@ -18,7 +18,9 @@ const entry = `
 export * from "@/engine/clock";
 export * from "@/engine/difficulty";
 export * from "@/engine/journal";
-export { computeStars } from "@/engine/scoring";
+export { computeStars, endingStars } from "@/engine/scoring";
+export * from "@/engine/secrets";
+export { BADGES, awardBadges, rankTitle } from "@/engine/badges";
 export { hintsRemaining, useNextHint } from "@/engine/hint";
 export { newSave } from "@/engine/save";
 export { CONTENT, shuffleNotIdentity } from "@/puzzles/content";
@@ -262,6 +264,101 @@ console.log("Phase D tests\n");
   const hints = JSON.parse(readFileSync(join(src, "data/hints.json"), "utf8")).puzzles;
   assert.ok(hints.cable_patch.tiers[0].highlightHotspots.includes("hs_rack_note"));
   ok("scenes/dialogue/hints: hs_rack_note, thoại tuần tra + hết giờ");
+}
+
+// 12. Hồ sơ ẩn: +30s khi có giờ, không cộng hai lần, ghi nhật ký
+{
+  const s = saveWith("thuong", { timeLeftMs: 100_000 });
+  s.stage = "office";
+  assert.equal(M.findSecret(s, "plant"), M.SECRET_BONUS_MS);
+  assert.equal(M.timeLeftMs(s), 130_000);
+  assert.equal(M.findSecret(s, "plant"), 0, "không cộng lại");
+  assert.equal(M.findSecret(s, "nope"), 0);
+  assert.equal(M.secretsFound(s), 1);
+  assert.ok(M.listJournal(s).some((t) => t.includes("MINH")));
+  const de = saveWith("de");
+  assert.equal(M.findSecret(de, "box"), 0, "Dễ không có giờ ⇒ không thưởng");
+  assert.equal(M.secretsFound(de), 1);
+  M.findSecret(s, "drawer");
+  M.findSecret(s, "box");
+  assert.ok(M.allSecretsFound(s));
+  ok("secrets: +30s một lần, ghi nhật ký, đếm 3/3");
+}
+
+// 13. Sao chỉ cho kết thắng
+{
+  const s = saveWith("thuong");
+  s.stats.startedAt = 0;
+  s.flags.finishedMs = 60_000;
+  assert.equal(M.endingStars(s, "police"), 0, "gọi 113 không được 3 sao");
+  assert.equal(M.endingStars(s, "alarm"), 0);
+  assert.equal(M.endingStars(s, "win"), 3);
+  ok("scoring: chỉ kết thoát mới có sao");
+}
+
+// 14. Huy hiệu giữ qua ván, chỉ báo «mới» một lần
+{
+  const s = saveWith("kho", { timeLeftMs: 600_000 });
+  s.endingsOpened = ["win"];
+  const fresh = M.awardBadges(s, "win").map((b) => b.id);
+  for (const id of ["thoat", "tu_luc", "tay_vung", "bong_ma", "thong_tha"]) {
+    assert.ok(fresh.includes(id), `thiếu huy hiệu ${id}`);
+  }
+  assert.ok(!fresh.includes("to_mo") && !fresh.includes("goi_113"));
+  assert.deepEqual(M.awardBadges(s, "win"), [], "không trao lại");
+  s.endingsOpened = ["win", "police"];
+  assert.deepEqual(M.awardBadges(s, "police").map((b) => b.id), ["goi_113"]);
+  s.endingsOpened.push("alarm");
+  s.flags.timeout = true;
+  assert.deepEqual(M.awardBadges(s, "alarm").map((b) => b.id).sort(), ["ba_ket", "bi_tom"]);
+  const lazy = saveWith("thuong", { timeLeftMs: 1_000 });
+  lazy.stats.hintsUsed = 1;
+  assert.deepEqual(
+    M.awardBadges(lazy, "win").map((b) => b.id),
+    ["thoat", "tay_vung"],
+    "dùng gợi ý + sát giờ",
+  );
+  assert.equal(M.rankTitle(saveWith("kho"), 3), "Bóng ma tầng 7");
+  assert.equal(M.rankTitle(saveWith("thuong"), 1), "Thoát trong gang tấc");
+  ok("badges: điều kiện, không trùng, danh hiệu theo sao");
+}
+
+// 15. Hotspot: trong khung, không chồng nhau, hồ sơ ẩn có thoại
+{
+  const scenes = JSON.parse(readFileSync(join(src, "data/scenes.json"), "utf8"));
+  const dialogue = JSON.parse(readFileSync(join(src, "data/dialogue.json"), "utf8")).dialogues;
+  const secretIds = [];
+  for (const page of scenes.pages) {
+    const rects = [];
+    for (const panel of page.panels) {
+      for (const hs of panel.hotspots ?? []) {
+        if (hs.shape.kind !== "rect") continue;
+        const r = hs.shape.rect;
+        assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= 100 && r.y + r.h <= 100, `${hs.id} ra ngoài khung`);
+        rects.push({ id: hs.id, r, when: hs.when ?? {} });
+        if (hs.action.type === "secret") {
+          secretIds.push(hs.action.secretId);
+          assert.ok(dialogue[hs.action.dialogueId]?.length, `thiếu thoại ${hs.action.dialogueId}`);
+          assert.equal(hs.chrome, "secret");
+        }
+      }
+    }
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i];
+        const b = rects[j];
+        const overlap =
+          a.r.x < b.r.x + b.r.w && b.r.x < a.r.x + a.r.w && a.r.y < b.r.y + b.r.h && b.r.y < a.r.y + a.r.h;
+        // Hai hotspot loại trừ nhau theo cờ (vd. điện thoại khóa/mở) được phép trùng chỗ
+        const excl = (x, y) => (x.flagsAll ?? []).some((f) => (y.flagsNone ?? []).includes(f));
+        const exclusive = excl(a.when, b.when) || excl(b.when, a.when);
+        if (overlap && !exclusive) assert.fail(`${page.id}: ${a.id} chồng ${b.id}`);
+      }
+    }
+  }
+  assert.deepEqual(secretIds.sort(), M.SECRETS.map((x) => x.id).sort());
+  assert.ok(dialogue.ending_win_secret?.length);
+  ok("scenes: hotspot trong khung, không chồng nhau, 3 hồ sơ ẩn đủ thoại");
 }
 
 writeFileSync(join(outDir, "done"), String(passed));
