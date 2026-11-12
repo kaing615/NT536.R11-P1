@@ -24,6 +24,11 @@ export function computeStars(save: SaveData, now = Date.now()): number {
   return stars;
 }
 
+/** Sao chỉ dành cho kết thoát thành công; kết khác không xếp hạng. */
+export function endingStars(save: SaveData, kind: "win" | "alarm" | "police"): number {
+  return kind === "win" ? computeStars(save) : 0;
+}
+
 export function getScoringConfig(): ScoringConfig {
   return cfg;
 }

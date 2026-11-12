@@ -215,3 +215,9 @@
   color: var(--fog-dim);
   font-size: 0.88rem;
 }
+.note-secrets {
+  float: right;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #c9b8ff;
+}

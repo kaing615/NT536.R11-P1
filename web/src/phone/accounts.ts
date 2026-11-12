@@ -35,7 +35,6 @@ export async function acquireAccount(clientId: string): Promise<LeaseHandle> {
       if (!res.ok) throw new Error(body.message || `lease HTTP ${res.status}`);
       const leaseId = body.leaseId as string;
       const account = body.account as SipAccount;
-      let hbTimer: number | undefined;
       const heartbeat = async () => {
         await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease/heartbeat`, {
           method: "POST",
@@ -43,11 +42,11 @@ export async function acquireAccount(clientId: string): Promise<LeaseHandle> {
           body: JSON.stringify({ leaseId }),
         });
       };
-      hbTimer = window.setInterval(() => {
+      const hbTimer = window.setInterval(() => {
         void heartbeat().catch(() => undefined);
       }, 30_000);
       const release = async () => {
-        if (hbTimer) window.clearInterval(hbTimer);
+        window.clearInterval(hbTimer);
         await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease/release`, {
           method: "POST",
           headers,

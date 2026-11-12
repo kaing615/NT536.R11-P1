@@ -3,6 +3,7 @@ import { evalCondition } from "@/engine/conditions";
 import { getDialogue } from "@/engine/scene-loader";
 import type { HotspotDef, PanelDef } from "@/engine/types";
 import { applyTransition } from "./transitions";
+import { BADGES } from "@/engine/badges";
 import { renderOverlayBubble } from "./bubble";
 import {
   DIFFICULTY_IDS,
@@ -57,11 +58,20 @@ function shapeStyle(hs: HotspotDef): string {
   return `left:${pct(minX)};top:${pct(minY)};width:${pct(maxX - minX)};height:${pct(maxY - minY)};clip-path:polygon(${clip});`;
 }
 
+const panMemory = new Map<string, number>();
+let panCueDismissed = false;
+
+/** Mobile dọc: cảnh chơi dùng art 16:9 + cuộn ngang để hotspot khớp tọa độ (art 9:16 chỉ cho title). */
+export function usePanMode(stage: string): boolean {
+  return stage !== "title" && window.matchMedia("(max-width: 720px)").matches;
+}
+
 function renderPanel(
   panel: PanelDef,
   game: Game,
   lineIndex: number,
   showHotspotOutline: boolean,
+  pan: boolean,
 ): HTMLElement {
   const el = document.createElement("article");
   el.className = "comic-panel";
@@ -73,7 +83,7 @@ function renderPanel(
   el.style.height = pct(f.h);
   if (panel.clipPath) el.style.clipPath = panel.clipPath;
 
-  const mobile = window.matchMedia("(max-width: 720px)").matches;
+  const mobile = !pan && window.matchMedia("(max-width: 720px)").matches;
   const bg = mobile && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
   const img = document.createElement("img");
   img.className = "panel-bg";
@@ -121,7 +131,12 @@ function renderPanel(
     const btn = document.createElement("button");
     btn.type = "button";
     const chrome = hs.chrome ?? "glow";
-    btn.className = chrome === "cta" ? "hotspot hotspot-cta" : "hotspot hotspot-glow";
+    btn.className =
+      chrome === "cta"
+        ? "hotspot hotspot-cta"
+        : chrome === "secret"
+          ? "hotspot hotspot-glow hotspot-secret"
+          : "hotspot hotspot-glow";
     btn.dataset.hotspotId = hs.id;
     btn.setAttribute("aria-label", hs.label);
     btn.setAttribute("style", shapeStyle(hs));
@@ -175,8 +190,9 @@ export function renderPageView(
     return;
   }
 
+  const pan = usePanMode(page.stage);
   const stage = document.createElement("div");
-  stage.className = "page-stage";
+  stage.className = pan ? "page-stage is-pan" : "page-stage";
   stage.dataset.pageId = page.id;
 
   const board = document.createElement("div");
@@ -193,7 +209,7 @@ export function renderPageView(
         : 99;
 
   for (const panel of page.panels) {
-    board.append(renderPanel(panel, game, lineIndex, opts.showHotspotOutline));
+    board.append(renderPanel(panel, game, lineIndex, opts.showHotspotOutline, pan));
   }
 
   const overlay = document.createElement("div");
@@ -230,10 +246,51 @@ export function renderPageView(
       <p class="title-brand-line">Điện thoại bàn là lối thoát duy nhất.</p>
     `;
     brand.append(renderDifficultyPicker(game));
+    const owned = game.save.badges?.length ?? 0;
+    if (owned || game.save.bestStars) {
+      const record = document.createElement("p");
+      record.className = "title-record";
+      record.dataset.titleRecord = "1";
+      record.textContent = `Kỷ lục ${"★".repeat(game.save.bestStars)}${"☆".repeat(3 - game.save.bestStars)} · Huy hiệu ${owned}/${BADGES.length} · Kết ${game.save.endingsOpened.length}/3`;
+      brand.append(record);
+    }
     stage.append(brand);
   }
 
-  stage.append(board, overlay);
-  mount.replaceChildren(stage);
+  if (pan) {
+    stage.append(board);
+    const scroller = document.createElement("div");
+    scroller.className = "page-pan";
+    scroller.append(stage);
+    const wrap = document.createElement("div");
+    wrap.className = "page-pan-wrap";
+    const cue = document.createElement("p");
+    cue.className = "page-pan-cue";
+    cue.setAttribute("aria-hidden", "true");
+    cue.textContent = "↔ Vuốt ngang để nhìn quanh";
+    cue.hidden = panCueDismissed;
+    wrap.append(scroller, cue, overlay);
+    mount.replaceChildren(wrap);
+    const remembered = panMemory.get(page.id);
+    scroller.scrollLeft = remembered ?? (scroller.scrollWidth - scroller.clientWidth) / 2;
+    const startLeft = scroller.scrollLeft;
+    panMemory.set(page.id, startLeft);
+    scroller.addEventListener(
+      "scroll",
+      () => {
+        // Sự kiện xếp hàng từ khung đã bị thay khi repaint đọc scrollLeft = 0
+        if (!scroller.isConnected) return;
+        panMemory.set(page.id, scroller.scrollLeft);
+        if (Math.abs(scroller.scrollLeft - startLeft) > 24) {
+          panCueDismissed = true;
+          cue.hidden = true;
+        }
+      },
+      { passive: true },
+    );
+  } else {
+    stage.append(board, overlay);
+    mount.replaceChildren(stage);
+  }
   void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
 }

@@ -10,6 +10,10 @@ import { applySkipRewards, getPuzzle, type PuzzleId } from "@/puzzles";
 import type { PhoneController } from "@/phone/controller";
 import { isTimed, startClock } from "./clock";
 import { addJournal } from "./journal";
+import { findSecret } from "./secrets";
+import { sfx } from "./sfx";
+import { awardBadges } from "./badges";
+import { endingStars } from "./scoring";
 import { cctvJournalText } from "@/puzzles/cctv";
 import { CONTENT } from "@/puzzles/content";
 import { defaultDifficultyId, difficultyIdOf } from "./difficulty";
@@ -102,6 +106,7 @@ export class Game {
   startNewGame() {
     const settings = this.save.settings;
     const endings = this.save.endingsOpened;
+    const badges = this.save.badges ?? [];
     const best = this.save.bestStars;
     clearSave();
     this.allowPersist = true;
@@ -110,6 +115,7 @@ export class Game {
     this.save = newSave({
       settings,
       endingsOpened: endings,
+      badges,
       bestStars: best,
       stage: "intro",
       pageId: "page_intro",
@@ -215,6 +221,8 @@ export class Game {
       cable_patch: "cables_done",
     };
     this.save.flags[`pendingDialogue_${puzzleId}`] = dialogueAfter[puzzleId] ?? "";
+    delete this.save.flags.hintHighlight;
+    sfx("solve");
     // unlock next stage in save.unlocked
     if (puzzleId === "directory_torn") unlockStage(this.save, "guard");
     if (puzzleId === "cctv_timeline") unlockStage(this.save, "archive");
@@ -269,14 +277,23 @@ export class Game {
     this.save.flags.timeout = true;
     this.save.flags.timeLeftMs = 0;
     void this.phone?.hangup();
+    sfx("alarm");
     this.goEnding("alarm");
   }
 
   goEnding(kind: "win" | "alarm" | "police") {
+    // Cửa (cục bộ) và bridge SIP có thể cùng báo kết — chỉ chốt một lần
+    if (this.overlay === "ending" && String(this.save.stage).startsWith("ending_")) return;
     this.overlay = null;
     this.activePuzzleId = null;
     this.save.flags.finishedMs = Date.now() - this.save.stats.startedAt;
     openEnding(this.save, kind);
+    const stars = endingStars(this.save, kind);
+    this.save.flags.endStars = stars;
+    if (stars > this.save.bestStars) this.save.bestStars = stars;
+    this.save.flags.newBadges = awardBadges(this.save, kind)
+      .map((b) => b.id)
+      .join(",");
     this.overlay = "ending";
     this.activeDialogueId = null;
     this.activeLine = 0;
@@ -328,6 +345,7 @@ export class Game {
       case "pickup": {
         const ok = addItem(this.save, action.itemId);
         if (ok) {
+          sfx("pickup");
           const flag =
             action.itemId === "scrap_a"
               ? "got_scrap_a"
@@ -357,6 +375,13 @@ export class Game {
         if (action.flag === "got_rack_note") {
           addJournal(this.save, "rack", "Ghi chú tủ rack: " + CONTENT.cables.rules.join(" "));
         }
+        this.activeDialogueId = action.dialogueId;
+        this.activeLine = 0;
+        this.emit();
+        break;
+      case "secret":
+        findSecret(this.save, action.secretId);
+        sfx("secret");
         this.activeDialogueId = action.dialogueId;
         this.activeLine = 0;
         this.emit();

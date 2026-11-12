@@ -4,7 +4,15 @@ import { getPuzzle, type PuzzleId } from "@/puzzles";
 import { mountPhonePanel, PhoneController } from "@/phone";
 import { mountDoorKeypad } from "@/door/keypad";
 import { renderHud, updateHudClock } from "./hud";
-import { clockRunning, formatPenalty, PENALTY_EVENT, tickClock, timeLeftMs } from "@/engine/clock";
+import {
+  clockRunning,
+  formatPenalty,
+  PENALTY_EVENT,
+  tickClock,
+  timeLeftMs,
+  TOAST_BONUS_EVENT,
+} from "@/engine/clock";
+import { mountAmbience } from "./ambience";
 import { TOAST_EVENT } from "./toast";
 import { addJournal, type JournalKey } from "@/engine/journal";
 import { renderPageView } from "./page";
@@ -30,6 +38,7 @@ export function mountApp(root: HTMLElement): Game {
   if (disk) {
     game.save.settings = { ...disk.settings };
     game.save.endingsOpened = [...disk.endingsOpened];
+    game.save.badges = [...(disk.badges ?? [])];
     game.save.bestStars = disk.bestStars;
   }
   game.applySettingsPatch({});
@@ -202,6 +211,7 @@ export function mountApp(root: HTMLElement): Game {
 
   game.subscribe(paint);
   paint();
+  mountAmbience(game);
   void game.preloadForPage(game.save.pageId);
 
   // Offline khi mất mạng
@@ -222,8 +232,14 @@ export function mountApp(root: HTMLElement): Game {
       }
     }
     if (ev.key === "Escape") {
-      document.getElementById("settings-modal")?.remove();
-      if (game.overlay && game.overlay !== "ending") game.closeOverlay();
+      const modal = document.getElementById("settings-modal");
+      if (modal) {
+        modal.remove();
+        return;
+      }
+      // Câu đố đi qua closePuzzleOverlay để không mất thoại chờ sau khi giải
+      if (game.overlay === "puzzle") game.closePuzzleOverlay();
+      else if (game.overlay && game.overlay !== "ending") game.closeOverlay();
     }
   });
 
@@ -231,7 +247,7 @@ export function mountApp(root: HTMLElement): Game {
   toastHost.className = "toast-host";
   toastHost.setAttribute("aria-live", "polite");
   shell.append(toastHost);
-  const toast = (text: string, kind: "penalty" | "warn" | "info" = "info") => {
+  const toast = (text: string, kind: "penalty" | "warn" | "info" | "bonus" = "info") => {
     const el = document.createElement("div");
     el.className = `toast toast-${kind}`;
     el.textContent = text;
@@ -249,13 +265,34 @@ export function mountApp(root: HTMLElement): Game {
     updateHudClock(hudMount, timeLeftMs(game.save));
   });
 
+  window.addEventListener(TOAST_BONUS_EVENT, (ev) => {
+    const d = (ev as CustomEvent<{ ms: number }>).detail;
+    toast(`+${formatPenalty(d.ms)} (hồ sơ ẩn)`, "bonus");
+    updateHudClock(hudMount, timeLeftMs(game.save));
+  });
+
+  const setTension = () => {
+    const html = document.documentElement;
+    const left = clockRunning(game.save) ? timeLeftMs(game.save) : Infinity;
+    const level = left <= 60_000 ? "critical" : left <= 300_000 ? "low" : "";
+    if ((html.dataset.tension ?? "") !== level) {
+      if (level) html.dataset.tension = level;
+      else delete html.dataset.tension;
+    }
+  };
+  game.subscribe(setTension);
+
   let lastTick = Date.now();
   let ticks = 0;
   window.setInterval(() => {
     const now = Date.now();
     const dt = now - lastTick;
     lastTick = now;
-    if (document.hidden || !clockRunning(game.save)) return;
+    setTension();
+    // Tạm dừng khi tab ẩn hoặc đang mở Cài đặt
+    if (document.hidden || !clockRunning(game.save) || document.getElementById("settings-modal")) {
+      return;
+    }
     const { crossedWarnMs, expired } = tickClock(game.save, Math.min(dt, 5000));
     updateHudClock(hudMount, timeLeftMs(game.save));
     if (expired) {

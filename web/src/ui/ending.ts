@@ -1,5 +1,7 @@
 import type { Game } from "@/engine/game";
-import { computeStars } from "@/engine/scoring";
+import { BADGES, rankTitle } from "@/engine/badges";
+import { SECRETS, allSecretsFound, secretsFound } from "@/engine/secrets";
+import { escapeHtml } from "@/puzzles/content";
 import { getDialogue } from "@/engine/scene-loader";
 import ui from "@/data/ui-strings.json";
 import { difficultyOf } from "@/engine/difficulty";
@@ -19,31 +21,47 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
       : game.save.stage === "ending_alarm"
         ? "alarm"
         : "police";
-  const stars = computeStars(game.save);
-  if (stars > game.save.bestStars) game.save.bestStars = stars;
+  const stars = Number(game.save.flags.endStars ?? 0);
   game.persist();
 
   const timedOut = kind === "alarm" && Boolean(game.save.flags.timeout);
-  const lines = getDialogue(
-    timedOut ? "ending_timeout" : (ENDING_DIALOGUE[game.save.stage] ?? "ending_win"),
-  );
+  const lines = [
+    ...getDialogue(timedOut ? "ending_timeout" : (ENDING_DIALOGUE[game.save.stage] ?? "ending_win")),
+    ...(kind === "win" && allSecretsFound(game.save) ? getDialogue("ending_win_secret") : []),
+  ];
   const diff = difficultyOf(game.save);
   const timeNote = isTimed(game.save)
     ? timedOut
       ? " · hết giờ"
       : ` · còn ${formatClock(timeLeftMs(game.save))}`
     : "";
-  const statNote = `${diff.label}${timeNote} · sai ${game.save.stats.fails} · gợi ý ${game.save.stats.hintsUsed}`;
+  const statNote = `${diff.label}${timeNote} · sai ${game.save.stats.fails} · gợi ý ${game.save.stats.hintsUsed} · bí mật ${secretsFound(game.save)}/${SECRETS.length}`;
+  const starsHtml =
+    kind === "win"
+      ? `${ui.ending.stars}: <span class="ending-stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span>`
+      : `${ui.ending.stars}: — (chỉ tính khi thoát)`;
+  const fresh = new Set(String(game.save.flags.newBadges ?? "").split(",").filter(Boolean));
+  const owned = new Set(game.save.badges ?? []);
+  const badgeHtml = BADGES.map((b) => {
+    const cls = fresh.has(b.id) ? "is-new" : owned.has(b.id) ? "is-owned" : "is-locked";
+    const label = owned.has(b.id) ? b.name : "???";
+    return `<li class="badge ${cls}" data-badge="${b.id}" title="${escapeHtml(b.desc)}">${escapeHtml(label)}</li>`;
+  }).join("");
   let line = 0;
 
   const wrap = document.createElement("div");
   wrap.className = "ending-overlay";
   wrap.innerHTML = `
     <div class="ending-card">
-      <p class="ending-meta">${ui.ending.opened} ${game.save.endingsOpened.length}/3 · ${ui.ending.stars}: ${"★".repeat(stars)}${"☆".repeat(3 - stars)}</p>
+      ${kind === "win" ? `<p class="ending-rank" data-ending-rank>${escapeHtml(rankTitle(game.save, stars))}</p>` : ""}
+      <p class="ending-meta">${ui.ending.opened} ${game.save.endingsOpened.length}/3 · ${starsHtml}</p>
       <p class="ending-meta ending-stats" data-ending-stats>${statNote}</p>
       <div class="ending-frames" data-frames></div>
       <p class="ending-line" data-line aria-live="polite"></p>
+      <div class="ending-badges" data-ending-badges hidden>
+        <p class="ending-badges-title">Huy hiệu ${owned.size}/${BADGES.length}${fresh.size ? ` · mới +${fresh.size}` : ""}</p>
+        <ul>${badgeHtml}</ul>
+      </div>
       <div class="ending-actions">
         <button type="button" class="btn" data-next>Tiếp</button>
         <button type="button" class="btn btn-primary" data-replay hidden>${ui.ending.replay}</button>
@@ -80,6 +98,7 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     });
     // KẾT 1 khung cuối: điện thoại bàn reo
     if (kind === "win" && line >= lines.length - 1) {
+      frames.querySelector(".ending-frame:last-child")!.classList.add("is-ringing");
       frames.querySelector(".ending-frame:last-child")!.textContent = "☎ Điện thoại bàn reo…";
     }
   };
@@ -90,6 +109,7 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     btnReplay.hidden = false;
     btnOther.hidden = false;
     btnHub.hidden = timedOut;
+    wrap.querySelector<HTMLElement>("[data-ending-badges]")!.hidden = false;
   };
 
   btnNext.addEventListener("click", () => {

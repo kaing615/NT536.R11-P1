@@ -484,3 +484,69 @@ html[data-debug-hotspots="1"] .hotspot-glow .hotspot-name {
   font-size: 0.75rem;
   color: #ffb45a;
 }
+
+/* Mobile pan: art 16:9 cuộn ngang, thoại cố định dưới khung */
+.page-pan-wrap {
+  position: relative;
+  width: 100%;
+  max-width: calc(100vw - 1rem);
+  min-width: 0;
+}
+.page-pan {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.page-pan-cue {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid #05070b;
+  background: rgba(10, 16, 24, 0.86);
+  color: var(--amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 9;
+  animation: pan-cue 1.6s var(--ease-out) infinite alternate;
+}
+.page-pan-wrap > .dialogue-layer {
+  inset: auto 0.4rem 0.6rem 0.4rem;
+}
+@keyframes pan-cue {
+  to {
+    transform: translateX(calc(-50% + 10px));
+  }
+}
+@media (max-width: 720px) {
+  .page-stage.is-pan {
+    aspect-ratio: 16 / 9;
+    height: min(64dvh, 560px);
+    width: calc(min(64dvh, 560px) * 16 / 9);
+    max-width: none;
+  }
+}
+html[data-reduced-motion="1"] .page-pan-cue {
+  animation: none;
+}
+
+/* Hồ sơ ẩn: không tự sáng, chỉ lộ khi rê/focus — thưởng cho người chịu tìm */
+.hotspot-secret .hotspot-name {
+  color: #c9b8ff;
+}
+.hotspot-secret:hover,
+.hotspot-secret:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, #a58bff 55%, transparent);
+}
+.title-record {
+  margin: 0.6rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--amber);
+}

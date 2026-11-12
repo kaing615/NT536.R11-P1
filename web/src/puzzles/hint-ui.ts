@@ -1,6 +1,7 @@
 import { hintsRemaining, useNextHint } from "@/engine/hint";
 import { formatPenalty, penalize } from "@/engine/clock";
 import { difficultyOf } from "@/engine/difficulty";
+import { sfx } from "@/engine/sfx";
 import type { PuzzleContext } from "./types";
 import type { PuzzleId } from "./types";
 import ui from "@/data/ui-strings.json";
@@ -70,6 +71,7 @@ export function recordFail(ctx: PuzzleContext, puzzleId: PuzzleId, host?: Elemen
   ctx.save.stats.fails += 1;
   if (n >= 3) ctx.save.flags[`fail3_${puzzleId}`] = true;
   penalize(ctx.save, "wrong");
+  sfx(puzzleId === "cable_patch" ? "spark" : "wrong");
   host?.dispatchEvent(new Event("orion:fail"));
   ctx.onFail();
 }

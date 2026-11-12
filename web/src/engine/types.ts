@@ -18,6 +18,7 @@ export type HotspotAction =
   | { type: "dialogue"; dialogueId: string }
   | { type: "pickup"; itemId: string }
   | { type: "inspect"; flag: string; dialogueId: string }
+  | { type: "secret"; secretId: string; dialogueId: string }
   | { type: "puzzle"; puzzleId: string }
   | { type: "goto"; pageId: string; stage?: StageId }
   | { type: "phone"; ext?: string }
@@ -84,7 +85,7 @@ export interface HotspotDef {
   /** Highlight prop layer id */
   highlightProp?: string;
   /** cta = nút comic hiện label (title); glow = hotspot art (mặc định) */
-  chrome?: "cta" | "glow";
+  chrome?: "cta" | "glow" | "secret";
 }
 
 export interface PanelDef {
@@ -191,6 +192,8 @@ export interface SaveData {
   flags: GameFlags;
   unlocked: StageId[];
   endingsOpened: Array<"win" | "alarm" | "police">;
+  /** Huy hiệu đã mở qua mọi ván (giữ khi chơi lại) */
+  badges?: string[];
   bestStars: number;
   stats: {
     hintsUsed: number;

@@ -5,6 +5,7 @@ import { hintsRemaining, useNextHint } from "@/engine/hint";
 import { formatClock, formatPenalty, isTimed, patrolClock, timeLeftMs } from "@/engine/clock";
 import { difficultyOf } from "@/engine/difficulty";
 import { listJournal } from "@/engine/journal";
+import { SECRETS, secretsFound } from "@/engine/secrets";
 import { escapeHtml } from "@/puzzles/content";
 import { showToast } from "./toast";
 
@@ -94,7 +95,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
         <label>2<input maxlength="1" inputmode="numeric" data-note="1" value="${b}" /></label>
         <label>3<input maxlength="1" inputmode="numeric" data-note="2" value="${c}" /></label>
       </div>
-      <h3 class="note-journal-title">Nhật ký</h3>
+      <h3 class="note-journal-title">Nhật ký <span class="note-secrets" data-secrets>Hồ sơ «M.» ${secretsFound(save)}/${SECRETS.length}</span></h3>
       ${
         journal.length
           ? `<ul class="note-journal">${journal.map((j) => `<li>${escapeHtml(j)}</li>`).join("")}</ul>`

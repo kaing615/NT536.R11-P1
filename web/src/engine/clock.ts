@@ -6,6 +6,7 @@ import type { SaveData, StageId } from "./types";
 import { difficultyOf } from "./difficulty";
 
 export const PENALTY_EVENT = "orion:penalty";
+export const TOAST_BONUS_EVENT = "orion:bonus";
 
 export type PenaltyKind = "wrong" | "hint";
 

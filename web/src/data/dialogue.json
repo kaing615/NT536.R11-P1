@@ -363,6 +363,80 @@
         "text": "Cổng bên phải đánh số 1 đến 4. Ghi lại đã — Sổ tay.",
         "style": "think"
       }
+    ],
+    "secret_plant": [
+      {
+        "id": "sp_1",
+        "speaker": "BẠN",
+        "text": "Có gì đó kẹp dưới chậu cây… một thẻ nhân viên.",
+        "style": "say"
+      },
+      {
+        "id": "sp_2",
+        "speaker": "BẠN",
+        "text": "«MINH — Kỹ thuật viên tầng 7». Hết hạn… đúng ngày này năm ngoái?",
+        "style": "think"
+      }
+    ],
+    "secret_drawer": [
+      {
+        "id": "sd_1",
+        "speaker": "BẠN",
+        "text": "Sổ trực ca, trang cuối cùng:",
+        "style": "say"
+      },
+      {
+        "id": "sd_2",
+        "speaker": "GHI CHÚ",
+        "text": "«23:00 — lại có cuộc gọi từ máy 103. Phòng kỹ thuật không có ai. Lần thứ tư trong tháng.»",
+        "style": "say"
+      },
+      {
+        "id": "sd_3",
+        "speaker": "BẠN",
+        "text": "103… là số của «M.».",
+        "style": "think"
+      }
+    ],
+    "secret_box": [
+      {
+        "id": "sb_1",
+        "speaker": "BẠN",
+        "text": "Thùng này dán nhãn đỏ: HỒ SƠ SỰ CỐ #0711.",
+        "style": "say"
+      },
+      {
+        "id": "sb_2",
+        "speaker": "GHI CHÚ",
+        "text": "«Kỹ thuật viên M. kẹt lại tầng 7 khi hệ thống khóa lỗi. Máy nội bộ không ai bắt. Sáng hôm sau—»",
+        "style": "say"
+      },
+      {
+        "id": "sb_3",
+        "speaker": "BẠN",
+        "text": "Phần còn lại bị xé mất.",
+        "style": "think"
+      }
+    ],
+    "ending_win_secret": [
+      {
+        "id": "ews_1",
+        "speaker": "SFX",
+        "text": "Màn hình điện thoại bàn sáng lên: MÁY GỌI — 103.",
+        "style": "say"
+      },
+      {
+        "id": "ews_2",
+        "speaker": "BẠN",
+        "text": "…Minh?",
+        "style": "say"
+      },
+      {
+        "id": "ews_3",
+        "speaker": "ORION",
+        "text": "Đường dây 103 đã ngừng hoạt động từ ngày 07/11 năm ngoái.",
+        "style": "orion"
+      }
     ]
   }
 }

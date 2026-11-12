@@ -827,3 +827,73 @@
 [data-reduced-motion="1"] .puzzle-cables.is-spark {
   animation: none;
 }
+
+.ending-rank {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3.4vw, 1.9rem);
+  font-weight: 700;
+  color: var(--fog);
+  letter-spacing: -0.02em;
+  animation: pop-in 0.5s var(--ease-out);
+}
+.ending-stars {
+  color: var(--amber);
+  letter-spacing: 0.08em;
+}
+.ending-frame.is-ringing {
+  border-color: #c9b8ff;
+  color: #fff;
+  animation: ring-shake 0.5s ease-in-out 3;
+}
+@keyframes ring-shake {
+  25% { transform: translateX(-2px) rotate(-1deg); }
+  75% { transform: translateX(2px) rotate(1deg); }
+}
+.ending-badges {
+  margin: 0 0 0.85rem;
+}
+.ending-badges-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--fog-dim);
+}
+.ending-badges ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.badge {
+  padding: 0.25rem 0.55rem;
+  border: 2px solid #05070b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.badge.is-locked {
+  background: #10161f;
+  color: #4d5866;
+}
+.badge.is-owned {
+  background: #263142;
+  color: var(--fog);
+}
+.badge.is-new {
+  background: var(--amber);
+  color: #1a120c;
+  animation: pop-in 0.45s var(--ease-out) both;
+}
+html[data-reduced-motion="1"] .badge.is-new,
+html[data-reduced-motion="1"] .ending-frame.is-ringing,
+html[data-reduced-motion="1"] .ending-rank {
+  animation: none;
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
