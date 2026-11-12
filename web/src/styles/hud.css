@@ -150,3 +150,65 @@
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
+
+/* Đồng hồ tuần tra */
+.hud-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  padding: 0.35rem 0.8rem;
+  border: 2px solid #05070b;
+  border-radius: 3px;
+  background: #050805;
+  color: var(--lcd);
+  font-family: var(--mono);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+.hud-clock-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+}
+.hud-clock-time {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hud-clock.is-low {
+  color: var(--amber);
+  border-color: var(--amber-deep);
+}
+.hud-clock.is-critical {
+  color: #fff;
+  background: var(--alarm);
+  border-color: #05070b;
+  animation: clock-pulse 1s steps(2) infinite;
+}
+@keyframes clock-pulse {
+  50% { background: #7a1f1b; }
+}
+[data-reduced-motion="1"] .hud-clock.is-critical {
+  animation: none;
+}
+
+.note-journal-title {
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-family: var(--font-display);
+}
+.note-journal {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #d5deea;
+}
+.note-journal-empty {
+  margin: 0;
+  color: var(--fog-dim);
+  font-size: 0.88rem;
+}

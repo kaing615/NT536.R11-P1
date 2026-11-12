@@ -1,14 +1,18 @@
 import type { PuzzleModule, PuzzleContext } from "./types";
 import { mountHintBar, recordFail } from "./hint-ui";
+import { CONTENT, escapeHtml } from "./content";
+import { difficultyOf } from "@/engine/difficulty";
 import ui from "@/data/ui-strings.json";
 
-/** Màu + ký hiệu hình học/chữ cái (phân biệt mù màu). */
-const CABLES = [
-  { id: "red", color: "#d9534f", symbol: "▲", letter: "A", label: "Đỏ / Tam giác A" },
-  { id: "blue", color: "#3d9aaa", symbol: "■", letter: "B", label: "Xanh / Vuông B" },
-  { id: "yellow", color: "#e0b03c", symbol: "●", letter: "C", label: "Vàng / Tròn C" },
-  { id: "green", color: "#4caf70", symbol: "◆", letter: "D", label: "Lục / Thoi D" },
-] as const;
+const CAB = CONTENT.cables;
+
+export function cablesSolved(links: ReadonlyMap<string, string>): boolean {
+  return links.size === CAB.left.length && CAB.left.every((c) => links.get(c.id) === CAB.answer[c.id]);
+}
+
+export function rulesVisible(save: PuzzleContext["save"]): boolean {
+  return !difficultyOf(save).cablesNeedNote || Boolean(save.flags.got_rack_note);
+}
 
 export const cablesPuzzle: PuzzleModule = {
   id: "cable_patch",
@@ -16,8 +20,8 @@ export const cablesPuzzle: PuzzleModule = {
   isComplete: (save) => Boolean(save.flags.cables_complete),
   mount(ctx: PuzzleContext) {
     const wrap = document.createElement("div");
-    wrap.className = "puzzle-shell";
-    const rightOrder = [...CABLES].sort(() => Math.random() - 0.5);
+    wrap.className = "puzzle-shell puzzle-cables";
+    const showRules = rulesVisible(ctx.save);
 
     wrap.innerHTML = `
       <header class="puzzle-head">
@@ -25,6 +29,11 @@ export const cablesPuzzle: PuzzleModule = {
         <button type="button" class="btn" data-close>${ui.puzzle.close}</button>
       </header>
       <p class="puzzle-help">${ui.cables.help}</p>
+      ${
+        showRules
+          ? `<ol class="cable-rules" data-rules>${CAB.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ol>`
+          : `<p class="cable-rules is-missing" data-rules-missing>${ui.cables.noNote}</p>`
+      }
       <div class="cable-board" role="application" aria-label="${ui.cables.title}">
         <div class="cable-col cable-left"></div>
         <svg class="cable-svg" aria-hidden="true"></svg>
@@ -34,31 +43,44 @@ export const cablesPuzzle: PuzzleModule = {
       <div data-hint-host></div>
     `;
     ctx.root.append(wrap);
-    mountHintBar(wrap.querySelector("[data-hint-host]")!, "cable_patch", ctx);
+    const hintHost = wrap.querySelector<HTMLElement>("[data-hint-host]")!;
+    mountHintBar(hintHost, "cable_patch", ctx);
 
     const leftCol = wrap.querySelector(".cable-left")!;
     const rightCol = wrap.querySelector(".cable-right")!;
     const svg = wrap.querySelector<SVGSVGElement>(".cable-svg")!;
-    const links = new Map<string, string>(); // leftId -> rightId
+    const power = wrap.querySelector<HTMLElement>("[data-power]")!;
+    const links = new Map<string, string>();
     let dragFrom: string | null = null;
     let selectedLeft: string | null = null;
+    let done = false;
 
-    const mkJack = (side: "L" | "R", c: (typeof CABLES)[number], index: number) => {
+    const clearSel = () => {
+      selectedLeft = null;
+      leftCol.querySelectorAll(".cable-jack").forEach((n) => n.classList.remove("is-sel"));
+    };
+
+    CAB.left.forEach((c) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "cable-jack";
-      btn.dataset.side = side;
+      btn.dataset.side = "L";
       btn.dataset.id = c.id;
       btn.style.setProperty("--jack", c.color);
-      btn.setAttribute("aria-label", `${side === "L" ? "Trái" : "Phải"} ${c.label}`);
-      btn.innerHTML = `<span class="cable-sym" aria-hidden="true">${c.symbol}${c.letter}</span>`;
-      btn.tabIndex = 0;
-      btn.style.order = String(index);
-      return btn;
-    };
-
-    CABLES.forEach((c, i) => leftCol.append(mkJack("L", c, i)));
-    rightOrder.forEach((c, i) => rightCol.append(mkJack("R", c, i)));
+      btn.setAttribute("aria-label", `Dây ${c.name}`);
+      btn.innerHTML = `<span class="cable-sym" aria-hidden="true">${c.symbol}</span>`;
+      leftCol.append(btn);
+    });
+    CAB.ports.forEach((p, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cable-jack cable-port";
+      btn.dataset.side = "R";
+      btn.dataset.id = p;
+      btn.setAttribute("aria-label", `Cổng ${i + 1}`);
+      btn.innerHTML = `<span class="cable-sym" aria-hidden="true">${i + 1}</span>`;
+      rightCol.append(btn);
+    });
 
     const drawLinks = () => {
       const board = wrap.querySelector(".cable-board")!;
@@ -71,36 +93,54 @@ export const cablesPuzzle: PuzzleModule = {
         if (!L || !R) continue;
         const lr = L.getBoundingClientRect();
         const rr = R.getBoundingClientRect();
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", String(lr.right - br.left));
-        line.setAttribute("y1", String(lr.top + lr.height / 2 - br.top));
-        line.setAttribute("x2", String(rr.left - br.left));
-        line.setAttribute("y2", String(rr.top + rr.height / 2 - br.top));
-        line.setAttribute("stroke", getComputedStyle(L).getPropertyValue("--jack").trim() || "#ccc");
-        line.setAttribute("stroke-width", "4");
-        svg.append(line);
+        const x1 = lr.right - br.left;
+        const y1 = lr.top + lr.height / 2 - br.top;
+        const x2 = rr.left - br.left;
+        const y2 = rr.top + rr.height / 2 - br.top;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const mx = (x1 + x2) / 2;
+        path.setAttribute("d", `M${x1},${y1} C${mx},${y1 + 18} ${mx},${y2 + 18} ${x2},${y2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", getComputedStyle(L).getPropertyValue("--jack").trim() || "#ccc");
+        path.setAttribute("stroke-width", "5");
+        path.setAttribute("stroke-linecap", "round");
+        svg.append(path);
       }
+      rightCol.querySelectorAll<HTMLElement>(".cable-port").forEach((port) => {
+        const owner = [...links].find(([, r]) => r === port.dataset.id)?.[0];
+        const def = CAB.left.find((c) => c.id === owner);
+        port.classList.toggle("is-linked", Boolean(def));
+        if (def) port.style.setProperty("--jack", def.color);
+        else port.style.removeProperty("--jack");
+      });
     };
 
     const checkWin = () => {
-      if (links.size !== CABLES.length) return;
-      const ok = CABLES.every((c) => links.get(c.id) === c.id);
-      if (ok) {
-        wrap.querySelector("[data-power]")!.textContent = "Đèn nguồn: SÁNG — BÍP!";
+      if (links.size !== CAB.left.length) return;
+      if (cablesSolved(links)) {
+        done = true;
+        power.textContent = "Đèn nguồn: SÁNG — BÍP!";
+        power.classList.add("is-on");
         ctx.save.flags.cables_complete = true;
         ctx.save.flags.phone_103 = true;
         ctx.announce(ui.puzzle.win);
         ctx.onComplete("cable_patch");
-      } else {
-        recordFail(ctx, "cable_patch");
-        ctx.announce(ui.puzzle.wrong);
+        return;
+      }
+      recordFail(ctx, "cable_patch", hintHost);
+      power.textContent = "CHẬP! Cầu dao nhảy — các dây bật ra.";
+      ctx.announce("Chập điện — nối sai. Các dây đã bật ra.");
+      wrap.classList.remove("is-spark");
+      void wrap.offsetWidth;
+      wrap.classList.add("is-spark");
+      window.setTimeout(() => {
         links.clear();
         drawLinks();
-      }
+      }, 450);
     };
 
     const connect = (leftId: string, rightId: string) => {
-      // remove existing uses of either end
+      if (done) return;
       for (const [l, r] of [...links]) {
         if (l === leftId || r === rightId) links.delete(l);
       }
@@ -109,24 +149,18 @@ export const cablesPuzzle: PuzzleModule = {
       checkWin();
     };
 
+    const select = (btn: HTMLElement) => {
+      clearSel();
+      selectedLeft = btn.dataset.id!;
+      btn.classList.add("is-sel");
+    };
+
     leftCol.querySelectorAll<HTMLButtonElement>(".cable-jack").forEach((btn) => {
       btn.draggable = true;
       btn.addEventListener("dragstart", () => {
         dragFrom = btn.dataset.id!;
       });
-      btn.addEventListener("click", () => {
-        selectedLeft = btn.dataset.id!;
-        leftCol.querySelectorAll(".cable-jack").forEach((n) => n.classList.remove("is-sel"));
-        btn.classList.add("is-sel");
-      });
-      btn.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          selectedLeft = btn.dataset.id!;
-          leftCol.querySelectorAll(".cable-jack").forEach((n) => n.classList.remove("is-sel"));
-          btn.classList.add("is-sel");
-        }
-      });
+      btn.addEventListener("click", () => select(btn));
     });
 
     rightCol.querySelectorAll<HTMLButtonElement>(".cable-jack").forEach((btn) => {
@@ -137,24 +171,14 @@ export const cablesPuzzle: PuzzleModule = {
         dragFrom = null;
       });
       btn.addEventListener("click", () => {
-        if (selectedLeft) {
-          connect(selectedLeft, btn.dataset.id!);
-          selectedLeft = null;
-          leftCol.querySelectorAll(".cable-jack").forEach((n) => n.classList.remove("is-sel"));
-        }
-      });
-      btn.addEventListener("keydown", (e) => {
-        if ((e.key === "Enter" || e.key === " ") && selectedLeft) {
-          e.preventDefault();
-          connect(selectedLeft, btn.dataset.id!);
-          selectedLeft = null;
-        }
+        if (!selectedLeft) return;
+        const l = selectedLeft;
+        clearSel();
+        connect(l, btn.dataset.id!);
       });
     });
 
-    // touch: pointer events via click already; resize redraw
     window.addEventListener("resize", drawLinks);
-
     wrap.querySelector("[data-close]")?.addEventListener("click", () => ctx.onClose());
     requestAnimationFrame(drawLinks);
 

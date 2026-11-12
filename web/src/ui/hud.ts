@@ -2,6 +2,29 @@ import type { Game } from "@/engine/game";
 import { listItems } from "@/engine/inventory";
 import { getNotebookDigits, setNotebookDigit } from "@/engine/notebook";
 import { hintsRemaining, useNextHint } from "@/engine/hint";
+import { formatClock, isTimed, patrolClock, timeLeftMs } from "@/engine/clock";
+import { difficultyOf } from "@/engine/difficulty";
+import { listJournal } from "@/engine/journal";
+import { escapeHtml } from "@/puzzles/content";
+import { showToast } from "./toast";
+
+export function clockClass(leftMs: number): string {
+  if (!Number.isFinite(leftMs)) return "";
+  if (leftMs <= 60_000) return "is-critical";
+  if (leftMs <= 5 * 60_000) return "is-low";
+  return "";
+}
+
+/** Cập nhật đồng hồ HUD tại chỗ (không render lại cả HUD). */
+export function updateHudClock(mount: HTMLElement, leftMs: number): void {
+  const chip = mount.querySelector<HTMLElement>("[data-clock]");
+  const time = mount.querySelector<HTMLElement>("[data-clock-time]");
+  if (!chip || !time) return;
+  time.textContent = formatClock(leftMs);
+  chip.classList.remove("is-low", "is-critical");
+  const cls = clockClass(leftMs);
+  if (cls) chip.classList.add(cls);
+}
 
 function activeHintPuzzle(game: Game): string {
   if (game.activePuzzleId) return game.activePuzzleId;
@@ -19,8 +42,19 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   const puzzleId = activeHintPuzzle(game);
   const hintsLeft = hintsRemaining(save, puzzleId);
 
+  const timed = isTimed(save);
+  const left = timeLeftMs(save);
+  const journal = listJournal(save);
+  const diff = difficultyOf(save);
+  const hintCost = diff.hintPenaltyMs > 0 && hintsLeft > 0 ? ` −${Math.round(diff.hintPenaltyMs / 1000)}s` : "";
+
   mount.innerHTML = `
     <div class="hud" role="toolbar" aria-label="HUD game">
+      <span class="hud-clock ${clockClass(left)}" data-clock role="timer" aria-label="Thời gian trước tuần tra"
+        title="${timed ? `Bảo vệ tuần tra lúc ${patrolClock(save)} · ${diff.label}` : diff.label}">
+        <span class="hud-clock-label">${timed ? "Tuần tra" : diff.label}</span>
+        <span class="hud-clock-time" data-clock-time>${timed ? formatClock(left) : "∞"}</span>
+      </span>
       <button type="button" class="hud-btn" data-hud="inv" aria-expanded="false" aria-controls="hud-inv">
         Túi đồ (${items.length})
       </button>
@@ -31,7 +65,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
         Điện thoại
       </button>
       <button type="button" class="hud-btn" data-hud="hint">
-        Gợi ý (${hintsLeft})
+        Gợi ý (${hintsLeft})${hintCost}
       </button>
       <button type="button" class="hud-btn" data-hud="settings">Cài đặt</button>
     </div>
@@ -59,6 +93,12 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
         <label>2<input maxlength="1" inputmode="numeric" data-note="1" value="${b}" /></label>
         <label>3<input maxlength="1" inputmode="numeric" data-note="2" value="${c}" /></label>
       </div>
+      <h3 class="note-journal-title">Nhật ký</h3>
+      ${
+        journal.length
+          ? `<ul class="note-journal">${journal.map((j) => `<li>${escapeHtml(j)}</li>`).join("")}</ul>`
+          : `<p class="note-journal-empty">Chưa ghi gì.</p>`
+      }
     </div>
   `;
 
@@ -85,7 +125,9 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   mount.querySelector('[data-hud="hint"]')?.addEventListener("click", () => {
     const text = useNextHint(game.save, puzzleId);
     game.announce(text ?? "Hết gợi ý cho câu đố này");
-    game.notify();
+    showToast(text ?? "Hết gợi ý cho câu đố này");
+    game.persist();
+    renderHud(mount, game, openSettings);
   });
   mount.querySelector('[data-hud="settings"]')?.addEventListener("click", openSettings);
 

@@ -445,3 +445,42 @@ html[data-debug-hotspots="1"] .hotspot-glow .hotspot-name {
     padding: 0.5rem 0.5rem 0.2rem;
   }
 }
+
+.title-difficulty {
+  margin-top: 0.75rem;
+  pointer-events: auto;
+}
+.title-difficulty-row {
+  display: flex;
+  gap: 0.35rem;
+}
+.diff-chip {
+  flex: 1;
+  min-height: 2.5rem;
+  border: 2px solid #05070b;
+  border-radius: 2px;
+  background: #1a222e;
+  color: #d5deea;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  transition: transform var(--press) var(--ease-out);
+}
+.diff-chip:active {
+  transform: translate(1px, 1px);
+}
+.diff-chip.is-on {
+  background: var(--amber);
+  color: #1a120c;
+}
+.diff-chip:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.title-difficulty-blurb {
+  margin: 0.4rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #ffb45a;
+}

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "directory": {
+    "pieces": [
+      { "id": "scrap_a", "lines": ["DANH BẠ NỘI BỘ · T7", "100 — Cửa ch"] },
+      { "id": "scrap_b", "lines": ["ính", "101 — Bảo v"] },
+      { "id": "scrap_c", "lines": ["ệ", "102 — Kho · 103 — M."] }
+    ],
+    "decoy": { "id": "scrap_decoy", "lines": ["LỊCH TRỰC · T6", "ca đêm: chú K…"] },
+    "slots": ["Trên", "Giữa", "Dưới"]
+  },
+  "cctv": {
+    "frames": [
+      {
+        "id": "f1",
+        "time": "22:31",
+        "label": "Hành lang A",
+        "desc": "Chú Khải đi tuần, tay cầm cốc cà phê còn đầy."
+      },
+      {
+        "id": "f2",
+        "time": "22:35",
+        "label": "Sảnh thang máy",
+        "desc": "Chú Khải dừng lại uống dở — cốc còn một nửa."
+      },
+      {
+        "id": "f3",
+        "time": "22:38",
+        "label": "Cầu thang bộ",
+        "desc": "Cốc đã rỗng. Đèn hành lang phía sau vẫn sáng đều."
+      },
+      {
+        "id": "f4",
+        "time": "22:41",
+        "label": "Phòng bảo vệ",
+        "desc": "Chú Khải nhét gì đó vào ngăn tủ số 3. Đèn hành lang đã tắt một nửa."
+      },
+      {
+        "id": "f5",
+        "time": "22:44",
+        "label": "Phòng bảo vệ",
+        "desc": "Chú Khải khóa cửa phòng bảo vệ rồi rời đi."
+      },
+      {
+        "id": "f6",
+        "time": "22:47",
+        "label": "Hành lang A",
+        "desc": "Tối hẳn — chỉ còn đèn đỏ khẩn cấp. Ngăn tủ 3 hé mở."
+      }
+    ],
+    "hideOrder": ["f2", "f4", "f6", "f3"],
+    "logFrame": "f5"
+  },
+  "terminal": {
+    "names": ["khai"],
+    "pin": "2244",
+    "pinLabel": "Mã ca trực (giờ + phút rời phòng bảo vệ, 4 số)",
+    "lockAfterFails": 3
+  },
+  "cables": {
+    "left": [
+      { "id": "red", "color": "#d9534f", "symbol": "▲", "name": "Đỏ ▲" },
+      { "id": "blue", "color": "#3d9aaa", "symbol": "■", "name": "Xanh ■" },
+      { "id": "yellow", "color": "#e0b03c", "symbol": "●", "name": "Vàng ●" },
+      { "id": "green", "color": "#4caf70", "symbol": "◆", "name": "Lục ◆" }
+    ],
+    "ports": ["p1", "p2", "p3", "p4"],
+    "answer": { "red": "p3", "blue": "p4", "yellow": "p1", "green": "p2" },
+    "rules": [
+      "▲ cắm vào cổng có số bằng số cạnh của nó.",
+      "● không có cạnh nào — cổng đầu tiên.",
+      "■ cắm cổng chẵn lớn nhất.",
+      "◆ lấy cổng còn lại."
+    ]
+  }
+}

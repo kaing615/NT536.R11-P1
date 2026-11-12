@@ -6,16 +6,20 @@
       "tiers": [
         {
           "level": 1,
-          "text": "Văn phòng có vài chỗ trông khác thường."
+          "text": "Mép xé của các mảnh phải nối liền thành chữ có nghĩa."
         },
         {
           "level": 2,
-          "text": "Thử nhìn dưới và sau các vật nhỏ trên bàn."
+          "text": "«Cửa ch…» + «…ính» = «Cửa chính». Mảnh có tiêu đề thường nằm trên cùng.",
+          "highlightHotspots": [
+            "hs_scrap_keyboard",
+            "hs_scrap_mug",
+            "hs_scrap_frame"
+          ]
         },
         {
           "level": 3,
-          "text": "Còn mảnh giấy chưa nhặt — nhìn vòng sáng.",
-          "highlightHotspots": ["hs_scrap_keyboard", "hs_scrap_mug", "hs_scrap_frame"]
+          "text": "Mảnh «LỊCH TRỰC» không thuộc danh bạ. Thứ tự: DANH BẠ → «ính / Bảo v» → «ệ / 102…»."
         }
       ]
     },
@@ -24,16 +28,19 @@
       "tiers": [
         {
           "level": 1,
-          "text": "Camera ghi theo giờ — hãy nhìn các mốc thời gian."
+          "text": "Không có giờ thì nhìn chi tiết: cốc cà phê và đèn hành lang thay đổi theo thời gian."
         },
         {
           "level": 2,
-          "text": "Sắp xếp từ sớm đến muộn: 22:31 → 22:47."
+          "text": "Cốc đầy → còn nửa → rỗng. Đèn sáng → tắt một nửa → chỉ còn đèn đỏ."
         },
         {
           "level": 3,
-          "text": "Khung cuối hé lộ ngăn tủ số 3 — nhấn nút mở tủ khi đã đúng thứ tự.",
-          "highlightHotspots": ["hs_cctv", "hs_locker"]
+          "text": "Thứ tự: Hành lang A (cốc đầy) → Sảnh → Cầu thang → mở ngăn tủ 3 → khóa cửa rời đi → hành lang tối.",
+          "highlightHotspots": [
+            "hs_cctv",
+            "hs_locker"
+          ]
         }
       ]
     },
@@ -42,15 +49,15 @@
       "tiers": [
         {
           "level": 1,
-          "text": "Tên đó đã được nói ở đâu đó rồi."
+          "text": "Tên người trực đã được nhắc khi bạn mở ngăn tủ. Mã ca nằm trong đoạn CCTV — xem Sổ tay."
         },
         {
           "level": 2,
-          "text": "Hãy nghe lại tin nhắn của bảo vệ."
+          "text": "Mã ca = giờ người trực khóa cửa rời phòng bảo vệ, viết liền 4 số."
         },
         {
           "level": 3,
-          "text": "Chữ cái đầu: K…"
+          "text": "Tên bắt đầu bằng K… (không cần dấu). Mã ca: 22:44 → 2244."
         }
       ]
     },
@@ -59,16 +66,18 @@
       "tiers": [
         {
           "level": 1,
-          "text": "Mỗi cáp có màu và ký hiệu riêng — nối cùng cặp."
+          "text": "Sơ đồ đấu nối được dán trong phòng — thử nhìn cửa tủ rack.",
+          "highlightHotspots": [
+            "hs_rack_note"
+          ]
         },
         {
           "level": 2,
-          "text": "Đừng chỉ nhìn màu: khớp cả hình (▲■●◆) hoặc chữ A–D."
+          "text": "Đếm cạnh: ▲ có 3 cạnh, ■ có 4, ● không có cạnh. ◆ lấy cổng duy nhất còn trống."
         },
         {
           "level": 3,
-          "text": "Nối lần lượt A→A, B→B, C→C, D→D từ trái sang phải.",
-          "highlightHotspots": ["hs_cables"]
+          "text": "Đỏ ▲ → 3 · Vàng ● → 1 · Xanh ■ → 4 · Lục ◆ → 2."
         }
       ]
     }

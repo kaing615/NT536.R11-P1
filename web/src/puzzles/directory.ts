@@ -1,8 +1,15 @@
 import type { PuzzleModule, PuzzleContext } from "./types";
 import { mountHintBar, recordFail } from "./hint-ui";
+import { CONTENT, escapeHtml, shuffleNotIdentity, type PaperPiece } from "./content";
+import { difficultyOf } from "@/engine/difficulty";
 import ui from "@/data/ui-strings.json";
 
-const ORDER = ["scrap_a", "scrap_b", "scrap_c"] as const;
+const DIR = CONTENT.directory;
+const ORDER = DIR.pieces.map((p) => p.id);
+
+function paperHtml(p: PaperPiece): string {
+  return p.lines.map((l) => `<span class="paper-line">${escapeHtml(l)}</span>`).join("");
+}
 
 export const directoryPuzzle: PuzzleModule = {
   id: "directory_torn",
@@ -19,13 +26,16 @@ export const directoryPuzzle: PuzzleModule = {
       <p class="puzzle-help">${ui.directory.help}</p>
       <div class="dir-board">
         <div class="dir-slots" role="list">
-          ${ORDER.map(
-            (_id, i) =>
-              `<div class="dir-slot" role="listitem" data-slot="${i}" tabindex="0" aria-label="${["A", "B", "C"][i]}"></div>`,
-          ).join("")}
+          ${DIR.slots
+            .map(
+              (name, i) =>
+                `<div class="dir-slot" role="listitem" data-slot="${i}" tabindex="0" aria-label="Ô ${name}"><span class="dir-slot-name">${name}</span><div class="dir-slot-paper" data-slot-paper></div></div>`,
+            )
+            .join("")}
         </div>
         <div class="dir-pieces" role="list"></div>
       </div>
+      <p class="puzzle-feedback" data-feedback aria-live="polite"></p>
       <div class="dir-result" hidden>
         <h3>Danh bạ nội bộ</h3>
         <ul>
@@ -39,31 +49,46 @@ export const directoryPuzzle: PuzzleModule = {
       <div data-hint-host></div>
     `;
     ctx.root.append(wrap);
-    mountHintBar(wrap.querySelector("[data-hint-host]")!, "directory_torn", ctx);
+    const hintHost = wrap.querySelector<HTMLElement>("[data-hint-host]")!;
+    mountHintBar(hintHost, "directory_torn", ctx);
 
     const piecesHost = wrap.querySelector(".dir-pieces")!;
+    const feedback = wrap.querySelector<HTMLElement>("[data-feedback]")!;
     const slots = [...wrap.querySelectorAll<HTMLElement>(".dir-slot")];
-    const placed: (string | null)[] = [null, null, null];
-    const owned = ORDER.filter((id) => ctx.save.inventory.includes(id));
+    const placed: (string | null)[] = DIR.slots.map(() => null);
+    const owned = DIR.pieces.filter((p) => ctx.save.inventory.includes(p.id));
+    const pool = shuffleNotIdentity(
+      difficultyOf(ctx.save).directoryDecoy ? [...owned, DIR.decoy] : owned,
+    );
+    const byId = new Map(pool.map((p) => [p.id, p]));
     let selected: string | null = null;
+
+    const renderSlots = () => {
+      slots.forEach((slot, i) => {
+        const id = placed[i];
+        const paper = slot.querySelector<HTMLElement>("[data-slot-paper]")!;
+        paper.innerHTML = id ? paperHtml(byId.get(id)!) : "";
+        slot.classList.toggle("filled", Boolean(id));
+      });
+    };
 
     const renderPieces = () => {
       piecesHost.replaceChildren();
-      for (const id of owned) {
-        if (placed.includes(id)) continue;
+      for (const p of pool) {
+        if (placed.includes(p.id)) continue;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "dir-piece";
-        btn.dataset.piece = id;
-        const letter = id.replace("scrap_", "").toUpperCase();
-        btn.innerHTML = `<img src="/assets/art/props/${id}.webp" alt="" width="36" height="36"/><span>Mảnh ${letter}</span>`;
+        btn.className = "dir-piece paper-scrap";
+        btn.dataset.piece = p.id;
+        btn.innerHTML = paperHtml(p);
+        btn.setAttribute("aria-label", `Mảnh giấy: ${p.lines.join(" / ")}`);
         btn.draggable = true;
         btn.addEventListener("dragstart", (e) => {
-          e.dataTransfer?.setData("text/plain", id);
-          selected = id;
+          e.dataTransfer?.setData("text/plain", p.id);
+          selected = p.id;
         });
         btn.addEventListener("click", () => {
-          selected = id;
+          selected = p.id;
           piecesHost.querySelectorAll(".dir-piece").forEach((n) => n.classList.remove("is-sel"));
           btn.classList.add("is-sel");
         });
@@ -72,43 +97,37 @@ export const directoryPuzzle: PuzzleModule = {
     };
 
     const checkWin = () => {
+      if (!placed.every(Boolean)) return;
       if (placed.every((p, i) => p === ORDER[i])) {
         wrap.querySelector<HTMLElement>(".dir-result")!.hidden = false;
+        feedback.textContent = "";
         ctx.save.flags.directory_complete = true;
         ctx.save.flags.phone_101 = true;
         ctx.announce(ui.puzzle.win);
         ctx.onComplete("directory_torn");
         return;
       }
-      if (placed.every(Boolean) && placed.some((p, i) => p !== ORDER[i])) {
-        recordFail(ctx, "directory_torn");
-        ctx.announce(ui.puzzle.wrong);
-        placed.fill(null);
-        slots.forEach((s) => {
-          s.textContent = "";
-          s.classList.remove("filled");
-        });
-        renderPieces();
-      }
+      recordFail(ctx, "directory_torn", hintHost);
+      const msg = placed.includes(DIR.decoy.id)
+        ? "Có một mảnh không thuộc tờ danh bạ này."
+        : "Chữ ở mép xé không khớp nhau.";
+      feedback.textContent = msg;
+      ctx.announce(msg);
+      wrap.classList.remove("is-shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("is-shake");
+      placed.fill(null);
+      renderSlots();
+      renderPieces();
     };
 
     const place = (slotIndex: number, pieceId: string) => {
-      const prev = placed[slotIndex];
-      if (prev) {
-        /* swap back to pool automatically via render */
-      }
-      // remove from other slots
       for (let i = 0; i < placed.length; i++) {
-        if (placed[i] === pieceId) {
-          placed[i] = null;
-          slots[i].textContent = "";
-          slots[i].classList.remove("filled");
-        }
+        if (placed[i] === pieceId) placed[i] = null;
       }
       placed[slotIndex] = pieceId;
-      slots[slotIndex].textContent = pieceId.replace("scrap_", "").toUpperCase();
-      slots[slotIndex].classList.add("filled");
       selected = null;
+      renderSlots();
       renderPieces();
       checkWin();
     };
@@ -122,6 +141,11 @@ export const directoryPuzzle: PuzzleModule = {
       });
       slot.addEventListener("click", () => {
         if (selected) place(i, selected);
+        else if (placed[i]) {
+          placed[i] = null;
+          renderSlots();
+          renderPieces();
+        }
       });
       slot.addEventListener("keydown", (e) => {
         if ((e.key === "Enter" || e.key === " ") && selected) {
@@ -131,7 +155,6 @@ export const directoryPuzzle: PuzzleModule = {
       });
     });
 
-    // Keyboard: arrows cycle selection among pieces
     wrap.addEventListener("keydown", (e) => {
       if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
       const buttons = [...piecesHost.querySelectorAll<HTMLButtonElement>(".dir-piece")];
@@ -150,7 +173,7 @@ export const directoryPuzzle: PuzzleModule = {
     wrap.querySelector("[data-close]")?.addEventListener("click", () => ctx.onClose());
     renderPieces();
 
-    if (!owned.length) {
+    if (owned.length < ORDER.length) {
       ctx.announce("Chưa nhặt đủ mảnh giấy trong văn phòng.");
     }
 

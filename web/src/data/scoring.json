@@ -6,6 +6,10 @@
     "skip": 0.75,
     "perMinutes": 8
   },
+  "parMinutes": 12,
+  "difficultyBonus": {
+    "kho": 0.5
+  },
   "thresholds": {
     "three": 2.5,
     "two": 1.25

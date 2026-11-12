@@ -2,6 +2,8 @@ import type { Game } from "@/engine/game";
 import { computeStars } from "@/engine/scoring";
 import { getDialogue } from "@/engine/scene-loader";
 import ui from "@/data/ui-strings.json";
+import { difficultyOf } from "@/engine/difficulty";
+import { formatClock, isTimed, timeLeftMs } from "@/engine/clock";
 
 const ENDING_DIALOGUE: Record<string, string> = {
   ending_win: "ending_win",
@@ -21,7 +23,17 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
   if (stars > game.save.bestStars) game.save.bestStars = stars;
   game.persist();
 
-  const lines = getDialogue(ENDING_DIALOGUE[game.save.stage] ?? "ending_win");
+  const timedOut = kind === "alarm" && Boolean(game.save.flags.timeout);
+  const lines = getDialogue(
+    timedOut ? "ending_timeout" : (ENDING_DIALOGUE[game.save.stage] ?? "ending_win"),
+  );
+  const diff = difficultyOf(game.save);
+  const timeNote = isTimed(game.save)
+    ? timedOut
+      ? " · hết giờ"
+      : ` · còn ${formatClock(timeLeftMs(game.save))}`
+    : "";
+  const statNote = `${diff.label}${timeNote} · sai ${game.save.stats.fails} · gợi ý ${game.save.stats.hintsUsed}`;
   let line = 0;
 
   const wrap = document.createElement("div");
@@ -29,6 +41,7 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
   wrap.innerHTML = `
     <div class="ending-card">
       <p class="ending-meta">${ui.ending.opened} ${game.save.endingsOpened.length}/3 · ${ui.ending.stars}: ${"★".repeat(stars)}${"☆".repeat(3 - stars)}</p>
+      <p class="ending-meta ending-stats" data-ending-stats>${statNote}</p>
       <div class="ending-frames" data-frames></div>
       <p class="ending-line" data-line aria-live="polite"></p>
       <div class="ending-actions">
@@ -76,7 +89,7 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     btnNext.hidden = true;
     btnReplay.hidden = false;
     btnOther.hidden = false;
-    btnHub.hidden = false;
+    btnHub.hidden = timedOut;
   };
 
   btnNext.addEventListener("click", () => {

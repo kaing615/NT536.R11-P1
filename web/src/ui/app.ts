@@ -3,7 +3,10 @@ import { loadSave } from "@/engine/save";
 import { getPuzzle, type PuzzleId } from "@/puzzles";
 import { mountPhonePanel, PhoneController } from "@/phone";
 import { mountDoorKeypad } from "@/door/keypad";
-import { renderHud } from "./hud";
+import { renderHud, updateHudClock } from "./hud";
+import { clockRunning, formatPenalty, PENALTY_EVENT, tickClock, timeLeftMs } from "@/engine/clock";
+import { TOAST_EVENT } from "./toast";
+import { addJournal, type JournalKey } from "@/engine/journal";
 import { renderPageView } from "./page";
 import { openSettingsModal } from "./settings";
 import { clearOverlayHost, ensureOverlayHost, showOverlayHost } from "./overlay-host";
@@ -120,7 +123,7 @@ export function mountApp(root: HTMLElement): Game {
         onSkip: () => game.skipPuzzle(puzzleId as PuzzleId),
         onHintUsed: () => {
           game.persist();
-          game.notify();
+          paintHud();
         },
       });
       return;
@@ -145,6 +148,10 @@ export function mountApp(root: HTMLElement): Game {
           if (ext === "101") game.save.flags.heard101 = true;
           if (ext === "102") game.save.flags.heard102 = true;
           if (ext === "103") game.save.flags.heard103 = true;
+          const who: Record<string, string> = { "101": "Bảo vệ", "102": "Kho lưu trữ", "103": "M." };
+          if (who[ext]) {
+            addJournal(game.save, `call${ext}` as JournalKey, `Đã nghe máy ${ext} (${who[ext]}).`);
+          }
           game.persist();
         },
       });
@@ -176,9 +183,7 @@ export function mountApp(root: HTMLElement): Game {
     }
   };
 
-  const paint = () => {
-    const outline = document.documentElement.dataset.debugHotspots === "1";
-    renderPageView(pageMount, game, { showHotspotOutline: outline });
+  const paintHud = () => {
     const showHud = game.save.stage !== "title" && !String(game.save.stage).startsWith("ending_");
     hudMount.hidden = !showHud;
     if (showHud) {
@@ -186,6 +191,12 @@ export function mountApp(root: HTMLElement): Game {
     } else {
       hudMount.replaceChildren();
     }
+  };
+
+  const paint = () => {
+    const outline = document.documentElement.dataset.debugHotspots === "1";
+    renderPageView(pageMount, game, { showHotspotOutline: outline });
+    paintHud();
     paintOverlay();
   };
 
@@ -215,6 +226,55 @@ export function mountApp(root: HTMLElement): Game {
       if (game.overlay && game.overlay !== "ending") game.closeOverlay();
     }
   });
+
+  const toastHost = document.createElement("div");
+  toastHost.className = "toast-host";
+  toastHost.setAttribute("aria-live", "polite");
+  shell.append(toastHost);
+  const toast = (text: string, kind: "penalty" | "warn" | "info" = "info") => {
+    const el = document.createElement("div");
+    el.className = `toast toast-${kind}`;
+    el.textContent = text;
+    toastHost.append(el);
+    while (toastHost.childElementCount > 3) toastHost.firstElementChild?.remove();
+    window.setTimeout(() => el.remove(), kind === "info" ? 6000 : 2600);
+  };
+  window.addEventListener(TOAST_EVENT, (ev) => {
+    const d = (ev as CustomEvent<{ text: string }>).detail;
+    if (d?.text) toast(d.text);
+  });
+  window.addEventListener(PENALTY_EVENT, (ev) => {
+    const d = (ev as CustomEvent<{ ms: number; kind: string }>).detail;
+    toast(`−${formatPenalty(d.ms)} ${d.kind === "hint" ? "(gợi ý)" : "(sai)"}`, "penalty");
+    updateHudClock(hudMount, timeLeftMs(game.save));
+  });
+
+  let lastTick = Date.now();
+  let ticks = 0;
+  window.setInterval(() => {
+    const now = Date.now();
+    const dt = now - lastTick;
+    lastTick = now;
+    if (document.hidden || !clockRunning(game.save)) return;
+    const { crossedWarnMs, expired } = tickClock(game.save, Math.min(dt, 5000));
+    updateHudClock(hudMount, timeLeftMs(game.save));
+    if (expired) {
+      game.timeUp();
+      return;
+    }
+    if (crossedWarnMs !== null) {
+      const min = Math.round(crossedWarnMs / 60_000);
+      toast(`Tuần tra quay lại sau ${min} phút!`, "warn");
+      // Mở thoại sẽ repaint và remount overlay — chỉ làm khi không có câu đố/điện thoại đang mở
+      if (!game.overlay && !game.activeDialogueId) {
+        game.activeDialogueId = `patrol_warning_${min}`;
+        game.activeLine = 0;
+        game.notify();
+        return;
+      }
+    }
+    if (++ticks % 5 === 0) game.persist();
+  }, 1000);
 
   window.setInterval(() => {
     if (!game.save.settings.autoAdvance) return;

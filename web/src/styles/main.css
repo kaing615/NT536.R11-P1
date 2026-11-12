@@ -285,3 +285,47 @@ html[data-reduced-motion="1"] *::after {
   font-size: 0.7rem;
   font-family: var(--mono);
 }
+
+.toast-host {
+  position: fixed;
+  z-index: 80;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+  pointer-events: none;
+  width: min(22rem, 70vw);
+}
+.toast {
+  padding: 0.5rem 0.9rem;
+  border: 2px solid #05070b;
+  background: var(--panel-solid);
+  color: var(--fog);
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-soft);
+  animation: toast-in 0.25s var(--ease-out);
+}
+.toast-penalty {
+  background: var(--alarm);
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.toast-warn {
+  background: var(--amber);
+  color: #1a120c;
+  font-weight: 700;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+.modal-card select {
+  min-height: var(--touch);
+  font: inherit;
+}
+.modal-note {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--fog-dim);
+}

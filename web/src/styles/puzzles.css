@@ -677,3 +677,153 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Giai đoạn D — mảnh giấy có chữ, mép xé phải khớp */
+.paper-scrap,
+.dir-slot-paper {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+}
+.paper-line {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.dir-piece.paper-scrap {
+  display: grid;
+  min-width: 10.5rem;
+  padding: 0.55rem 0.8rem 0.65rem;
+}
+.dir-slots {
+  grid-template-columns: 1fr;
+}
+.dir-slot {
+  position: relative;
+  min-height: 3.6rem;
+  place-items: center start;
+  padding: 0.35rem 0.75rem 0.35rem 4.6rem;
+}
+.dir-slot-name {
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c4b39a;
+}
+.dir-slot.filled .dir-slot-paper {
+  padding: 0.3rem 0.6rem;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+.dir-slot.filled {
+  cursor: pointer;
+}
+.puzzle-feedback {
+  min-height: 1.4em;
+  margin: 0.55rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  color: var(--amber);
+}
+.puzzle-shell.is-shake {
+  animation: puzzle-shake 0.35s var(--ease-out);
+}
+@keyframes puzzle-shake {
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}
+
+/* CCTV — khung hình có mô tả, giờ nhiễu */
+.cctv-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "time cam move"
+    "desc desc move";
+  row-gap: 0.25rem;
+}
+.cctv-item .cctv-time { grid-area: time; }
+.cctv-cam {
+  grid-area: cam;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+}
+.cctv-desc {
+  grid-area: desc;
+  font-size: 0.92rem;
+  color: var(--fog);
+}
+.cctv-item .cctv-move { grid-area: move; align-self: center; }
+.cctv-time.is-noise {
+  color: #6d7a72;
+  background: repeating-linear-gradient(90deg, #1d2a24 0 2px, #0a100e 2px 4px);
+  padding: 0 0.25rem;
+}
+.cctv-list.is-solved .cctv-item {
+  border-color: color-mix(in srgb, var(--lcd) 45%, #05070b);
+  cursor: default;
+}
+.cctv-list.is-solved .cctv-move {
+  visibility: hidden;
+}
+
+/* Cables — cổng đánh số + sơ đồ */
+.cable-rules {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem 0.6rem 2rem;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 2px solid #1a120c;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+  font-size: 0.92rem;
+  transform: rotate(-0.4deg);
+}
+.cable-rules.is-missing {
+  padding-left: 0.9rem;
+  background: transparent;
+  color: var(--fog-dim);
+  border-style: dashed;
+  border-color: var(--line-strong);
+  box-shadow: none;
+  font-style: italic;
+  transform: none;
+}
+.cable-left .cable-sym {
+  font-size: 1.35rem;
+}
+.cable-port .cable-sym {
+  font-family: var(--mono);
+  color: var(--fog);
+}
+.cable-port.is-linked {
+  background: color-mix(in srgb, var(--jack) 22%, var(--ink-elevated));
+}
+.cable-power.is-on {
+  color: var(--lcd);
+}
+.puzzle-cables.is-spark {
+  animation: puzzle-spark 0.45s steps(2) 1;
+}
+.puzzle-cables.is-spark .cable-power {
+  color: var(--alarm);
+}
+@keyframes puzzle-spark {
+  0%, 100% { box-shadow: var(--shadow); }
+  50% { box-shadow: 0 0 0 4px #fff3b0, 0 0 40px 8px rgba(255, 220, 120, 0.7); }
+}
+[data-reduced-motion="1"] .puzzle-shell.is-shake,
+[data-reduced-motion="1"] .puzzle-cables.is-spark {
+  animation: none;
+}

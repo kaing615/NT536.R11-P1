@@ -8,6 +8,11 @@ import { clearSave, loadSave, newSave, unlockStage, writeSave } from "./save";
 import { canEnterStage, finishIntro, goToStage, openEnding } from "./state-machine";
 import { applySkipRewards, getPuzzle, type PuzzleId } from "@/puzzles";
 import type { PhoneController } from "@/phone/controller";
+import { isTimed, startClock } from "./clock";
+import { addJournal } from "./journal";
+import { cctvJournalText } from "@/puzzles/cctv";
+import { CONTENT } from "@/puzzles/content";
+import { defaultDifficultyId, difficultyIdOf } from "./difficulty";
 
 export type GameListener = () => void;
 
@@ -109,8 +114,9 @@ export class Game {
       stage: "intro",
       pageId: "page_intro",
       unlocked: ["title", "intro"],
-      flags: { door_tries: 3 },
+      flags: { door_tries: 3, difficulty: settings.difficulty ?? defaultDifficultyId() },
     });
+    startClock(this.save);
     this.activeDialogueId = "intro_sequence";
     this.activeLine = 0;
     this.announce("Bắt đầu truyện mở màn");
@@ -243,6 +249,7 @@ export class Game {
       }
       this.save.flags.scraps_ready = true;
     }
+    if (puzzleId === "cctv_timeline") addJournal(this.save, "cctv", cctvJournalText());
     this.completePuzzle(puzzleId, { close: true });
   }
 
@@ -256,9 +263,19 @@ export class Game {
     this.closeOverlay();
   }
 
+  /** Hết giờ: bảo vệ quay lại tuần tra → kết báo động. */
+  timeUp() {
+    if (String(this.save.stage).startsWith("ending_")) return;
+    this.save.flags.timeout = true;
+    this.save.flags.timeLeftMs = 0;
+    void this.phone?.hangup();
+    this.goEnding("alarm");
+  }
+
   goEnding(kind: "win" | "alarm" | "police") {
     this.overlay = null;
     this.activePuzzleId = null;
+    this.save.flags.finishedMs = Date.now() - this.save.stats.startedAt;
     openEnding(this.save, kind);
     this.overlay = "ending";
     this.activeDialogueId = null;
@@ -335,6 +352,15 @@ export class Game {
         this.emit();
         break;
       }
+      case "inspect":
+        this.save.flags[action.flag] = true;
+        if (action.flag === "got_rack_note") {
+          addJournal(this.save, "rack", "Ghi chú tủ rack: " + CONTENT.cables.rules.join(" "));
+        }
+        this.activeDialogueId = action.dialogueId;
+        this.activeLine = 0;
+        this.emit();
+        break;
       case "advance":
         this.advanceDialogue();
         break;
@@ -375,6 +401,10 @@ export class Game {
         if (page.onSequenceEnd.type === "goto") {
           finishIntro(this.save);
           void this.preloadForPage("page_office");
+          if (isTimed(this.save)) {
+            this.activeDialogueId = `timer_start_${difficultyIdOf(this.save)}`;
+            this.activeLine = 0;
+          }
         } else {
           this.runAction(page.onSequenceEnd);
           return;

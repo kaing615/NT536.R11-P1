@@ -17,6 +17,7 @@ export type BubbleStyle = "say" | "think" | "shout" | "orion";
 export type HotspotAction =
   | { type: "dialogue"; dialogueId: string }
   | { type: "pickup"; itemId: string }
+  | { type: "inspect"; flag: string; dialogueId: string }
   | { type: "puzzle"; puzzleId: string }
   | { type: "goto"; pageId: string; stage?: StageId }
   | { type: "phone"; ext?: string }
@@ -163,6 +164,10 @@ export interface ScoringConfig {
     /** Mỗi N phút trừ 1 sao (phần thập phân) */
     perMinutes: number;
   };
+  /** Số phút đầu không bị trừ điểm thời gian */
+  parMinutes?: number;
+  /** Cộng vào điểm theo độ khó (vd. kho: 0.5) */
+  difficultyBonus?: Partial<Record<"de" | "thuong" | "kho", number>>;
   thresholds: { three: number; two: number };
 }
 
@@ -209,4 +214,6 @@ export interface SettingsState {
   allowFlash: boolean;
   autoAdvance: boolean;
   skipSeen: boolean;
+  /** Áp dụng cho ván mới; ván đang chơi khóa trong flags.difficulty */
+  difficulty?: "de" | "thuong" | "kho";
 }

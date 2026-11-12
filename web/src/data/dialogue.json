@@ -261,6 +261,108 @@
         "text": "Cuộc gọi khẩn cấp đã được ghi nhận.",
         "style": "orion"
       }
+    ],
+    "timer_start_thuong": [
+      {
+        "id": "tst_1",
+        "speaker": "ORION",
+        "text": "Lịch tuần tra: bảo vệ ca đêm quay lại tầng 7 lúc 23:12. Báo động tự kích hoạt nếu phát hiện người.",
+        "style": "orion"
+      },
+      {
+        "id": "tst_2",
+        "speaker": "BẠN",
+        "text": "Hai mươi lăm phút. Mỗi lần đoán bừa là mất thời gian — phải nghĩ kỹ.",
+        "style": "think"
+      }
+    ],
+    "timer_start_kho": [
+      {
+        "id": "tsk_1",
+        "speaker": "ORION",
+        "text": "Lịch tuần tra: bảo vệ ca đêm quay lại tầng 7 lúc 23:02. Báo động tự kích hoạt nếu phát hiện người.",
+        "style": "orion"
+      },
+      {
+        "id": "tsk_2",
+        "speaker": "BẠN",
+        "text": "Chỉ mười lăm phút… và không có đường tắt nào cả.",
+        "style": "think"
+      }
+    ],
+    "patrol_warning_5": [
+      {
+        "id": "pw5_1",
+        "speaker": "SFX",
+        "text": "Thang máy chạy rì rì từ tầng trệt…",
+        "style": "say"
+      },
+      {
+        "id": "pw5_2",
+        "speaker": "BẠN",
+        "text": "Còn năm phút trước khi tuần tra quay lại!",
+        "style": "think"
+      }
+    ],
+    "patrol_warning_1": [
+      {
+        "id": "pw1_1",
+        "speaker": "SFX",
+        "text": "Tiếng chìa khóa leng keng ngay ngoài hành lang.",
+        "style": "say"
+      },
+      {
+        "id": "pw1_2",
+        "speaker": "BẠN",
+        "text": "Một phút! Nhanh lên!",
+        "style": "think"
+      }
+    ],
+    "ending_timeout": [
+      {
+        "id": "eto_1",
+        "speaker": "SFX",
+        "text": "Cửa thang máy mở. Một vệt đèn pin quét dọc hành lang.",
+        "style": "say"
+      },
+      {
+        "id": "eto_2",
+        "speaker": "ORION",
+        "text": "Ca tuần tra: phát hiện người trong khu vực hạn chế. Kích hoạt báo động.",
+        "style": "orion"
+      },
+      {
+        "id": "eto_3",
+        "speaker": "BẠN",
+        "text": "Hết giờ rồi… mình chậm quá.",
+        "style": "say"
+      }
+    ],
+    "rack_note": [
+      {
+        "id": "rn_1",
+        "speaker": "BẠN",
+        "text": "Mặt trong cửa tủ rack có dán một tờ ghi chú viết tay:",
+        "style": "say"
+      },
+      {
+        "id": "rn_2",
+        "speaker": "GHI CHÚ",
+        "text": "▲ cắm vào cổng có số bằng số cạnh của nó. ● không có cạnh nào — cổng đầu tiên.",
+        "style": "say"
+      },
+      {
+        "id": "rn_3",
+        "speaker": "GHI CHÚ",
+        "text": "■ cắm cổng chẵn lớn nhất. ◆ lấy cổng còn lại.",
+        "style": "say"
+      },
+      {
+        "id": "rn_4",
+        "speaker": "BẠN",
+        "text": "Cổng bên phải đánh số 1 đến 4. Ghi lại đã — Sổ tay.",
+        "style": "think"
+      }
     ]
   }
 }

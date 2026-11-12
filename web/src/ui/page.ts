@@ -4,6 +4,36 @@ import { getDialogue } from "@/engine/scene-loader";
 import type { HotspotDef, PanelDef } from "@/engine/types";
 import { applyTransition } from "./transitions";
 import { renderOverlayBubble } from "./bubble";
+import {
+  DIFFICULTY_IDS,
+  defaultDifficultyId,
+  difficultyDef,
+  isDifficultyId,
+} from "@/engine/difficulty";
+
+function renderDifficultyPicker(game: Game): HTMLElement {
+  const current = game.save.settings.difficulty ?? defaultDifficultyId();
+  const box = document.createElement("div");
+  box.className = "title-difficulty";
+  box.setAttribute("role", "radiogroup");
+  box.setAttribute("aria-label", "Độ khó");
+  box.innerHTML = `
+    <div class="title-difficulty-row">
+      ${DIFFICULTY_IDS.map(
+        (id) =>
+          `<button type="button" role="radio" class="diff-chip${id === current ? " is-on" : ""}" data-difficulty="${id}" aria-checked="${id === current}">${difficultyDef(id).label}</button>`,
+      ).join("")}
+    </div>
+    <p class="title-difficulty-blurb">${difficultyDef(current).blurb}</p>
+  `;
+  box.querySelectorAll<HTMLButtonElement>("[data-difficulty]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = btn.dataset.difficulty;
+      if (isDifficultyId(v)) game.applySettingsPatch({ difficulty: v });
+    });
+  });
+  return box;
+}
 
 function pct(n: number): string {
   return `${n}%`;
@@ -199,6 +229,7 @@ export function renderPageView(
       <h1 class="title-brand-name">Tòa nhà đóng cửa</h1>
       <p class="title-brand-line">Điện thoại bàn là lối thoát duy nhất.</p>
     `;
+    brand.append(renderDifficultyPicker(game));
     stage.append(brand);
   }
 

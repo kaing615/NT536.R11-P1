@@ -1,19 +1,27 @@
 import type { SaveData, ScoringConfig } from "./types";
 import scoringJson from "@/data/scoring.json";
+import { difficultyIdOf } from "./difficulty";
 
 const cfg = scoringJson as ScoringConfig;
 
-/** Công thức sao 1–3 — chỉnh trong src/data/scoring.json. */
+export function elapsedMsOf(save: SaveData, now = Date.now()): number {
+  const finished = save.flags.finishedMs;
+  return typeof finished === "number" ? finished : now - save.stats.startedAt;
+}
+
+/** Công thức sao 1–3 — chỉnh trong src/data/scoring.json. Dễ tối đa 2 sao, Khó được cộng điểm. */
 export function computeStars(save: SaveData, now = Date.now()): number {
-  const elapsedMin = (save.stats.elapsedMs + (now - save.stats.startedAt)) / 60000;
+  const elapsedMin = elapsedMsOf(save, now) / 60000;
+  const diff = difficultyIdOf(save);
   let score = cfg.baseStars;
   score -= save.stats.hintsUsed * cfg.penalties.hintUsed;
   score -= save.stats.fails * cfg.penalties.fail;
   score -= save.stats.skips * cfg.penalties.skip;
-  score -= elapsedMin / cfg.penalties.perMinutes;
-  if (score >= cfg.thresholds.three) return 3;
-  if (score >= cfg.thresholds.two) return 2;
-  return 1;
+  score -= Math.max(0, elapsedMin - (cfg.parMinutes ?? 0)) / cfg.penalties.perMinutes;
+  score += cfg.difficultyBonus?.[diff] ?? 0;
+  let stars = score >= cfg.thresholds.three ? 3 : score >= cfg.thresholds.two ? 2 : 1;
+  if (diff === "de") stars = Math.min(stars, 2);
+  return stars;
 }
 
 export function getScoringConfig(): ScoringConfig {

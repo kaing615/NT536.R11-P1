@@ -17,6 +17,7 @@ export function defaultSettings(): SettingsState {
     allowFlash: true,
     autoAdvance: false,
     skipSeen: false,
+    difficulty: "thuong",
   };
 }
 

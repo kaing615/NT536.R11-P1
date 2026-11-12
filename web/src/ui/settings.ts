@@ -1,4 +1,11 @@
 import type { Game } from "@/engine/game";
+import {
+  DIFFICULTY_IDS,
+  defaultDifficultyId,
+  difficultyDef,
+  difficultyOf,
+  isDifficultyId,
+} from "@/engine/difficulty";
 
 export function openSettingsModal(game: Game, onClose: () => void): void {
   const existing = document.getElementById("settings-modal");
@@ -13,6 +20,15 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
   modal.innerHTML = `
     <div class="modal-card">
       <h2 id="settings-title">Cài đặt</h2>
+      <label>Độ khó (ván mới)
+        <select data-difficulty>
+          ${DIFFICULTY_IDS.map(
+            (id) =>
+              `<option value="${id}" ${id === (s.difficulty ?? defaultDifficultyId()) ? "selected" : ""}>${difficultyDef(id).label} — ${difficultyDef(id).blurb}</option>`,
+          ).join("")}
+        </select>
+      </label>
+      <p class="modal-note">Ván đang chơi: ${difficultyOf(game.save).label}. Đổi độ khó rồi bấm «Chơi lại từ đầu» để áp dụng.</p>
       <label>Giọng <input type="range" min="0" max="1" step="0.05" data-k="volVoice" value="${s.volVoice}" /></label>
       <label>SFX <input type="range" min="0" max="1" step="0.05" data-k="volSfx" value="${s.volSfx}" /></label>
       <label>Nhạc <input type="range" min="0" max="1" step="0.05" data-k="volMusic" value="${s.volMusic}" /></label>
@@ -39,6 +55,10 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
     };
     input.addEventListener("change", apply);
     input.addEventListener("input", apply);
+  });
+  modal.querySelector<HTMLSelectElement>("[data-difficulty]")?.addEventListener("change", (e) => {
+    const v = (e.currentTarget as HTMLSelectElement).value;
+    if (isDifficultyId(v)) game.applySettingsPatch({ difficulty: v });
   });
   modal.querySelector("[data-close]")?.addEventListener("click", () => {
     modal.remove();
