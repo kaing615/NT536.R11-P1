@@ -1,5 +1,5 @@
 import { hintsRemaining, useNextHint } from "@/engine/hint";
-import { penalize } from "@/engine/clock";
+import { formatPenalty, penalize } from "@/engine/clock";
 import { difficultyOf } from "@/engine/difficulty";
 import type { PuzzleContext } from "./types";
 import type { PuzzleId } from "./types";
@@ -29,7 +29,7 @@ export function mountHintBar(
   const refresh = () => {
     const left = hintsRemaining(ctx.save, puzzleId);
     const cost = difficultyOf(ctx.save).hintPenaltyMs;
-    const costLabel = cost > 0 ? ` · −${Math.round(cost / 1000)}s` : "";
+    const costLabel = cost > 0 ? ` · −${formatPenalty(cost)}` : "";
     btnHint.textContent = `${ui.puzzle.hint} (${left})${left > 0 ? costLabel : ""}`;
     btnHint.disabled = left === 0;
     const used = Number(ctx.save.flags[`hintUsed_${puzzleId}`] ?? 0);

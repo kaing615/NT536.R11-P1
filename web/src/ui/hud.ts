@@ -2,7 +2,7 @@ import type { Game } from "@/engine/game";
 import { listItems } from "@/engine/inventory";
 import { getNotebookDigits, setNotebookDigit } from "@/engine/notebook";
 import { hintsRemaining, useNextHint } from "@/engine/hint";
-import { formatClock, isTimed, patrolClock, timeLeftMs } from "@/engine/clock";
+import { formatClock, formatPenalty, isTimed, patrolClock, timeLeftMs } from "@/engine/clock";
 import { difficultyOf } from "@/engine/difficulty";
 import { listJournal } from "@/engine/journal";
 import { escapeHtml } from "@/puzzles/content";
@@ -46,7 +46,8 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   const left = timeLeftMs(save);
   const journal = listJournal(save);
   const diff = difficultyOf(save);
-  const hintCost = diff.hintPenaltyMs > 0 && hintsLeft > 0 ? ` −${Math.round(diff.hintPenaltyMs / 1000)}s` : "";
+  const hintCost =
+    diff.hintPenaltyMs > 0 && hintsLeft > 0 ? ` · −${formatPenalty(diff.hintPenaltyMs)}` : "";
 
   mount.innerHTML = `
     <div class="hud" role="toolbar" aria-label="HUD game">

@@ -186,6 +186,9 @@
   border-color: #05070b;
   animation: clock-pulse 1s steps(2) infinite;
 }
+.hud-clock.is-critical .hud-clock-label {
+  color: #ffe1de;
+}
 @keyframes clock-pulse {
   50% { background: #7a1f1b; }
 }
