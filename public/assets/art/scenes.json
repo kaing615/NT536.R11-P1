@@ -1,0 +1,329 @@
+{
+  "project": "orion-escape",
+  "title": "Tòa nhà đóng cửa",
+  "style": {
+    "block": "graphic novel illustration, bold black ink outlines, flat cel shading, subtle halftone dot texture, limited palette of deep navy, near-black and teal with a single warm orange accent, dramatic noir lighting, high contrast, clean composition, empty space left for speech bubbles, no text, no lettering, no numbers, no logos, no watermark, 16:9",
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "locked_model": null,
+    "notes": "Lock one image model after style tests. Do not mix models."
+  },
+  "characters": {
+    "BAN": "young office worker, short dark hair, oversized gray hoodie over a white shirt, ID lanyard badge, tired but determined expression",
+    "KHAI": "elderly security guard, gray mustache, worn navy uniform jacket, kind weary eyes",
+    "MINH": "young man, messy black hair, round glasses, dark hoodie, headset around his neck"
+  },
+  "higgsfield": {
+    "workspace_id": "9e8fb7be-483b-467c-891c-90603e08668e",
+    "project_id": "ca337b0a-b1d6-4f12-94dd-b7004a9942c0",
+    "default_folder_id": "ca337b0a-b1d6-4f12-94dd-b7004a9942c0",
+    "folders": {
+      "style_lock": "dde8503b-879e-4a57-accc-849a4c421a38",
+      "characters": "ee4793b5-2cce-4ca9-bd5a-9ff12f785193",
+      "frames": "38e7f4c6-98e4-4178-9b25-5ebd9876d7c4",
+      "clips": "57e36416-d84e-43fc-a963-d61396fc71ee"
+    },
+    "skip_tools": [
+      "genjutsu",
+      "hf_mult_motion_control",
+      "hf_mult_replace_object"
+    ],
+    "skip_reason": "Genjutsu needs motion-reference video + character plates. This product is a still-frame interactive graphic novel; use image-to-video only after locked stills."
+  },
+  "paths": {
+    "raw": "public/assets/art/raw",
+    "selected": "public/assets/art/selected",
+    "optimized": "public/assets/art/optimized",
+    "characters": "public/assets/art/characters",
+    "clips": "public/assets/art/clips",
+    "trailer": "public/assets/art/trailer"
+  },
+  "pipeline": {
+    "variants_per_frame": 2,
+    "naming": "<id>_v<n>.png",
+    "priority": [
+      "office_hub",
+      "door",
+      "phone_device",
+      "security_room",
+      "cctv_01",
+      "cctv_02",
+      "cctv_03",
+      "cctv_04",
+      "cabinet_drawer",
+      "cassette",
+      "archive_room",
+      "terminal_closeup",
+      "minh_room",
+      "directory_page",
+      "end_win_01",
+      "end_win_02",
+      "end_win_03",
+      "end_alarm_01",
+      "end_alarm_02",
+      "end_alarm_03",
+      "end_police_01",
+      "end_police_02",
+      "end_police_03",
+      "intro_01",
+      "intro_02",
+      "intro_03",
+      "intro_04",
+      "title_01"
+    ],
+    "overlays_in_code_not_ai": [
+      "speech_bubbles",
+      "sfx_text",
+      "cctv_timestamps",
+      "room_labels",
+      "keypad_digits",
+      "phone_lcd_text",
+      "directory_entries",
+      "wire_puzzle",
+      "hotspots"
+    ]
+  },
+  "frames": [
+    {
+      "id": "title_01",
+      "group": "title",
+      "characters": [],
+      "prompt": "dark open-plan office at night, an old black desk phone glowing faintly in the foreground, rain streaking down tall windows, a red emergency light at the far end, empty center-third of the frame for the game title, no people"
+    },
+    {
+      "id": "intro_01",
+      "group": "intro",
+      "characters": ["BAN"],
+      "prompt": "extreme close-up of a laptop screen glowing in a dark office at late night, {BAN} face lit by the screen, tired eyes, no readable text on the screen"
+    },
+    {
+      "id": "intro_02",
+      "group": "intro",
+      "characters": ["BAN"],
+      "prompt": "whole office floor plunged into darkness, only red emergency lights on, heavy metal security shutters slamming down over the tall windows, {BAN} standing up from the desk in alarm, wide shot"
+    },
+    {
+      "id": "intro_03",
+      "group": "intro",
+      "characters": [],
+      "prompt": "low-angle shot of a ceiling speaker grille with a small glowing blue status light, ominous mood, faint red glow on the ceiling, no people"
+    },
+    {
+      "id": "intro_04",
+      "group": "intro",
+      "characters": ["BAN"],
+      "prompt": "{BAN} standing beside the desk looking at an old black desk phone whose small screen is glowing, red emergency light and cold rain light on the face, medium shot"
+    },
+    {
+      "id": "office_hub",
+      "group": "hub",
+      "characters": [],
+      "hotspot_friendly": true,
+      "prompt": "wide view of an open office from behind a desk, an old black desk phone, a keyboard, a coffee mug, a framed photo on the desk, a locked steel emergency exit door at the back wall, a smaller side door on the left, rainy windows covered by metal shutters, clear separate objects so they can be clicked, no people"
+    },
+    {
+      "id": "security_room",
+      "group": "security",
+      "characters": [],
+      "prompt": "cramped security booth, a wall of four CCTV monitors showing grainy static, a cassette recorder on the desk, a thermos of tea, a worn navy uniform jacket hanging on a chair, a small metal cabinet with numbered drawers on the right wall, no people"
+    },
+    {
+      "id": "cctv_01",
+      "group": "security",
+      "characters": [],
+      "prompt": "fixed high-angle CCTV camera view looking down an empty office corridor on a dark floor, grainy monochrome with teal tint, a small metal cabinet on the right wall with all drawers closed, no people, identical framing in every frame"
+    },
+    {
+      "id": "cctv_02",
+      "group": "security",
+      "characters": ["KHAI"],
+      "prompt": "fixed high-angle CCTV camera view looking down the same corridor, a silhouette of {KHAI} walking with a flashlight in the distance, same cabinet on the right wall with all drawers closed, grainy monochrome with teal tint, identical framing"
+    },
+    {
+      "id": "cctv_03",
+      "group": "security",
+      "characters": ["KHAI"],
+      "prompt": "fixed high-angle CCTV camera view of the same corridor, {KHAI} standing at the small metal cabinet pulling open the third drawer, flashlight beam on it, grainy monochrome with teal tint, identical framing"
+    },
+    {
+      "id": "cctv_04",
+      "group": "security",
+      "characters": [],
+      "prompt": "fixed high-angle CCTV camera view of the same corridor, empty now, the third drawer of the cabinet left slightly open, grainy monochrome with teal tint, identical framing"
+    },
+    {
+      "id": "cabinet_drawer",
+      "group": "security",
+      "characters": [],
+      "prompt": "close-up of a small metal drawer cabinet with six numbered drawers (numbers not readable), the third drawer slightly ajar revealing the edge of a cassette tape"
+    },
+    {
+      "id": "cassette",
+      "group": "prop",
+      "characters": [],
+      "remove_background": true,
+      "prompt": "a single old audio cassette tape with a blank handwritten-looking label, isolated, centered, on a plain flat light-gray background, no text"
+    },
+    {
+      "id": "archive_room",
+      "group": "archive",
+      "characters": [],
+      "prompt": "narrow records archive aisle with tall steel shelves full of cardboard file boxes, a single green-glowing computer terminal on a desk at the end of the aisle, dust floating in a beam of light, no people"
+    },
+    {
+      "id": "terminal_closeup",
+      "group": "archive",
+      "characters": [],
+      "prompt": "close-up of an old green phosphor terminal screen with a blinking cursor and an empty login prompt, blurred archive shelves behind, no readable text"
+    },
+    {
+      "id": "minh_room",
+      "group": "minh",
+      "characters": [],
+      "prompt": "small cluttered room with several dark monitors, tangled cables hanging from a broken patch panel with four loose colored cables (red, blue, yellow, green), a desk phone, energy drink cans, a headset on the desk, no people"
+    },
+    {
+      "id": "door",
+      "group": "door",
+      "characters": [],
+      "hotspot_friendly": true,
+      "prompt": "heavy steel emergency exit door with a wall-mounted numeric keypad and three small indicator lamps glowing green, hazard stripes on the floor, cold light, no people"
+    },
+    {
+      "id": "phone_device",
+      "group": "phone",
+      "characters": [],
+      "ui_base": true,
+      "prompt": "front view of an old-style black office desk phone, a small blank rectangular LCD display, a numeric keypad with BLANK keys (no numbers), handset cradle, plain dark background, centered, flat lighting, clean design to use as a UI element"
+    },
+    {
+      "id": "directory_page",
+      "group": "phone",
+      "characters": [],
+      "cut_into_pieces": 3,
+      "prompt": "one complete torn-edge sheet of paper that looks like an internal phone directory with blank ruled lines and tiny scribbles but NO readable text, on a plain gray background"
+    },
+    {
+      "id": "end_win_01",
+      "group": "ending_win",
+      "characters": ["BAN"],
+      "prompt": "heavy steel door swinging open onto a bright white corridor, cold fog drifting in, {BAN} silhouette stepping toward the light"
+    },
+    {
+      "id": "end_win_02",
+      "group": "ending_win",
+      "characters": ["BAN"],
+      "prompt": "{BAN} walking out into the white corridor, relieved expression, wide shot"
+    },
+    {
+      "id": "end_win_03",
+      "group": "ending_win",
+      "characters": ["BAN"],
+      "prompt": "over {BAN}'s shoulder, the black desk phone in the dark office behind begins to ring, its small screen glowing, rain on the windows, ominous hook"
+    },
+    {
+      "id": "end_alarm_01",
+      "group": "ending_alarm",
+      "characters": ["BAN"],
+      "prompt": "corridor flooded with flashing red alarm light, {BAN} at the keypad with a panicked expression, shutters descending"
+    },
+    {
+      "id": "end_alarm_02",
+      "group": "ending_alarm",
+      "characters": [],
+      "prompt": "a long silhouette of a security guard at the far end of a red-lit corridor, menacing"
+    },
+    {
+      "id": "end_alarm_03",
+      "group": "ending_alarm",
+      "characters": ["BAN"],
+      "prompt": "{BAN} sitting on the floor against the steel door, head down, red light sweeping across, defeated"
+    },
+    {
+      "id": "end_police_01",
+      "group": "ending_police",
+      "characters": [],
+      "prompt": "seen through a glass door, two flashlight beams cutting through darkness, red and blue reflections on the glass, silhouettes of two officers"
+    },
+    {
+      "id": "end_police_02",
+      "group": "ending_police",
+      "characters": ["BAN"],
+      "prompt": "{BAN} with raised hands holding a desk phone receiver, bright flashlights from the front, startled"
+    },
+    {
+      "id": "end_police_03",
+      "group": "ending_police",
+      "characters": [],
+      "prompt": "close-up of handcuffs lying on a desk beside the black desk phone, red and blue light on the surface"
+    }
+  ],
+  "clips": [
+    {
+      "id": "v_intro_01",
+      "start_frame": "intro_01",
+      "duration_sec": 4,
+      "prompt": "Slow gentle push-in toward the laptop screen, the screen glow pulses softly, tiny dust particles drift in the air"
+    },
+    {
+      "id": "v_intro_02",
+      "start_frame": "intro_02",
+      "duration_sec": 4,
+      "prompt": "The red emergency light fades in, heavy metal shutters slide down smoothly over the windows, one slight camera shake at the end"
+    },
+    {
+      "id": "v_intro_03",
+      "start_frame": "intro_03",
+      "duration_sec": 4,
+      "prompt": "Slow tilt up toward the ceiling speaker, the small blue status light pulses slowly about once per second, a faint red glow shifts across the ceiling"
+    },
+    {
+      "id": "v_intro_04",
+      "start_frame": "intro_04",
+      "duration_sec": 4,
+      "prompt": "Slow push-in toward the glowing desk phone, rain streaks down the window, the red light shifts slightly, the character stays almost still apart from gentle breathing"
+    },
+    {
+      "id": "v_title_loop",
+      "start_frame": "title_01",
+      "duration_sec": 5,
+      "loop": true,
+      "prompt": "Locked camera, very subtle motion only: rain streaks run down the windows, the phone screen glows gently, dust drifts slowly, seamless loop"
+    },
+    {
+      "id": "v_end_win",
+      "start_frame": "end_win_01",
+      "duration_sec": 4,
+      "optional": true,
+      "prompt": "The steel door swings open slowly, cold fog rolls in, the silhouette steps forward into the white light"
+    },
+    {
+      "id": "v_end_alarm",
+      "start_frame": "end_alarm_01",
+      "duration_sec": 4,
+      "optional": true,
+      "prompt": "A slow sweep of red alarm light across the corridor (not strobing), shutters descend steadily, the character's shadow stretches"
+    },
+    {
+      "id": "v_end_police",
+      "start_frame": "end_police_01",
+      "duration_sec": 4,
+      "optional": true,
+      "prompt": "Two flashlight beams slowly sweep across the glass door and approach, red and blue reflections shift gently (no strobing)"
+    },
+    {
+      "id": "v_end_win_hook",
+      "start_frame": "end_win_03",
+      "duration_sec": 4,
+      "optional": true,
+      "prompt": "Locked camera, the desk phone's small screen pulses slowly about once per second as if it is ringing, rain on the windows"
+    }
+  ],
+  "video_style": "keep the graphic novel illustration style exactly, flat cel shading and bold ink outlines stay stable, no morphing, no warping of faces, no text, no flashing, slow smooth motion",
+  "status": {
+    "style_locked": false,
+    "characters_ready": false,
+    "frames_selected": [],
+    "blocked_reason": "Higgsfield workspace Ultra has 0 credits; MCP free-trial unlimited not spendable yet"
+  }
+}
