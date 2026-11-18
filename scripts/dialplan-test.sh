@@ -19,8 +19,17 @@ dbget() {
   fi
 }
 ORIG() {
-  AST "channel originate Local/$1@test application Wait 20" >/dev/null || true
-  sleep 2.5
+  # DB/log ghi SAU Playback — cần chờ hết clip (intro ~36s, guard ~21s).
+  AST "channel originate Local/$1@test application Wait 50" >/dev/null || true
+  local i=0
+  while [ "$i" -lt 55 ]; do
+    if ! AST "core show channels concise" 2>/dev/null | grep -q "Local/$1@test"; then
+      break
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+  sleep 0.5
 }
 
 pass=0

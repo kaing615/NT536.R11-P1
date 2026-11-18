@@ -18,10 +18,15 @@ services:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
       ASTERISK_TERMINAL_OPTS: ""
+      AMI_SECRET: ${AMI_SECRET:-}
+      AMI_BIND: ${AMI_BIND:-0.0.0.0}
+      AMI_PERMIT: ${AMI_PERMIT:-172.16.0.0/255.240.0.0}
     ports:
       - "5060:5060/udp"
       - "8089:8089/tcp"
       - "10000-10100:10000-10100/udp"
+      # AMI: chỉ mở khi debug tay — mặc định comment. Không bao giờ 0.0.0.0:5038.
+      # - "127.0.0.1:5038:5038"
     volumes:
       - ./asterisk/conf:/opt/escape/conf:ro
       - ./asterisk/runtime:/etc/asterisk/runtime:rw
@@ -53,6 +58,77 @@ services:
       timeout: 10s
       retries: 10
       start_period: 45s
+    networks:
+      - orion-net
+
+  account-lease:
+    build:
+      context: ./services/account-lease
+      dockerfile: Dockerfile
+    image: orion-account-lease:1.0.0
+    container_name: orion-account-lease
+    restart: unless-stopped
+    environment:
+      LEASE_PORT: "8790"
+      LEASE_TTL_MS: "90000"
+      LEASE_TOKEN: ${LEASE_TOKEN:-}
+      LEASE_CORS: ${LEASE_CORS:-*}
+    ports:
+      - "127.0.0.1:8790:8790"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    networks:
+      - orion-net
+
+  event-bridge:
+    build:
+      context: ./services/event-bridge
+      dockerfile: Dockerfile
+    image: orion-event-bridge:1.0.0
+    container_name: orion-event-bridge
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AMI_HOST: asterisk
+      AMI_PORT: "5038"
+      AMI_USERNAME: bridge
+      AMI_SECRET: ${AMI_SECRET:-}
+      BRIDGE_TOKEN: ${BRIDGE_TOKEN:-}
+      BRIDGE_HTTP_PORT: "8788"
+      BRIDGE_ALLOWED_ORIGINS: ${BRIDGE_ALLOWED_ORIGINS:-}
+      ALLOW_SIM: ${ALLOW_SIM:-1}
+      LOG_LEVEL: ${BRIDGE_LOG_LEVEL:-info}
+    ports:
+      # Chỉ localhost — demo/dev. Prod: reverse-proxy cùng origin, bỏ publish.
+      - "127.0.0.1:8788:8788"
+    depends_on:
+      asterisk:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:8788/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 25s
     networks:
       - orion-net
 

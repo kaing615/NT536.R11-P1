@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "default": "thuong",
+  "levels": {
+    "de": {
+      "label": "Dễ",
+      "blurb": "Không giới hạn giờ · đủ 3 gợi ý",
+      "timeLimitMs": 0,
+      "wrongPenaltyMs": 0,
+      "hintPenaltyMs": 0,
+      "hintTiers": 3,
+      "allowSkip": true,
+      "terminalLockMs": 0,
+      "cctvHiddenTimes": 0,
+      "directoryDecoy": false,
+      "terminalNeedsPin": false,
+      "cablesNeedNote": false
+    },
+    "thuong": {
+      "label": "Thường",
+      "blurb": "25 phút trước giờ tuần tra · sai bị trừ giờ",
+      "timeLimitMs": 1500000,
+      "wrongPenaltyMs": 30000,
+      "hintPenaltyMs": 60000,
+      "hintTiers": 3,
+      "allowSkip": true,
+      "terminalLockMs": 20000,
+      "cctvHiddenTimes": 3,
+      "directoryDecoy": true,
+      "terminalNeedsPin": true,
+      "cablesNeedNote": true
+    },
+    "kho": {
+      "label": "Khó",
+      "blurb": "15 phút · 2 gợi ý · không được bỏ qua",
+      "timeLimitMs": 900000,
+      "wrongPenaltyMs": 60000,
+      "hintPenaltyMs": 120000,
+      "hintTiers": 2,
+      "allowSkip": false,
+      "terminalLockMs": 45000,
+      "cctvHiddenTimes": 4,
+      "directoryDecoy": true,
+      "terminalNeedsPin": true,
+      "cablesNeedNote": true
+    }
+  }
+}

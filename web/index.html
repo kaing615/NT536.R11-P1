@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b12" />
+    <meta
+      name="description"
+      content="ORION — Tòa nhà đóng cửa. Game giải đố truyện tranh tương tác + Asterisk."
+    />
+    <title>ORION — Tòa nhà đóng cửa</title>
+    <link rel="icon" href="/assets/art/ui/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#game-root">Tới game</a>
+    <div id="a11y-warn" class="a11y-warn" role="dialog" aria-modal="true" aria-labelledby="a11y-title">
+      <div class="a11y-card">
+        <h1 id="a11y-title">Trước khi vào</h1>
+        <p>
+          Game có hiệu ứng chuyển cảnh nhẹ. Nếu bạn nhạy cảm với chuyển động hoặc nhấp nháy, bật
+          <strong>Giảm chuyển động</strong> trong Cài đặt (hoặc để trình duyệt prefers-reduced-motion).
+        </p>
+        <label class="a11y-check">
+          <input type="checkbox" id="a11y-reduce" />
+          Bật giảm chuyển động ngay
+        </label>
+        <button type="button" class="btn btn-primary" id="a11y-enter">Vào game</button>
+      </div>
+    </div>
+    <div id="game-root" class="game-root" tabindex="-1"></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

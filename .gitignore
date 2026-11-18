@@ -1,19 +1,27 @@
 .env
 accounts.csv
+# accounts.json được commit cho demo lớp (rủi ro credential — xem docs/PHASE_C.md)
+# web/public/accounts.json
 asterisk/conf/pjsip_users.conf
 asterisk/conf/pjsip_transports.conf
 asterisk/runtime/pjsip_transports.conf
 asterisk/keys/*
 !asterisk/keys/.gitkeep
 !asterisk/keys/openssl.cnf.example
-.agents/skills/devops-engineer/
-.agents/skills/devops-engineer/**
+.agents/
+.agents/**
 *.log
 *.tmp
 .DS_Store
 __pycache__/
 *.pyc
 .venv/
+node_modules/
+services/**/node_modules/
+web/node_modules/
+web/dist/
+web/server/dev-*.pem
+web/.vite/
 audio/models/
 audio/raw/
 audio/mixed/

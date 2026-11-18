@@ -1,0 +1,223 @@
+.hud-mount {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  padding: 0.65rem 0.75rem 0.9rem;
+  background: #0a1018;
+  border-top: 3px solid #05070b;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+}
+
+.hud-btn {
+  min-height: var(--touch);
+  padding: 0.5rem 1rem;
+  border: 2px solid #05070b;
+  border-radius: 3px;
+  background: #e8edf5;
+  color: #0d1420;
+  font-family: var(--font);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  transition:
+    transform var(--press) var(--ease-out),
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+.hud-btn:hover {
+  background: #fff;
+  color: #7a3f0e;
+}
+.hud-btn:active {
+  transform: translate(1px, 1px) scale(0.98);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+.hud-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.hud-panel {
+  margin: 0.65rem auto 0;
+  width: min(34rem, 100%);
+  padding: 1rem 1.05rem;
+  border: 3px solid #05070b;
+  border-radius: 4px;
+  background: #1a222e;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.4);
+  animation: sheet-in 0.28s var(--ease-out);
+  color: #f0f3f8;
+}
+.hud-panel h2 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #fff;
+}
+.hud-panel[hidden] {
+  display: none;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.inv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.inv-item {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0.35rem 0.7rem;
+  border: 2px solid #05070b;
+  border-radius: 3px;
+  background: #efe6d8;
+  color: #1a120c;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: var(--font);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  transition: transform var(--press) var(--ease-out);
+}
+.inv-item:active {
+  transform: scale(0.97);
+}
+.inv-item:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.inv-item img {
+  width: 1.6rem;
+  height: 1.6rem;
+  object-fit: contain;
+}
+.inv-desc {
+  margin: 0.6rem 0 0;
+  color: #c5d0df;
+  font-size: 0.95rem;
+}
+
+.note-digits {
+  display: flex;
+  gap: 0.85rem;
+}
+.note-digits label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: #c5d0df;
+  font-weight: 600;
+}
+.note-digits input {
+  width: 2.85rem;
+  height: var(--touch);
+  text-align: center;
+  font-size: 1.4rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  background: #06140c;
+  border: 2px solid #05070b;
+  border-radius: 3px;
+  color: #8dffc0;
+  box-shadow: inset 0 0 0 1px rgba(141, 255, 192, 0.12);
+}
+.note-digits input:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Đồng hồ tuần tra */
+.hud-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  padding: 0.35rem 0.8rem;
+  border: 2px solid #05070b;
+  border-radius: 3px;
+  background: #050805;
+  color: var(--lcd);
+  font-family: var(--mono);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+.hud-clock-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+}
+.hud-clock-time {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hud-clock.is-low {
+  color: var(--amber);
+  border-color: var(--amber-deep);
+}
+.hud-clock.is-critical {
+  color: #fff;
+  background: var(--alarm);
+  border-color: #05070b;
+  animation: clock-pulse 1s steps(2) infinite;
+}
+.hud-clock.is-critical .hud-clock-label {
+  color: #ffe1de;
+}
+@keyframes clock-pulse {
+  50% { background: #7a1f1b; }
+}
+[data-reduced-motion="1"] .hud-clock.is-critical {
+  animation: none;
+}
+
+.note-journal-title {
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-family: var(--font-display);
+}
+.note-journal {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #d5deea;
+}
+.note-journal-empty {
+  margin: 0;
+  color: var(--fog-dim);
+  font-size: 0.88rem;
+}
+.note-secrets {
+  float: right;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #c9b8ff;
+}

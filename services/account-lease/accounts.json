@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "note": "Demo pool — credential phía client có rủi ro; ưu tiên lease backend. Chỉ context [escape].",
+  "accounts": [
+    {
+      "id": "sv01",
+      "webrtcUser": "sv01w",
+      "password": "Iega4ITQSYDFqAc69wPV",
+      "callerId": "sv01",
+      "displayName": "sv01",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv02",
+      "webrtcUser": "sv02w",
+      "password": "uSHQQZnuduJ84YH0WMcc",
+      "callerId": "sv02",
+      "displayName": "sv02",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv03",
+      "webrtcUser": "sv03w",
+      "password": "7eIm2z5MetDfoVNOpfMx",
+      "callerId": "sv03",
+      "displayName": "sv03",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv04",
+      "webrtcUser": "sv04w",
+      "password": "rnJV9RHPiJtxsDoWIG6w",
+      "callerId": "sv04",
+      "displayName": "sv04",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv05",
+      "webrtcUser": "sv05w",
+      "password": "XB27XGXfecazt7AGX5ZZ",
+      "callerId": "sv05",
+      "displayName": "sv05",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv06",
+      "webrtcUser": "sv06w",
+      "password": "mW7zF3RLI6LSnneCDGw0",
+      "callerId": "sv06",
+      "displayName": "sv06",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv07",
+      "webrtcUser": "sv07w",
+      "password": "0LGeuFRe8t4rLGGtFKqm",
+      "callerId": "sv07",
+      "displayName": "sv07",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv08",
+      "webrtcUser": "sv08w",
+      "password": "2qH6ZAOmrwhZdbgAxE3e",
+      "callerId": "sv08",
+      "displayName": "sv08",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv09",
+      "webrtcUser": "sv09w",
+      "password": "6cJ5xRf5kHu0kEc53nJb",
+      "callerId": "sv09",
+      "displayName": "sv09",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv10",
+      "webrtcUser": "sv10w",
+      "password": "HUSt8Gm7yL1bYHYnQYmg",
+      "callerId": "sv10",
+      "displayName": "sv10",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv11",
+      "webrtcUser": "sv11w",
+      "password": "Ky9jmL58P2TVxW1EIiO2",
+      "callerId": "sv11",
+      "displayName": "sv11",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv12",
+      "webrtcUser": "sv12w",
+      "password": "TvG85TWJdk8SlUBLOuef",
+      "callerId": "sv12",
+      "displayName": "sv12",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv13",
+      "webrtcUser": "sv13w",
+      "password": "vLHQJpvilmIirTQeq1Jm",
+      "callerId": "sv13",
+      "displayName": "sv13",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv14",
+      "webrtcUser": "sv14w",
+      "password": "ikqjShVdyCbOyc5ai3uc",
+      "callerId": "sv14",
+      "displayName": "sv14",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv15",
+      "webrtcUser": "sv15w",
+      "password": "dmMmjsW7mark4TcqRUtI",
+      "callerId": "sv15",
+      "displayName": "sv15",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv16",
+      "webrtcUser": "sv16w",
+      "password": "5ggOUw2LgkB4yKyFdz0A",
+      "callerId": "sv16",
+      "displayName": "sv16",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv17",
+      "webrtcUser": "sv17w",
+      "password": "XjHnentf1MqiKQ5lFqgz",
+      "callerId": "sv17",
+      "displayName": "sv17",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv18",
+      "webrtcUser": "sv18w",
+      "password": "4ZYpXw7jfYKA4CMyy8YU",
+      "callerId": "sv18",
+      "displayName": "sv18",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv19",
+      "webrtcUser": "sv19w",
+      "password": "BTyjnHoo9h7AaJSogjCA",
+      "callerId": "sv19",
+      "displayName": "sv19",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    },
+    {
+      "id": "sv20",
+      "webrtcUser": "sv20w",
+      "password": "YmVSNhfGm8wXTW82Leam",
+      "callerId": "sv20",
+      "displayName": "sv20",
+      "wssUrl": "wss://127.0.0.1:8089/ws",
+      "sipDomain": "127.0.0.1"
+    }
+  ]
+}

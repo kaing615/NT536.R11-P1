@@ -1,0 +1,552 @@
+.page-mount {
+  display: grid;
+  place-items: center;
+  padding: 0.85rem 0.85rem 0.35rem;
+  min-height: calc(100vh - 5.25rem);
+}
+
+/* Khung trang truyện — viền mực cứng, khớp overlay comic */
+.page-stage {
+  width: min(1100px, 100%);
+  /* Khớp art desktop 1280×720 — tránh object-fit:cover crop lệch hotspot */
+  aspect-ratio: 16 / 9;
+  position: relative;
+  background: var(--ink);
+  border: 3px solid #05070b;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    var(--shadow);
+  overflow: hidden;
+}
+
+.page-board {
+  position: absolute;
+  inset: 0;
+}
+
+.comic-panel {
+  position: absolute;
+  overflow: hidden;
+  border: 2px solid #05070b;
+  background: var(--ink-elevated);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.comic-panel.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.comic-panel.is-revealed {
+  animation: panel-in 0.42s var(--ease-out) both;
+}
+html[data-reduced-motion="1"] .comic-panel.is-revealed {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.panel-prop {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  transition:
+    filter 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.panel-prop.is-lit {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--amber) 65%, transparent)) brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* Hotspot scene: idle trong suốt; hover = sáng vàng + tên (không box) */
+.hotspot {
+  position: absolute;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  box-shadow: none;
+  overflow: visible;
+  transition:
+    background-color 140ms var(--ease-out),
+    filter 140ms var(--ease-out),
+    transform var(--press) var(--ease-out);
+}
+.hotspot-glow {
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+}
+.hotspot-glow:hover,
+.hotspot-glow:focus-visible {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, #ffc06a 38%, transparent) 0%,
+    color-mix(in srgb, #e8953a 12%, transparent) 55%,
+    transparent 78%
+  );
+  filter: brightness(1.12) saturate(1.15);
+  outline: none;
+  box-shadow: none;
+}
+.hotspot:active {
+  transform: scale(0.985);
+}
+.hotspot:focus-visible {
+  outline: none;
+}
+
+/* Tên vật — chữ vàng nổi, không khung box */
+.hotspot-name {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -40%) scale(0.96);
+  z-index: 8;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffe6a8;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  max-width: min(90vw, 18rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow:
+    0 0 12px rgba(232, 149, 58, 0.85),
+    0 1px 0 #05070b,
+    1px 1px 0 #05070b,
+    -1px 1px 0 #05070b,
+    1px -1px 0 #05070b,
+    -1px -1px 0 #05070b;
+  box-shadow: none;
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.hotspot-glow:hover .hotspot-name,
+.hotspot-glow:focus-visible .hotspot-name,
+.hotspot-glow.is-hinted .hotspot-name {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Gợi ý / debug: sáng nhẹ + hiện tên — vẫn không vẽ khung box */
+.hotspot-glow.is-hinted,
+html[data-debug-hotspots="1"] .hotspot-glow {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, #ffc06a 32%, transparent) 0%,
+    transparent 75%
+  );
+  filter: brightness(1.08);
+  animation: hotspot-pulse 1.6s var(--ease-out) infinite;
+}
+html[data-debug-hotspots="1"] .hotspot-glow .hotspot-name {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Title menu: nút hiện sẵn (không phải hotspot scene) */
+.hotspot-cta {
+  display: grid;
+  place-items: center;
+  border: 2px solid #05070b !important;
+  background: linear-gradient(180deg, #f0a84a, var(--amber)) !important;
+  color: #1a1008 !important;
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.5) !important;
+}
+.hotspot-cta:hover,
+.hotspot-cta:focus-visible {
+  filter: brightness(1.08);
+  background: linear-gradient(180deg, #ffc06a, #f0a84a) !important;
+}
+.hotspot-cta-label {
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+/* Brand title — tấm nền tối để chữ đọc rõ trên art */
+.title-brand {
+  position: absolute;
+  z-index: 7;
+  left: 3.5%;
+  top: 8%;
+  width: min(36%, 22rem);
+  pointer-events: none;
+  padding: 0.85rem 1rem;
+  border: 2px solid #05070b;
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.45);
+  color: #f4f7fb;
+}
+.title-brand-kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffb45a;
+  font-weight: 500;
+}
+.title-brand-name {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 3.4vw, 2.15rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.title-brand-line {
+  margin: 0;
+  max-width: 30ch;
+  color: #d5deea;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+@media (max-width: 720px) {
+  .title-brand {
+    left: 4%;
+    top: 5%;
+    width: 88%;
+  }
+}
+
+.sfx-letter {
+  position: absolute;
+  z-index: 6;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 3vw, 2.1rem);
+  letter-spacing: -0.02em;
+  color: var(--amber);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-7deg);
+}
+.sfx-pop {
+  animation: sfx-pop 0.42s var(--ease-out);
+}
+.sfx-shake {
+  animation: sfx-shake 0.38s var(--ease-out);
+}
+.sfx-overlay {
+  left: 72%;
+  top: 28%;
+}
+@keyframes sfx-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.7) rotate(-7deg);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1) rotate(-7deg);
+    opacity: 1;
+  }
+}
+@keyframes sfx-shake {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(-7deg);
+  }
+  30% {
+    transform: translate(-54%, -48%) rotate(-3deg);
+  }
+  60% {
+    transform: translate(-46%, -52%) rotate(-11deg);
+  }
+}
+
+.dialogue-layer {
+  position: absolute;
+  inset: auto 4% 4% 4%;
+  z-index: 8;
+  pointer-events: none;
+}
+.bubble-overlay {
+  pointer-events: auto;
+  max-width: min(36rem, 100%);
+  margin: 0 auto;
+}
+
+/* Bong bóng thoại — tương phản cao */
+.bubble {
+  background: #fff8ee;
+  color: #14100c;
+  border: 2.5px solid #05070b;
+  border-radius: 4px 14px 14px 14px;
+  padding: 0.9rem 1.1rem 0.7rem;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  bottom: -10px;
+  width: 14px;
+  height: 14px;
+  background: var(--paper);
+  border-right: 2.5px solid #05070b;
+  border-bottom: 2.5px solid #05070b;
+  transform: rotate(45deg);
+}
+.bubble-think {
+  border-radius: 18px;
+  background: #e6ebf2;
+}
+.bubble-think::after {
+  background: #e6ebf2;
+  border-radius: 2px;
+}
+.bubble-orion {
+  background: color-mix(in srgb, var(--ink-elevated) 92%, var(--teal));
+  color: #b7e7ef;
+  border-color: #05070b;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.5);
+  font-family: var(--mono);
+}
+.bubble-orion::after {
+  background: color-mix(in srgb, var(--ink-elevated) 92%, var(--teal));
+}
+.bubble-shout {
+  background: #ffe6cf;
+  font-weight: 700;
+  transform: rotate(-0.6deg);
+}
+.bubble-shout::after {
+  background: #ffe6cf;
+}
+.bubble-speaker {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 0.28rem;
+  color: var(--amber-deep);
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+.bubble-orion .bubble-speaker {
+  color: var(--teal-bright);
+}
+.bubble-text {
+  margin: 0;
+  font-size: calc(1.12rem * var(--font-scale));
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-weight: 500;
+}
+.bubble-hint {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: #4a4036;
+  font-weight: 600;
+}
+
+.page-stage[data-transition="fade"] {
+  animation: fade-in 0.32s var(--ease-out);
+}
+.page-stage[data-transition="flip"] {
+  animation: flip-in 0.48s var(--ease-out);
+}
+.page-stage[data-transition="panel-slide"] {
+  animation: fade-in 0.36s var(--ease-out);
+}
+.page-stage[data-transition="glitch"] {
+  animation: glitch-in 0.16s steps(2, end);
+}
+.page-stage[data-transition="wipe"] {
+  animation: wipe-in 0.4s var(--ease-out);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes flip-in {
+  from {
+    transform: perspective(900px) rotateY(-10deg);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes glitch-in {
+  0% {
+    filter: none;
+    transform: none;
+  }
+  50% {
+    filter: contrast(1.25);
+    transform: translateX(3px);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-stage {
+    /* Khớp art mobile 720×1280 */
+    aspect-ratio: 9 / 16;
+    width: min(420px, 100%);
+    border-radius: 2px;
+  }
+  .page-mount {
+    padding: 0.5rem 0.5rem 0.2rem;
+  }
+}
+
+.title-difficulty {
+  margin-top: 0.75rem;
+  pointer-events: auto;
+}
+.title-difficulty-row {
+  display: flex;
+  gap: 0.35rem;
+}
+.diff-chip {
+  flex: 1;
+  min-height: 2.5rem;
+  border: 2px solid #05070b;
+  border-radius: 2px;
+  background: #1a222e;
+  color: #d5deea;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  transition: transform var(--press) var(--ease-out);
+}
+.diff-chip:active {
+  transform: translate(1px, 1px);
+}
+.diff-chip.is-on {
+  background: var(--amber);
+  color: #1a120c;
+}
+.diff-chip:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.title-difficulty-blurb {
+  margin: 0.4rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #ffb45a;
+}
+
+/* Mobile pan: art 16:9 cuộn ngang, thoại cố định dưới khung */
+.page-pan-wrap {
+  position: relative;
+  width: 100%;
+  max-width: calc(100vw - 1rem);
+  min-width: 0;
+}
+.page-pan {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.page-pan-cue {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid #05070b;
+  background: rgba(10, 16, 24, 0.86);
+  color: var(--amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 9;
+  animation: pan-cue 1.6s var(--ease-out) infinite alternate;
+}
+.page-pan-wrap > .dialogue-layer {
+  inset: auto 0.4rem 0.6rem 0.4rem;
+}
+@keyframes pan-cue {
+  to {
+    transform: translateX(calc(-50% + 10px));
+  }
+}
+@media (max-width: 720px) {
+  .page-stage.is-pan {
+    aspect-ratio: 16 / 9;
+    height: min(64dvh, 560px);
+    width: calc(min(64dvh, 560px) * 16 / 9);
+    max-width: none;
+  }
+}
+html[data-reduced-motion="1"] .page-pan-cue {
+  animation: none;
+}
+
+/* Hồ sơ ẩn: không tự sáng, chỉ lộ khi rê/focus — thưởng cho người chịu tìm */
+.hotspot-secret .hotspot-name {
+  color: #c9b8ff;
+}
+.hotspot-secret:hover,
+.hotspot-secret:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, #a58bff 55%, transparent);
+}
+.title-record {
+  margin: 0.6rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--amber);
+}

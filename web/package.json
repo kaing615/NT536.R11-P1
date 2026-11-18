@@ -1,0 +1,34 @@
+{
+  "name": "orion-comic-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "gen:placeholders": "node scripts/gen-placeholders.mjs",
+    "test:phase-b": "node scripts/phase-b-tests.mjs",
+    "test:playthrough-b": "node scripts/playthrough-b.mjs",
+    "test:phase-c": "node scripts/phase-c-tests.mjs",
+    "test:phase-d": "node scripts/phase-d-tests.mjs",
+    "test:playthrough-d": "node scripts/playthrough-d.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.14.0",
+    "eslint": "9.14.0",
+    "eslint-config-prettier": "9.1.0",
+    "globals": "15.12.0",
+    "playwright": "^1.48.0",
+    "prettier": "3.3.3",
+    "typescript": "5.6.3",
+    "typescript-eslint": "8.14.0",
+    "vite": "5.4.11"
+  },
+  "dependencies": {
+    "sip.js": "0.21.2"
+  }
+}
