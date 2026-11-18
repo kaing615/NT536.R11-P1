@@ -21,6 +21,10 @@ if [ ${#files[@]} -eq 0 ]; then
   exit 1
 fi
 
+# Chi cat silence DAU/CUOI (areverse). Khong dung stop_periods=1 de tranh cat giua cau.
+TRIM_ENDS="silenceremove=start_periods=1:start_duration=0.08:start_threshold=-45dB:detection=peak,areverse,silenceremove=start_periods=1:start_duration=0.12:start_threshold=-45dB:detection=peak,areverse"
+LOUD="loudnorm=I=-16:TP=-1.5:LRA=11"
+
 for src in "${files[@]}"; do
   base="$(basename "${src}" .wav)"
   hi="${MIXED}/${base}_48k.wav"
@@ -28,7 +32,7 @@ for src in "${files[@]}"; do
   a16="${OUT16}/${base}.wav"
 
   ffmpeg -y -hide_banner -loglevel error -i "${src}" \
-    -af "silenceremove=start_periods=1:start_silence=0.15:start_threshold=-40dB:stop_periods=1:stop_silence=0.2:stop_threshold=-40dB,loudnorm=I=-16:TP=-1.5:LRA=11" \
+    -af "${TRIM_ENDS},${LOUD}" \
     -ar 48000 -ac 1 -c:a pcm_s24le \
     "${hi}"
 
@@ -42,10 +46,8 @@ for src in "${files[@]}"; do
       "${a16}"
   fi
 
-  echo "OK ${base}"
-  ffprobe -v error -select_streams a:0 \
-    -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
-    -of default=nw=1 "${a8}"
+  dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "${a8}")
+  echo "OK ${base} (${dur}s @8kHz)"
 done
 
 echo "Asterisk 8kHz -> ${OUT8}"

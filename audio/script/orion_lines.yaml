@@ -7,7 +7,7 @@ password_digits:
 code: "739"
 defaults:
   language: vi-VN
-  language_note: "Giọng ORION lạnh, đều, lịch sự đến đáng sợ; các nhân vật khác tự nhiên hơn."
+  language_note: "4 giọng: ORION (HoaiMy), Chu_Khai (NamMinh), May_kho (Emma Multilingual+FX), Minh (Brian Multilingual)."
 
 lines:
   intro:
