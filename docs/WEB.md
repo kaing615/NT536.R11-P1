@@ -1,5 +1,19 @@
 # Giai đoạn 4 — Website softphone
 
+> **Cập nhật 18/11/2026:** phần dưới lưu lại cách chạy SPA softphone cũ. Các lệnh `lease`, `dev:https`, `serve:https` và `config.json` bên dưới không có trong game Vite hiện tại. Dùng hướng dẫn hiện tại sau đây hoặc [README](../README.md).
+
+## Game hiện tại
+
+- Trong `web`: `npm ci`, `npm run dev` (5173), `npm run build:demo`, `npm run preview` (4173).
+- Service lease độc lập: trong `services/account-lease`, `npm start` (8790).
+- Cấu hình build trong `web/.env.local`: `VITE_LEASE_URL`, `VITE_LEASE_TOKEN`, `VITE_BRIDGE_WS`, `VITE_BRIDGE_TOKEN`, `VITE_FORCE_OFFLINE=1` nếu chỉ trình diễn offline. Không commit file cấu hình chứa token thực.
+- Máy khác trên LAN cần URL trỏ về máy chạy service, không dùng `127.0.0.1` mặc định. Web chạy HTTPS cần endpoint HTTPS/WSS tương ứng.
+- Lease lỗi hoặc hết pool: chuyển offline. Chỉ đặt `VITE_LEASE_URL=` nếu chủ ý chọn tài khoản từ JSON demo; không còn fallback ngẫu nhiên khi lease từ chối.
+- Build demo không có debug panel. Các bài test dùng Vite dev để thiết lập trạng thái; artifact nằm trong `web/artifacts`.
+- Chi tiết nghiệm thu và giới hạn: [EXPERIENCE_REVIEW.md](EXPERIENCE_REVIEW.md).
+
+## Tài liệu SPA cũ (tham khảo lịch sử)
+
 ## Vì sao Vite + SIP.js 0.21
 
 | Lựa chọn | Lý do |

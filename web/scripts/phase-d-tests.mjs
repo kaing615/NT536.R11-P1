@@ -191,16 +191,17 @@ console.log("Phase D tests\n");
   const targets = Object.values(cab.answer);
   assert.equal(new Set(targets).size, cab.left.length, "mỗi cổng một dây");
   assert.ok(targets.every((p) => cab.ports.includes(p)));
-  const sides = { "▲": 3, "■": 4, "●": 0 };
-  const derived = {};
-  for (const c of cab.left) {
-    if (c.symbol === "●") derived[c.id] = cab.ports[0];
-    else if (c.symbol === "▲") derived[c.id] = cab.ports[sides["▲"] - 1];
-    else if (c.symbol === "■") derived[c.id] = cab.ports.filter((_, i) => (i + 1) % 2 === 0).at(-1);
-  }
-  const used = new Set(Object.values(derived));
-  const diamond = cab.left.find((c) => c.symbol === "◆");
-  derived[diamond.id] = cab.ports.find((p) => !used.has(p));
+  // Enumerate the 24 possible assignments; relational clues must admit exactly one.
+  const solutions = [];
+  for (const red of [1, 2, 3, 4]) for (const blue of [1, 2, 3, 4])
+    for (const yellow of [1, 2, 3, 4]) for (const green of [1, 2, 3, 4]) {
+      if (new Set([red, blue, yellow, green]).size !== 4) continue;
+      if (yellow !== 1 || blue % 2 !== 0 || Math.abs(blue - yellow) === 1) continue;
+      if (Math.abs(red - green) !== 1 || Math.abs(red - blue) !== 1) continue;
+      solutions.push({ red: `p${red}`, blue: `p${blue}`, yellow: `p${yellow}`, green: `p${green}` });
+    }
+  assert.equal(solutions.length, 1, "câu đố quan hệ phải có đúng một nghiệm");
+  const derived = solutions[0];
   assert.deepEqual(derived, cab.answer, "luật trên tờ ghi chú cho ra đáp án");
   assert.ok(M.cablesSolved(new Map(Object.entries(cab.answer))));
   const sameColor = new Map(cab.left.map((c, i) => [c.id, cab.ports[i]]));

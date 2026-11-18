@@ -24,7 +24,7 @@ export function errWssCert(host: string): string {
 }
 
 export function errAsteriskOffline(): string {
-  return "Offline — WAV local. Kiểm tra Asterisk/lease hoặc chấp nhận cert :8089.";
+  return "Chưa nối được tổng đài. Bạn vẫn có thể nghe manh mối và chơi tiếp ở chế độ ngoại tuyến.";
 }
 
 export function errPoolExhausted(): string {

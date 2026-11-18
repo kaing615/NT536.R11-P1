@@ -91,3 +91,26 @@ function openWs(port, player) {
 function delay(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
+
+test("malformed or oversized frames close only the offending connection", async t => {
+  for (const payload of ["null", "[]", "x".repeat(5000)]) {
+    await t.test(payload.slice(0, 12), async () => {
+      const server = http.createServer();
+      const hub = new WsHub(server, new PlayerBuffer({ size: 20, ttlMs: 60_000 }));
+      await new Promise(r => server.listen(0, "127.0.0.1", r));
+      const ws = new WebSocket(`ws://127.0.0.1:${server.address().port}/ws/events`);
+      try {
+        await new Promise((resolve, reject) => { ws.once("open", resolve); ws.once("error", reject); });
+        const closed = new Promise(resolve => ws.once("close", resolve));
+        ws.send(payload);
+        assert.ok([1008, 1009, 1006].includes(await closed));
+        const good = await openWs(server.address().port, "sv01");
+        good.close();
+      } finally {
+        ws.terminate();
+        for (const client of hub.wss.clients) client.terminate();
+        await new Promise(r => server.close(r));
+      }
+    });
+  }
+});

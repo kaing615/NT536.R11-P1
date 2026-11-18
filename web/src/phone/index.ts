@@ -43,6 +43,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   const wrap = document.createElement("div");
   wrap.className = "phone-chassis phone-panel";
   wrap.innerHTML = `
+    <p class="phone-heading">ORION / ĐƯỜNG DÂY NỘI BỘ</p>
     <button type="button" class="phone-x" data-close aria-label="${ui.puzzle.close}">×</button>
     <p class="phone-mode-label" data-mode hidden>Ngoại tuyến</p>
     <div class="phone-body">
@@ -91,7 +92,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
       // Tránh trùng chữ: badge offline + 1 dòng LCD ngắn
       if (offline) {
         statusEl.textContent = "";
-        msgEl.textContent = message || "Offline — phát manh mối local.";
+        msgEl.textContent = message || "Nghe manh mối qua bản ghi dự phòng.";
       } else {
         statusEl.textContent = lcdLabel(state);
         msgEl.textContent = message;
@@ -173,7 +174,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
     modeEl.hidden = false;
     wrap.classList.add("is-offline");
     statusEl.textContent = "";
-    msgEl.textContent = "Offline — phát manh mối local.";
+    msgEl.textContent = "Nghe manh mối qua bản ghi dự phòng.";
   }
 
   return () => {

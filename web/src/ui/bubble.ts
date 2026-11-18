@@ -10,6 +10,7 @@ export function renderOverlayBubble(
   el.className = `bubble bubble-${line.style ?? "say"} bubble-overlay`;
   el.style.setProperty("--font-scale", String(fontScale));
   el.setAttribute("role", "dialog");
+  el.tabIndex = 0;
   el.setAttribute("aria-label", `${line.speaker}: ${line.text}`);
 
   const sp = document.createElement("span");
@@ -22,7 +23,7 @@ export function renderOverlayBubble(
 
   const hint = document.createElement("p");
   hint.className = "bubble-hint";
-  hint.textContent = "Space / Enter — tiếp";
+  hint.textContent = "Space / Enter";
 
   el.append(sp, tx, hint);
   host.append(el);

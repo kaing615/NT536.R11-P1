@@ -13,7 +13,7 @@ export class WsHub {
    */
   constructor(server, buffer) {
     this.buffer = buffer;
-    this.wss = new WebSocketServer({ server, path: "/ws/events" });
+    this.wss = new WebSocketServer({ server, path: "/ws/events", maxPayload: 4096 });
     /** @type {Map<string, Set<import('ws').WebSocket>>} */
     this.byPlayer = new Map();
     /** @type {Map<string, number>} */
@@ -36,6 +36,8 @@ export class WsHub {
   }
 
   _onConnection(ws, req) {
+    // Invalid or oversized frames are connection errors, not process errors.
+    ws.on("error", () => ws.terminate());
     const ip = clientIp(req);
     const origin = req.headers.origin || "";
     if (!originAllowed(origin)) {
@@ -82,7 +84,11 @@ export class WsHub {
         ws.close(1008, "bad_json");
         return;
       }
-      if (msg.hello) {
+      if (!msg || typeof msg !== "object" || Array.isArray(msg)) {
+        ws.close(1008, "bad_message");
+        return;
+      }
+      if (msg.hello && typeof msg.hello === "object" && !Array.isArray(msg.hello)) {
         this._handleHello(ws, state, ip, msg.hello);
       }
     });
@@ -90,7 +96,9 @@ export class WsHub {
     ws.on("close", () => {
       if (state.idleTimer) clearTimeout(state.idleTimer);
       this.clientCount = Math.max(0, this.clientCount - 1);
-      this.ipCounts.set(ip, Math.max(0, (this.ipCounts.get(ip) || 1) - 1));
+      const remaining = Math.max(0, (this.ipCounts.get(ip) || 1) - 1);
+      if (remaining) this.ipCounts.set(ip, remaining);
+      else this.ipCounts.delete(ip);
       if (state.player) {
         const set = this.byPlayer.get(state.player);
         if (set) {
@@ -116,7 +124,7 @@ export class WsHub {
       return;
     }
     const set = this.byPlayer.get(player) || new Set();
-    if (set.size >= config.maxConnectionsPerPlayer) {
+    if (!set.has(ws) && set.size >= config.maxConnectionsPerPlayer) {
       ws.send(JSON.stringify({ error: "player_conn_limit" }));
       ws.close(1008, "player_limit");
       return;

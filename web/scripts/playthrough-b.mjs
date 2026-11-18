@@ -9,10 +9,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ART = "/opt/cursor/artifacts";
+const ART = process.env.ORION_ARTIFACTS || join(__dirname, "..", "artifacts");
 mkdirSync(ART, { recursive: true });
 
-const BASE = process.env.ORION_URL || "http://127.0.0.1:5174/?debug=1&skipA11y=1";
+const BASE = process.env.ORION_URL || "http://127.0.0.1:5173/?debug=1&skipA11y=1";
 const DIFFICULTY = process.env.ORION_DIFFICULTY || "thuong";
 const PREFIX = DIFFICULTY === "thuong" ? "b" : `b-${DIFFICULTY}`;
 const CABLE_ANSWER = { red: "p3", blue: "p4", yellow: "p1", green: "p2" };
@@ -24,7 +24,8 @@ async function clickDebug(page, sel) {
 async function clickHs(page, id) {
   // dismiss leftover dialogue
   for (let i = 0; i < 3; i++) {
-    await page.keyboard.press("Space");
+    const next = page.locator(".dialogue-next");
+    if (await next.count()) await next.click();
     await page.waitForTimeout(80);
   }
   // Hotspot không nhận click khi trang đang chạy hiệu ứng chuyển
@@ -37,7 +38,8 @@ async function advanceIntro(page, difficulty = DIFFICULTY) {
   await page.waitForTimeout(100);
   await page.locator('[data-hotspot-id="hs_start"]').click();
   for (let i = 0; i < 10; i++) {
-    await page.keyboard.press("Space");
+    const next = page.locator(".dialogue-next");
+    if (await next.count()) await next.click();
     await page.waitForTimeout(120);
   }
   await page.waitForSelector('[data-page-id="page_office"]', { timeout: 10000 });
@@ -46,7 +48,8 @@ async function advanceIntro(page, difficulty = DIFFICULTY) {
 async function main() {
   const browser = await chromium.launch({
     headless: true,
-    executablePath: process.env.CHROME_PATH || "/usr/local/bin/google-chrome",
+    executablePath: process.env.CHROME_PATH || undefined,
+    channel: process.env.CHROME_PATH ? undefined : "chrome",
     args: ["--no-sandbox", "--disable-gpu"],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

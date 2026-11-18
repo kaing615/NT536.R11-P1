@@ -5,9 +5,10 @@ export function applyTransition(
   kind: PageTransition | undefined,
   reduced: boolean,
 ): Promise<void> {
-  const type = reduced ? "fade" : kind || "fade";
+  if (reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  const type = kind || "fade";
   el.dataset.transition = type;
-  const ms = type === "glitch" ? 150 : type === "fade" ? 280 : 450;
+  const ms = 240;
   return new Promise((resolve) => {
     window.setTimeout(() => {
       el.dataset.transition = "";

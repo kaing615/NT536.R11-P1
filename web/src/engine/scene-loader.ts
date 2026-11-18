@@ -27,7 +27,7 @@ export function getHints(): HintsFile {
 export function pageAssetUrls(page: PageDef, mobile: boolean): string[] {
   const urls: string[] = [];
   for (const panel of page.panels) {
-    const bg = mobile && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
+    const bg = mobile && page.stage === "title" && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
     urls.push(bg);
     for (const prop of panel.props ?? []) urls.push(prop.src);
   }

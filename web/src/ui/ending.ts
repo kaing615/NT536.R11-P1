@@ -79,13 +79,13 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
   const btnOther = wrap.querySelector<HTMLButtonElement>("[data-other]")!;
   const btnHub = wrap.querySelector<HTMLButtonElement>("[data-hub]")!;
 
-  // 3–4 khung placeholder
-  const frameCount = kind === "win" ? 4 : 3;
+  const frameCount = lines.length;
+  const beatLabels = ["Tín hiệu", "Phản hồi", "Ngã rẽ", "Dư âm"];
   for (let i = 0; i < frameCount; i++) {
     const f = document.createElement("div");
     f.className = "ending-frame";
     f.dataset.i = String(i);
-    f.textContent = `Khung ${i + 1}`;
+    f.textContent = beatLabels[Math.min(i, beatLabels.length - 1)];
     frames.append(f);
   }
 
@@ -99,7 +99,7 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     // KẾT 1 khung cuối: điện thoại bàn reo
     if (kind === "win" && line >= lines.length - 1) {
       frames.querySelector(".ending-frame:last-child")!.classList.add("is-ringing");
-      frames.querySelector(".ending-frame:last-child")!.textContent = "☎ Điện thoại bàn reo…";
+      frames.querySelector(".ending-frame:last-child")!.textContent = "103 · Cuộc gọi đến";
     }
   };
   paintLine();

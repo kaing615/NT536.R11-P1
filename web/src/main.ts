@@ -2,9 +2,11 @@ import "./styles/main.css";
 import "./styles/comic.css";
 import "./styles/hud.css";
 import "./styles/puzzles.css";
+import "./styles/experience.css";
 
 import { mountApp } from "./ui/app";
-import { loadSave, writeSave } from "./engine/save";
+import { trapDialogFocus } from "./ui/focus";
+import { loadSave, newSave, writeSave } from "./engine/save";
 
 function initA11yGate(): Promise<void> {
   return new Promise((resolve) => {
@@ -23,13 +25,12 @@ function initA11yGate(): Promise<void> {
       resolve();
       return;
     }
+    trapDialogFocus(gate);
     enter.addEventListener("click", () => {
       if (reduce?.checked) {
-        const save = loadSave();
-        if (save) {
-          save.settings.reducedMotion = true;
-          writeSave(save);
-        }
+        const save = loadSave() ?? newSave();
+        save.settings.reducedMotion = true;
+        writeSave(save);
         document.documentElement.dataset.reducedMotion = "1";
       }
       sessionStorage.setItem("orion.a11yOk", "1");
@@ -40,10 +41,15 @@ function initA11yGate(): Promise<void> {
 }
 
 async function main() {
-  await initA11yGate();
   const root = document.getElementById("game-root");
   if (!root) throw new Error("#game-root missing");
-  mountApp(root);
+  root.inert = true;
+  const game = mountApp(root);
+  await initA11yGate();
+  root.inert = false;
+  if (document.documentElement.dataset.reducedMotion === "1") {
+    game.applySettingsPatch({ reducedMotion: true });
+  }
 }
 
 main();

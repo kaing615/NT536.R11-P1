@@ -1,4 +1,5 @@
 import type { Game } from "@/engine/game";
+import { trapDialogFocus } from "./focus";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -20,14 +21,15 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
   modal.innerHTML = `
     <div class="modal-card">
       <h2 id="settings-title">Cài đặt</h2>
-      <label>Độ khó (ván mới)
-        <select data-difficulty>
+      <label class="settings-difficulty">Độ khó (ván mới)
+        <select data-difficulty aria-describedby="settings-difficulty-help">
           ${DIFFICULTY_IDS.map(
             (id) =>
-              `<option value="${id}" ${id === (s.difficulty ?? defaultDifficultyId()) ? "selected" : ""}>${difficultyDef(id).label} — ${difficultyDef(id).blurb}</option>`,
+              `<option value="${id}" ${id === (s.difficulty ?? defaultDifficultyId()) ? "selected" : ""}>${difficultyDef(id).label}</option>`,
           ).join("")}
         </select>
       </label>
+      <p class="modal-note" id="settings-difficulty-help">${difficultyDef(s.difficulty ?? defaultDifficultyId()).blurb}</p>
       <p class="modal-note">Ván đang chơi: ${difficultyOf(game.save).label}. Đổi độ khó rồi bấm «Chơi lại từ đầu» để áp dụng.</p>
       <label>Giọng <input type="range" min="0" max="1" step="0.05" data-k="volVoice" value="${s.volVoice}" /></label>
       <label>SFX <input type="range" min="0" max="1" step="0.05" data-k="volSfx" value="${s.volSfx}" /></label>
@@ -46,6 +48,7 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
     </div>
   `;
   document.body.append(modal);
+  trapDialogFocus(modal);
 
   modal.querySelectorAll<HTMLInputElement>("[data-k]").forEach((input) => {
     const apply = () => {
@@ -58,11 +61,15 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
   });
   modal.querySelector<HTMLSelectElement>("[data-difficulty]")?.addEventListener("change", (e) => {
     const v = (e.currentTarget as HTMLSelectElement).value;
-    if (isDifficultyId(v)) game.applySettingsPatch({ difficulty: v });
+    if (isDifficultyId(v)) {
+      game.applySettingsPatch({ difficulty: v });
+      modal.querySelector("#settings-difficulty-help")!.textContent = difficultyDef(v).blurb;
+    }
   });
   modal.querySelector("[data-close]")?.addEventListener("click", () => {
     modal.remove();
     onClose();
+    document.querySelector<HTMLButtonElement>('[data-hud="settings"]')?.focus();
   });
   modal.querySelector("[data-reset]")?.addEventListener("click", () => {
     modal.remove();

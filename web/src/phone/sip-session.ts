@@ -1,14 +1,7 @@
 /**
  * SIP.js 0.21 — đăng ký WSS + gọi ext trong context [escape].
  */
-import {
-  UserAgent,
-  Registerer,
-  RegistererState,
-  Inviter,
-  SessionState,
-  type Session,
-} from "sip.js";
+import type { UserAgent, Registerer, Session } from "sip.js";
 import type { PhoneLcdState, SipAccount } from "./types";
 import {
   errAsteriskOffline,
@@ -30,6 +23,7 @@ function isSecureContextOk(): boolean {
 }
 
 export class SipSession {
+  private library: typeof import("sip.js") | null = null;
   private ua: UserAgent | null = null;
   private registerer: Registerer | null = null;
   private session: Session | null = null;
@@ -54,6 +48,8 @@ export class SipSession {
       throw new Error("insecure");
     }
     this.emit({ state: "connecting", message: "Đang kết nối WSS…" });
+    this.library = await import("sip.js");
+    const { UserAgent, Registerer, RegistererState } = this.library;
 
     const uri = UserAgent.makeURI(`sip:${account.webrtcUser}@${account.sipDomain}`);
     if (!uri) throw new Error("URI không hợp lệ");
@@ -125,6 +121,7 @@ export class SipSession {
 
   async call(ext: string): Promise<void> {
     if (!this.ua || !this.account) throw new Error("Chưa đăng ký SIP");
+    const { UserAgent, Inviter, SessionState } = this.library!;
     if (this.session) await this.hangup();
 
     const target = UserAgent.makeURI(`sip:${ext}@${this.account.sipDomain}`);
@@ -182,7 +179,7 @@ export class SipSession {
 
   /** DTMF RFC 4733 qua SIP.js */
   sendDtmf(digit: string): void {
-    if (!this.session || this.session.state !== SessionState.Established) return;
+    if (!this.session || this.session.state !== this.library?.SessionState.Established) return;
     const sdh = this.session.sessionDescriptionHandler as {
       sendDtmf?: (tone: string, options?: object) => boolean;
     } | null;
@@ -194,7 +191,8 @@ export class SipSession {
   async hangup(): Promise<void> {
     const s = this.session;
     this.session = null;
-    if (!s) return;
+    if (!s || !this.library) return;
+    const { SessionState, Inviter } = this.library;
     try {
       switch (s.state) {
         case SessionState.Initial:

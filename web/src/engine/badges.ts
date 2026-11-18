@@ -15,6 +15,7 @@ export interface BadgeDef {
 const won = (k: EndingKind) => k === "win";
 
 export const BADGES: BadgeDef[] = [
+  { id: "giai_ma", name: "Người nghe cuối cùng", desc: "Kết nối đúng ba chứng cứ trong hồ sơ M.", earned: (s) => Boolean(s.flags.dossier_solved) },
   { id: "thoat", name: "Thoát", desc: "Mở được cửa thoát hiểm", earned: (_s, k) => won(k) },
   {
     id: "tu_luc",

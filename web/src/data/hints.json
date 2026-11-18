@@ -73,7 +73,7 @@
         },
         {
           "level": 2,
-          "text": "Đếm cạnh: ▲ có 3 cạnh, ■ có 4, ● không có cạnh. ◆ lấy cổng duy nhất còn trống."
+          "text": "● đứng đầu. Cổng chẵn nào không cạnh nó? Sau đó đặt ▲ ở giữa hai ký hiệu còn lại."
         },
         {
           "level": 3,

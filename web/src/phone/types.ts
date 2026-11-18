@@ -36,7 +36,7 @@ export interface PhoneConfig {
 }
 
 export const DEFAULT_PHONE_CONFIG: PhoneConfig = {
-  leaseUrl: import.meta.env.VITE_LEASE_URL || "http://127.0.0.1:8790",
+  leaseUrl: import.meta.env.VITE_LEASE_URL ?? "http://127.0.0.1:8790",
   leaseToken: import.meta.env.VITE_LEASE_TOKEN || "",
   bridgeWsUrl: import.meta.env.VITE_BRIDGE_WS || "ws://127.0.0.1:8788/ws/events",
   bridgeToken: import.meta.env.VITE_BRIDGE_TOKEN || "",

@@ -18,48 +18,58 @@ export async function pickRandomAccount(): Promise<SipAccount> {
   return data.accounts[Math.floor(Math.random() * data.accounts.length)];
 }
 
-/** Lease backend (mức nâng cao); fallback random nếu lỗi mạng. */
-export async function acquireAccount(clientId: string): Promise<LeaseHandle> {
+/** Configured lease server owns allocation; failures must not bypass its pool. */
+export async function acquireAccount(clientId: string, onLost?: () => void): Promise<LeaseHandle> {
   const cfg = DEFAULT_PHONE_CONFIG;
   if (cfg.leaseUrl) {
-    try {
-      const headers: Record<string, string> = { "content-type": "application/json" };
-      if (cfg.leaseToken) headers.authorization = `Bearer ${cfg.leaseToken}`;
-      const res = await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease`, {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (cfg.leaseToken) headers.authorization = `Bearer ${cfg.leaseToken}`;
+    const res = await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ clientId }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const body = await res.json();
+    if (res.status === 503) throw new Error(body.message || errPoolExhausted());
+    if (!res.ok) throw new Error(body.message || `lease HTTP ${res.status}`);
+    const leaseId = body.leaseId as string;
+    const account = body.account as SipAccount;
+    let released = false;
+    const heartbeat = async () => {
+      const response = await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease/heartbeat`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ clientId }),
+        body: JSON.stringify({ leaseId }),
+        signal: AbortSignal.timeout(5000),
       });
-      const body = await res.json();
-      if (res.status === 503) throw new Error(body.message || errPoolExhausted());
-      if (!res.ok) throw new Error(body.message || `lease HTTP ${res.status}`);
-      const leaseId = body.leaseId as string;
-      const account = body.account as SipAccount;
-      const heartbeat = async () => {
-        await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease/heartbeat`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ leaseId }),
-        });
-      };
-      const hbTimer = window.setInterval(() => {
-        void heartbeat().catch(() => undefined);
-      }, 30_000);
-      const release = async () => {
-        window.clearInterval(hbTimer);
-        await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease/release`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ leaseId }),
-        }).catch(() => undefined);
-      };
-      window.addEventListener("pagehide", () => {
+      if (!response.ok) throw new Error(`lease heartbeat HTTP ${response.status}`);
+    };
+    const hbTimer = window.setInterval(() => {
+      void heartbeat().catch(() => {
+        if (released) return;
         void release();
+        onLost?.();
       });
-      return { account, leaseId, release, heartbeat };
-    } catch (e) {
-      console.warn("[lease] fallback random", e);
-    }
+    }, 30_000);
+    const release = async () => {
+      if (released) return;
+      released = true;
+      window.clearInterval(hbTimer);
+      window.removeEventListener("pagehide", onPageHide);
+      await fetch(`${cfg.leaseUrl.replace(/\/$/, "")}/lease/release`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ leaseId }),
+        keepalive: true,
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => undefined);
+    };
+    const onPageHide = () => {
+      void release();
+    };
+    window.addEventListener("pagehide", onPageHide, { once: true });
+    return { account, leaseId, release, heartbeat };
   }
   const account = await pickRandomAccount();
   return {

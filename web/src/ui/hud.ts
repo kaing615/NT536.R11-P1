@@ -8,6 +8,8 @@ import { listJournal } from "@/engine/journal";
 import { SECRETS, secretsFound } from "@/engine/secrets";
 import { escapeHtml } from "@/puzzles/content";
 import { showToast } from "./toast";
+import { investigationStep } from "@/engine/investigation";
+import { mountDossier } from "./dossier";
 
 export function clockClass(leftMs: number): string {
   if (!Number.isFinite(leftMs)) return "";
@@ -47,10 +49,12 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   const left = timeLeftMs(save);
   const journal = listJournal(save);
   const diff = difficultyOf(save);
+  const chapter = investigationStep(save);
   const hintCost =
     diff.hintPenaltyMs > 0 && hintsLeft > 0 ? ` · −${formatPenalty(diff.hintPenaltyMs)}` : "";
 
   mount.innerHTML = `
+    <div class="investigation-bar"><div class="chapter-number">${chapter.chapter}<span>/ 05</span></div><div class="chapter-copy"><span class="eyebrow">${escapeHtml(game.getPage()?.title ?? "Tầng 7")}</span><strong>${chapter.name}</strong><p>${chapter.objective}</p></div><div class="chapter-progress" aria-label="Chương ${chapter.chapter} trên 5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= Number(chapter.chapter) ? "is-active" : ""}"></i>`).join("")}</div></div>
     <div class="hud" role="toolbar" aria-label="HUD game">
       <span class="hud-clock ${clockClass(left)}" data-clock role="timer" aria-label="Thời gian trước tuần tra"
         title="${timed ? `Bảo vệ tuần tra lúc ${patrolClock(save)} · ${diff.label}` : diff.label}">
@@ -61,18 +65,19 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
         Túi đồ (${items.length})
       </button>
       <button type="button" class="hud-btn" data-hud="note" aria-expanded="false" aria-controls="hud-note">
-        Sổ tay
+        Hồ sơ / Sổ tay
       </button>
-      <button type="button" class="hud-btn" data-hud="phone" title="Nghe thử local">
+      <button type="button" class="hud-btn" data-hud="phone" title="Gọi các máy nội bộ">
         Điện thoại
       </button>
       <button type="button" class="hud-btn" data-hud="hint">
         Gợi ý (${hintsLeft})${hintCost}
       </button>
       <button type="button" class="hud-btn" data-hud="settings">Cài đặt</button>
+      <button type="button" class="hud-btn hud-look" data-hud="look" aria-pressed="${document.documentElement.dataset.observing === "1"}">Quan sát</button>
     </div>
     <div id="hud-inv" class="hud-panel" hidden>
-      <h2>Túi đồ</h2>
+      <div class="hud-panel-head"><h2>Vật chứng mang theo</h2><button type="button" class="btn" data-panel-close>Đóng</button></div>
       <ul class="inv-list">
         ${
           items.length
@@ -82,13 +87,13 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
                     `<li><button type="button" class="inv-item" data-item="${it.id}"><img src="${it.icon}" alt="" width="40" height="40"/><span>${it.name}</span></button></li>`,
                 )
                 .join("")
-            : "<li>Trống</li>"
+            : "<li class='empty-inventory'>Chưa có vật chứng. Quan sát bàn làm việc và những đồ vật trong phòng.</li>"
         }
       </ul>
       <p class="inv-desc" data-inv-desc>Chọn vật phẩm để xem.</p>
     </div>
     <div id="hud-note" class="hud-panel" hidden>
-      <h2>Sổ tay manh mối</h2>
+      <div class="hud-panel-head"><div><span class="eyebrow">ORION / HỒ SƠ ĐIỀU TRA</span><h2>Những điều đã biết</h2></div><button type="button" class="btn" data-panel-close>Đóng</button></div>
       <p>Tự ghi 3 chữ số — game không điền hộ.</p>
       <div class="note-digits">
         <label>1<input maxlength="1" inputmode="numeric" data-note="0" value="${a}" /></label>
@@ -101,25 +106,53 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
           ? `<ul class="note-journal">${journal.map((j) => `<li>${escapeHtml(j)}</li>`).join("")}</ul>`
           : `<p class="note-journal-empty">Chưa ghi gì.</p>`
       }
+      <section class="dossier" data-dossier></section>
     </div>
   `;
 
   const inv = mount.querySelector<HTMLElement>("#hud-inv")!;
   const note = mount.querySelector<HTMLElement>("#hud-note")!;
+  mountDossier(mount.querySelector<HTMLElement>("[data-dossier]")!, game);
+  const closePanels = () => {
+    inv.hidden = true;
+    note.hidden = true;
+    mount.querySelectorAll("[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", "false"));
+  };
+  mount.querySelectorAll("[data-panel-close]").forEach(b => b.addEventListener("click", () => {
+    const target = b.closest("#hud-inv") ? "inv" : "note";
+    closePanels();
+    mount.querySelector<HTMLButtonElement>(`[data-hud="${target}"]`)?.focus();
+  }));
+  for (const panel of [inv, note]) panel.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      closePanels();
+      mount.querySelector<HTMLButtonElement>(`[data-hud="${panel === inv ? "inv" : "note"}"]`)?.focus();
+    }
+  });
+  mount.querySelector('[data-hud="look"]')?.addEventListener("click", (event) => {
+    const on = document.documentElement.dataset.observing !== "1";
+    document.documentElement.dataset.observing = on ? "1" : "0";
+    (event.currentTarget as HTMLElement).setAttribute("aria-pressed", String(on));
+  });
 
   mount.querySelector('[data-hud="inv"]')?.addEventListener("click", (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     const open = inv.hidden;
+    closePanels();
     inv.hidden = !open;
     note.hidden = true;
     btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) inv.querySelector<HTMLButtonElement>("[data-panel-close]")?.focus();
   });
   mount.querySelector('[data-hud="note"]')?.addEventListener("click", (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     const open = note.hidden;
+    closePanels();
     note.hidden = !open;
     inv.hidden = true;
     btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) note.querySelector<HTMLButtonElement>("[data-panel-close]")?.focus();
   });
   mount.querySelector('[data-hud="phone"]')?.addEventListener("click", () => {
     game.openPhone();

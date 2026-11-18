@@ -348,13 +348,13 @@
       {
         "id": "rn_2",
         "speaker": "GHI CHÚ",
-        "text": "▲ cắm vào cổng có số bằng số cạnh của nó. ● không có cạnh nào — cổng đầu tiên.",
+        "text": "● ở đầu dãy, phía có số nhỏ nhất. ■ dùng cổng chẵn, nhưng không nằm cạnh ●.",
         "style": "say"
       },
       {
         "id": "rn_3",
         "speaker": "GHI CHÚ",
-        "text": "■ cắm cổng chẵn lớn nhất. ◆ lấy cổng còn lại.",
+        "text": "▲ nằm ngay giữa ◆ và ■. Mỗi cổng chỉ nhận một dây.",
         "style": "say"
       },
       {

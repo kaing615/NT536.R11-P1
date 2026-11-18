@@ -1,4 +1,4 @@
-import type { BridgeEvent } from "./types";
+import type { BridgeEvent, PhoneConfig } from "./types";
 import { DEFAULT_PHONE_CONFIG } from "./types";
 
 export type BridgeListener = (evt: BridgeEvent) => void;
@@ -9,39 +9,60 @@ export class EventBridgeClient {
   private listeners = new Set<BridgeListener>();
   private player = "";
   private closed = false;
+  private retryTimer: number | null = null;
+
+  constructor(
+    private readonly config: Pick<
+      PhoneConfig,
+      "bridgeWsUrl" | "bridgeToken"
+    > = DEFAULT_PHONE_CONFIG,
+  ) {}
 
   connect(player: string): void {
+    if (this.retryTimer !== null) window.clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    const previous = this.ws;
+    this.ws = null;
+    previous?.close();
     this.player = player;
     this.closed = false;
-    const url = DEFAULT_PHONE_CONFIG.bridgeWsUrl;
+    const url = this.config.bridgeWsUrl;
     if (!url) return;
     try {
       this.ws = new WebSocket(url);
     } catch {
       return;
     }
-    this.ws.addEventListener("open", () => {
-      this.ws?.send(
+    const socket = this.ws;
+    socket.addEventListener("open", () => {
+      if (this.closed || this.ws !== socket) return;
+      socket.send(
         JSON.stringify({
-          type: "hello",
-          player,
-          token: DEFAULT_PHONE_CONFIG.bridgeToken || undefined,
+          hello: { player, token: this.config.bridgeToken },
         }),
       );
     });
-    this.ws.addEventListener("message", (ev) => {
+    socket.addEventListener("message", (ev) => {
+      if (this.closed || this.ws !== socket) return;
       try {
         const msg = JSON.parse(String(ev.data));
-        if (msg && msg.t && msg.player) {
+        if (
+          msg &&
+          ["SCENE_ENTER", "CLIP_START", "DOOR_WRONG", "END"].includes(msg.t) &&
+          msg.player === this.player
+        ) {
           for (const fn of this.listeners) fn(msg as BridgeEvent);
         }
       } catch {
         /* ignore */
       }
     });
-    this.ws.addEventListener("close", () => {
-      if (!this.closed) {
-        window.setTimeout(() => this.connect(this.player), 2500);
+    socket.addEventListener("close", () => {
+      if (!this.closed && this.ws === socket) {
+        this.retryTimer = window.setTimeout(() => {
+          this.retryTimer = null;
+          if (!this.closed) this.connect(this.player);
+        }, 2500);
       }
     });
   }
@@ -53,6 +74,8 @@ export class EventBridgeClient {
 
   close(): void {
     this.closed = true;
+    if (this.retryTimer !== null) window.clearTimeout(this.retryTimer);
+    this.retryTimer = null;
     this.ws?.close();
     this.ws = null;
   }

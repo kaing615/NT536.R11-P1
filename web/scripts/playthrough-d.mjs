@@ -8,10 +8,11 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ART = "/opt/cursor/artifacts";
+const ART = process.env.ORION_ARTIFACTS || fileURLToPath(new URL("../artifacts", import.meta.url));
 mkdirSync(ART, { recursive: true });
-const BASE = process.env.ORION_URL || "http://127.0.0.1:5174/?debug=1&skipA11y=1";
+const BASE = process.env.ORION_URL || "http://127.0.0.1:5173/?debug=1&skipA11y=1";
 
 async function freshGame(browser, difficulty, pageId, viewport = { width: 1280, height: 800 }) {
   const page = await browser.newPage({ viewport });
@@ -36,7 +37,8 @@ const flags = (page) => page.evaluate(() => window.__ORION_GAME__.save.flags);
 async function main() {
   const browser = await chromium.launch({
     headless: true,
-    executablePath: process.env.CHROME_PATH || "/usr/local/bin/google-chrome",
+    executablePath: process.env.CHROME_PATH || undefined,
+    channel: process.env.CHROME_PATH ? undefined : "chrome",
     args: ["--no-sandbox", "--disable-gpu"],
   });
 
@@ -272,7 +274,7 @@ async function main() {
     assert.equal(await page.locator(".ending-overlay").count(), 0, "về title thì đóng thẻ kết");
     const record = await page.locator("[data-title-record]").innerText();
     console.log("TITLE record:", record);
-    assert.match(record, /Huy hiệu \d+\/9/);
+    assert.match(record, /Huy hiệu \d+\/10/);
     await page.screenshot({ path: join(ART, "d-10-title-record.png") });
     await page.close();
   }

@@ -17,7 +17,7 @@
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
     var(--shadow);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .page-board {
@@ -27,7 +27,7 @@
 
 .comic-panel {
   position: absolute;
-  overflow: hidden;
+  overflow: clip;
   border: 2px solid #05070b;
   background: var(--ink-elevated);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
@@ -125,7 +125,7 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -40%) scale(0.96);
+  transform: translate(-50%, -50%);
   z-index: 8;
   padding: 0;
   border: 0;
@@ -134,12 +134,13 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
   font-family: var(--font-display);
   font-size: clamp(0.95rem, 2vw, 1.15rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.5;
   letter-spacing: -0.015em;
-  white-space: nowrap;
+  width: max-content;
   max-width: min(90vw, 18rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   pointer-events: none;
   opacity: 0;
   text-shadow:
@@ -150,15 +151,13 @@ html[data-reduced-motion="1"] .comic-panel.is-revealed {
     1px -1px 0 #05070b,
     -1px -1px 0 #05070b;
   box-shadow: none;
-  transition:
-    opacity 120ms var(--ease-out),
-    transform 120ms var(--ease-out);
+  transition: opacity 120ms var(--ease-out);
 }
-.hotspot-glow:hover .hotspot-name,
-.hotspot-glow:focus-visible .hotspot-name,
-.hotspot-glow.is-hinted .hotspot-name {
+.hotspot-name[hidden] { display: none; }
+.hotspot-glow:hover + .hotspot-name,
+.hotspot-glow:focus-visible + .hotspot-name,
+.hotspot-glow.is-hinted + .hotspot-name {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
 }
 
 /* Gợi ý / debug: sáng nhẹ + hiện tên — vẫn không vẽ khung box */
@@ -172,9 +171,8 @@ html[data-debug-hotspots="1"] .hotspot-glow {
   filter: brightness(1.08);
   animation: hotspot-pulse 1.6s var(--ease-out) infinite;
 }
-html[data-debug-hotspots="1"] .hotspot-glow .hotspot-name {
+html[data-debug-hotspots="1"] .hotspot-glow + .hotspot-name {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
 }
 
 /* Title menu: nút hiện sẵn (không phải hotspot scene) */
@@ -537,7 +535,7 @@ html[data-reduced-motion="1"] .page-pan-cue {
 }
 
 /* Hồ sơ ẩn: không tự sáng, chỉ lộ khi rê/focus — thưởng cho người chịu tìm */
-.hotspot-secret .hotspot-name {
+.hotspot-secret + .hotspot-name {
   color: #c9b8ff;
 }
 .hotspot-secret:hover,

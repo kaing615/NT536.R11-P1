@@ -15,7 +15,11 @@
     "test:playthrough-b": "node scripts/playthrough-b.mjs",
     "test:phase-c": "node scripts/phase-c-tests.mjs",
     "test:phase-d": "node scripts/phase-d-tests.mjs",
-    "test:playthrough-d": "node scripts/playthrough-d.mjs"
+    "test:playthrough-d": "node scripts/playthrough-d.mjs",
+    "test:experience": "node scripts/experience-tests.mjs",
+    "test:hotspot-labels": "node scripts/hotspot-label-tests.mjs",
+    "test:text-layout": "node scripts/text-layout-tests.mjs",
+    "test:bridge-contract": "node scripts/bridge-contract-tests.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.14.0",

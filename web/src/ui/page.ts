@@ -5,6 +5,7 @@ import type { HotspotDef, PanelDef } from "@/engine/types";
 import { applyTransition } from "./transitions";
 import { BADGES } from "@/engine/badges";
 import { renderOverlayBubble } from "./bubble";
+import { bindHotspotLabels } from "./hotspot-labels";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -28,9 +29,22 @@ function renderDifficultyPicker(game: Game): HTMLElement {
     <p class="title-difficulty-blurb">${difficultyDef(current).blurb}</p>
   `;
   box.querySelectorAll<HTMLButtonElement>("[data-difficulty]").forEach((btn) => {
+    btn.tabIndex = btn.dataset.difficulty === current ? 0 : -1;
     btn.addEventListener("click", () => {
       const v = btn.dataset.difficulty;
-      if (isDifficultyId(v)) game.applySettingsPatch({ difficulty: v });
+      if (isDifficultyId(v)) {
+        game.applySettingsPatch({ difficulty: v });
+        document.querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${v}"]`)?.focus({ preventScroll: true });
+      }
+    });
+    btn.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+      const index = DIFFICULTY_IDS.indexOf(current);
+      const next = DIFFICULTY_IDS[(index + direction + DIFFICULTY_IDS.length) % DIFFICULTY_IDS.length];
+      game.applySettingsPatch({ difficulty: next });
+      document.querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${next}"]`)?.focus({ preventScroll: true });
     });
   });
   return box;
@@ -59,6 +73,7 @@ function shapeStyle(hs: HotspotDef): string {
 }
 
 const panMemory = new Map<string, number>();
+const labelCleanup = new WeakMap<HTMLElement, () => void>();
 let panCueDismissed = false;
 
 /** Mobile dọc: cảnh chơi dùng art 16:9 + cuộn ngang để hotspot khớp tọa độ (art 9:16 chỉ cho title). */
@@ -127,6 +142,7 @@ function renderPanel(
   const hintHl = String(game.save.flags.hintHighlight ?? "").split(",").filter(Boolean);
 
   for (const hs of panel.hotspots ?? []) {
+    if (game.save.stage === "title") continue;
     if (!evalCondition(hs.when, game.save)) continue;
     const btn = document.createElement("button");
     btn.type = "button";
@@ -140,6 +156,7 @@ function renderPanel(
     btn.dataset.hotspotId = hs.id;
     btn.setAttribute("aria-label", hs.label);
     btn.setAttribute("style", shapeStyle(hs));
+    let label: HTMLElement | undefined;
     if (chrome === "cta") {
       // Title menu: nút hiện sẵn
       const span = document.createElement("span");
@@ -151,7 +168,8 @@ function renderPanel(
       const tag = document.createElement("span");
       tag.className = "hotspot-name";
       tag.textContent = hs.label;
-      btn.append(tag);
+      tag.setAttribute("aria-hidden", "true");
+      label = tag;
     }
     if (showHotspotOutline || hintHl.includes(hs.id)) btn.classList.add("is-hinted");
     btn.addEventListener("focus", () => {
@@ -174,6 +192,7 @@ function renderPanel(
     });
     btn.addEventListener("click", () => game.runAction(hs.action));
     el.append(btn);
+    if (label) el.append(label);
   }
 
   return el;
@@ -190,7 +209,11 @@ export function renderPageView(
     return;
   }
 
+  const previousPage = mount.querySelector<HTMLElement>(".page-stage")?.dataset.pageId;
+  labelCleanup.get(mount)?.();
+  const revealed = new Set([...mount.querySelectorAll<HTMLElement>(".comic-panel.is-revealed")].map(p => p.dataset.panelId));
   const pan = usePanMode(page.stage);
+  mount.classList.toggle("is-title", page.stage === "title");
   const stage = document.createElement("div");
   stage.className = pan ? "page-stage is-pan" : "page-stage";
   stage.dataset.pageId = page.id;
@@ -209,7 +232,9 @@ export function renderPageView(
         : 99;
 
   for (const panel of page.panels) {
-    board.append(renderPanel(panel, game, lineIndex, opts.showHotspotOutline, pan));
+    const rendered = renderPanel(panel, game, lineIndex, opts.showHotspotOutline, pan);
+    if (previousPage === page.id && revealed.has(panel.id)) rendered.style.animation = "none";
+    board.append(rendered);
   }
 
   const overlay = document.createElement("div");
@@ -221,6 +246,12 @@ export function renderPageView(
     const line = lines[game.activeLine];
     if (line) {
       renderOverlayBubble(overlay, line, game.save.settings.fontScale);
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "dialogue-next";
+      next.textContent = "Tiếp tục →";
+      next.addEventListener("click", () => game.advanceDialogue());
+      overlay.querySelector(".bubble")?.append(next);
       if (line.sfxLetter) {
         const sfx = document.createElement("span");
         sfx.className = "sfx-letter sfx-pop sfx-overlay";
@@ -241,10 +272,16 @@ export function renderPageView(
     const brand = document.createElement("div");
     brand.className = "title-brand";
     brand.innerHTML = `
-      <p class="title-brand-kicker">ORION TOWER · 22:47</p>
-      <h1 class="title-brand-name">Tòa nhà đóng cửa</h1>
-      <p class="title-brand-line">Điện thoại bàn là lối thoát duy nhất.</p>
+      <p class="title-brand-kicker">MỘT CUỘC GỌI. BA LỐI KẾT.</p>
+      <h1 class="title-brand-name">Tòa nhà<br><em>đóng cửa.</em></h1>
+      <p class="title-brand-line">Tầng 7 đã bị khóa. Ngoài kia,<br>một người vẫn đang nghe máy.</p>
+      <div class="title-actions">
+        <button type="button" class="title-start" data-hotspot-id="hs_start">Bắt đầu điều tra <span aria-hidden="true">↗</span></button>
+        ${game.save.flags.hasSave ? '<button type="button" class="title-continue" data-hotspot-id="hs_continue">Tiếp tục hồ sơ đang mở →</button>' : ""}
+      </div>
     `;
+    brand.querySelector('[data-hotspot-id="hs_start"]')?.addEventListener("click", () => game.startNewGame());
+    brand.querySelector('[data-hotspot-id="hs_continue"]')?.addEventListener("click", () => game.continueGame());
     brand.append(renderDifficultyPicker(game));
     const owned = game.save.badges?.length ?? 0;
     if (owned || game.save.bestStars) {
@@ -255,6 +292,10 @@ export function renderPageView(
       brand.append(record);
     }
     stage.append(brand);
+    const chrome = document.createElement("div");
+    chrome.className = "title-chrome";
+    chrome.innerHTML = `<header><span class="orion-wordmark">O<span class="orion-orbit">R</span>ION<span class="title-edition"> / TẦNG 07</span></span><span class="title-timestamp"><i></i>22:47 / CA ĐÊM</span></header><footer><span>Khám phá <b>·</b> Ghép manh mối <b>·</b> Gọi nội bộ</span><span class="title-file">HỒ SƠ 001 — ĐANG MỞ</span></footer>`;
+    stage.append(chrome);
   }
 
   if (pan) {
@@ -292,5 +333,6 @@ export function renderPageView(
     stage.append(board, overlay);
     mount.replaceChildren(stage);
   }
-  void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
+  labelCleanup.set(mount, bindHotspotLabels(mount));
+  if (previousPage !== page.id) void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
 }

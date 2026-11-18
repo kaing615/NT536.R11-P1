@@ -19,6 +19,7 @@ import { renderPageView } from "./page";
 import { openSettingsModal } from "./settings";
 import { clearOverlayHost, ensureOverlayHost, showOverlayHost } from "./overlay-host";
 import { mountEndingOverlay } from "./ending";
+import { trapDialogFocus } from "./focus";
 
 export function mountApp(root: HTMLElement): Game {
   const game = new Game();
@@ -72,6 +73,8 @@ export function mountApp(root: HTMLElement): Game {
   debugMount.className = "debug-mount";
   const overlayHost = ensureOverlayHost(shell);
   overlayHost.hidden = true;
+  overlayHost.setAttribute("aria-label", "Tương tác trong phòng");
+  trapDialogFocus(overlayHost);
   shell.append(pageMount, hudMount, debugMount);
   root.append(shell);
 
@@ -202,14 +205,34 @@ export function mountApp(root: HTMLElement): Game {
     }
   };
 
+  let overlayWasOpen = false;
+  let returnFocusKey: { attribute: string; value: string } | null = null;
   const paint = () => {
+    if (game.overlay && !overlayWasOpen) {
+      const focused = document.activeElement as HTMLElement | null;
+      const attribute = focused?.hasAttribute("data-hud") ? "data-hud" : "data-hotspot-id";
+      const value = focused?.getAttribute(attribute);
+      returnFocusKey = value ? { attribute, value } : null;
+    }
     const outline = document.documentElement.dataset.debugHotspots === "1";
     renderPageView(pageMount, game, { showHotspotOutline: outline });
     paintHud();
     paintOverlay();
+    pageMount.inert = Boolean(game.overlay);
+    hudMount.inert = Boolean(game.overlay);
+    if (game.overlay) {
+      queueMicrotask(() => overlayHost.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true }));
+    } else if (overlayWasOpen && returnFocusKey) {
+      const key = returnFocusKey;
+      shell.querySelector<HTMLElement>(`[${key.attribute}="${CSS.escape(key.value)}"]`)?.focus({ preventScroll: true });
+    }
+    overlayWasOpen = Boolean(game.overlay);
   };
 
   game.subscribe(paint);
+  window.matchMedia("(max-width: 720px)").addEventListener("change", () => {
+    renderPageView(pageMount, game, { showHotspotOutline: document.documentElement.dataset.debugHotspots === "1" });
+  });
   paint();
   mountAmbience(game);
   void game.preloadForPage(game.save.pageId);
@@ -223,7 +246,7 @@ export function mountApp(root: HTMLElement): Game {
   window.addEventListener("keydown", (ev) => {
     if (ev.key === " " || ev.key === "Enter") {
       const t = ev.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
+      if (t.closest("button, input, textarea, select, .hud-panel, .modal")) return;
       if (t.closest(".puzzle-shell") || t.closest(".phone-panel") || t.closest(".door-keypad"))
         return;
       if (game.activeDialogueId || game.save.stage === "intro") {
@@ -234,7 +257,7 @@ export function mountApp(root: HTMLElement): Game {
     if (ev.key === "Escape") {
       const modal = document.getElementById("settings-modal");
       if (modal) {
-        modal.remove();
+        modal.querySelector<HTMLButtonElement>("[data-close]")?.click();
         return;
       }
       // Câu đố đi qua closePuzzleOverlay để không mất thoại chờ sau khi giải
@@ -320,12 +343,11 @@ export function mountApp(root: HTMLElement): Game {
     game.advanceDialogue();
   }, 4200);
 
-  void (async () => {
-    const mod = await import("./debug-panel");
-    if (mod.wantDebug()) mod.mountDebugPanel(game, debugMount);
-  })();
-
   if (import.meta.env.DEV) {
+    void (async () => {
+      const mod = await import("./debug-panel");
+      if (mod.wantDebug()) mod.mountDebugPanel(game, debugMount);
+    })();
     (window as unknown as { __ORION_GAME__?: Game; __ORION_PHONE__?: PhoneController }).__ORION_GAME__ =
       game;
     (window as unknown as { __ORION_PHONE__?: PhoneController }).__ORION_PHONE__ = phone;

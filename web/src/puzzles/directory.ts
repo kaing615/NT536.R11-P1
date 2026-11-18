@@ -62,6 +62,7 @@ export const directoryPuzzle: PuzzleModule = {
     );
     const byId = new Map(pool.map((p) => [p.id, p]));
     let selected: string | null = null;
+    let done = false;
 
     const renderSlots = () => {
       slots.forEach((slot, i) => {
@@ -99,6 +100,7 @@ export const directoryPuzzle: PuzzleModule = {
     const checkWin = () => {
       if (!placed.every(Boolean)) return;
       if (placed.every((p, i) => p === ORDER[i])) {
+        done = true;
         wrap.querySelector<HTMLElement>(".dir-result")!.hidden = false;
         feedback.textContent = "";
         ctx.save.flags.directory_complete = true;
@@ -122,6 +124,7 @@ export const directoryPuzzle: PuzzleModule = {
     };
 
     const place = (slotIndex: number, pieceId: string) => {
+      if (done || !byId.has(pieceId)) return;
       for (let i = 0; i < placed.length; i++) {
         if (placed[i] === pieceId) placed[i] = null;
       }
@@ -140,6 +143,7 @@ export const directoryPuzzle: PuzzleModule = {
         if (id) place(i, id);
       });
       slot.addEventListener("click", () => {
+        if (done) return;
         if (selected) place(i, selected);
         else if (placed[i]) {
           placed[i] = null;

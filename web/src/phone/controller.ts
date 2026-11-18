@@ -44,6 +44,8 @@ export class PhoneController {
   private inDoorCall = false;
   /** Offline door buffer */
   private offlineDoorBuf = "";
+  private unsubscribeSip: (() => void) | null = null;
+  private unsubscribeBridge: (() => void) | null = null;
   clientId = `web-${Math.random().toString(36).slice(2, 10)}`;
 
   addHooks(h: PhoneUiHooks): () => void {
@@ -66,7 +68,8 @@ export class PhoneController {
   }
 
   async bootstrap(opts: { isNewGame: boolean; alreadyResetFlag: boolean }): Promise<void> {
-    this.sip.on((p) => {
+    this.unsubscribeSip?.();
+    this.unsubscribeSip = this.sip.on((p) => {
       // Đã offline thì bỏ qua LCD/stream SIP (tránh đè «Đang nói chuyện» lên badge ngoại tuyến)
       if (this.mode === "offline") return;
       if (p.state) {
@@ -83,11 +86,12 @@ export class PhoneController {
       return;
     }
     try {
-      this.lease = await acquireAccount(this.clientId);
+      this.lease = await acquireAccount(this.clientId, () => this.enterOffline("Phiên kết nối đã hết hạn. Tiếp tục bằng âm thanh ngoại tuyến."));
       await this.sip.start(this.lease.account);
       this.mode = "sip";
       this.bridge.connect(this.lease.account.callerId || this.lease.account.id);
-      this.bridge.on((evt) => this.onBridge(evt));
+      this.unsubscribeBridge?.();
+      this.unsubscribeBridge = this.bridge.on((evt) => this.onBridge(evt));
 
       if (opts.isNewGame && !opts.alreadyResetFlag) {
         await this.callExt("0");
@@ -126,6 +130,9 @@ export class PhoneController {
   private enterOffline(reason: string) {
     this.mode = "offline";
     void this.sip.stop();
+    this.bridge.close();
+    void this.lease?.release();
+    this.lease = null;
     this.emitHooks((h) => {
       h.setLcd?.("offline", reason, true);
       h.setWaveStream?.(null);
@@ -171,7 +178,7 @@ export class PhoneController {
   }
 
   private async callOffline(ext: string) {
-    this.emitHooks((h) => h.setLcd?.("talking", `Offline — nghe máy ${ext} (WAV local)`, true));
+    this.emitHooks((h) => h.setLcd?.("talking", `Đang nghe máy ${ext}`, true));
     let clip = EXT_CLIP[ext] || "invalid_line";
     if (ext === "103") clip = "friend_clue3";
     const url = LOCAL_CLIPS[clip] || LOCAL_CLIPS.invalid_line;
@@ -183,7 +190,7 @@ export class PhoneController {
       this.inDoorCall = true;
       this.offlineDoorBuf = "";
       this.emitHooks((h) =>
-        h.setLcd?.("talking", "Cửa (mock) — nhập 3 số rồi Xác nhận", true),
+        h.setLcd?.("talking", "Khóa cửa — nhập 3 số rồi Xác nhận", true),
       );
     }
   }
@@ -216,10 +223,16 @@ export class PhoneController {
   }
 
   async dispose() {
+    this.unsubscribeSip?.();
+    this.unsubscribeBridge?.();
+    this.unsubscribeSip = null;
+    this.unsubscribeBridge = null;
     await this.hangup();
     await this.sip.stop();
     this.bridge.close();
     await this.lease?.release();
+    this.lease = null;
+    this.resetDone = false;
     this.wave.detach();
   }
 

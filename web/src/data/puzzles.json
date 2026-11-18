@@ -67,10 +67,10 @@
     "ports": ["p1", "p2", "p3", "p4"],
     "answer": { "red": "p3", "blue": "p4", "yellow": "p1", "green": "p2" },
     "rules": [
-      "▲ cắm vào cổng có số bằng số cạnh của nó.",
-      "● không có cạnh nào — cổng đầu tiên.",
-      "■ cắm cổng chẵn lớn nhất.",
-      "◆ lấy cổng còn lại."
+      "● ở đầu dãy, phía có số nhỏ nhất.",
+      "■ dùng cổng chẵn, nhưng không nằm cạnh ●.",
+      "▲ nằm ngay giữa ◆ và ■.",
+      "Mỗi cổng chỉ nhận một dây. Đọc từ trái sang phải: 1 → 4."
     ]
   }
 }
