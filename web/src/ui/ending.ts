@@ -1,6 +1,6 @@
 import type { Game } from "@/engine/game";
 import { BADGES, rankTitle } from "@/engine/badges";
-import { SECRETS, allSecretsFound, secretsFound } from "@/engine/secrets";
+import { SECRETS, secretsFound } from "@/engine/secrets";
 import { escapeHtml } from "@/puzzles/content";
 import { getDialogue } from "@/engine/scene-loader";
 import ui from "@/data/ui-strings.json";
@@ -27,15 +27,16 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
   const timedOut = kind === "alarm" && Boolean(game.save.flags.timeout);
   const lines = [
     ...getDialogue(timedOut ? "ending_timeout" : (ENDING_DIALOGUE[game.save.stage] ?? "ending_win")),
-    ...(kind === "win" && allSecretsFound(game.save) ? getDialogue("ending_win_secret") : []),
+    ...(kind === "win" && game.save.flags.dossier_solved ? getDialogue("ending_win_secret") : []),
+    ...(kind === "police" && game.save.flags.dossier_solved ? getDialogue("ending_police_solved") : []),
   ];
   const diff = difficultyOf(game.save);
   const timeNote = isTimed(game.save)
     ? timedOut
-      ? " · hết giờ"
-      : ` · còn ${formatClock(timeLeftMs(game.save))}`
+      ? ", hết giờ"
+      : `, còn ${formatClock(timeLeftMs(game.save))}`
     : "";
-  const statNote = `${diff.label}${timeNote} · sai ${game.save.stats.fails} · gợi ý ${game.save.stats.hintsUsed} · bí mật ${secretsFound(game.save)}/${SECRETS.length}`;
+  const statNote = `${diff.label}${timeNote}, sai ${game.save.stats.fails}, gợi ý ${game.save.stats.hintsUsed}, bí mật ${secretsFound(game.save)}/${SECRETS.length}`;
   const starsHtml =
     kind === "win"
       ? `${ui.ending.stars}: <span class="ending-stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span>`
@@ -54,12 +55,12 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
   wrap.innerHTML = `
     <div class="ending-card">
       ${kind === "win" ? `<p class="ending-rank" data-ending-rank>${escapeHtml(rankTitle(game.save, stars))}</p>` : ""}
-      <p class="ending-meta">${ui.ending.opened} ${game.save.endingsOpened.length}/3 · ${starsHtml}</p>
+      <p class="ending-meta">${ui.ending.opened} ${game.save.endingsOpened.length}/3, ${starsHtml}</p>
       <p class="ending-meta ending-stats" data-ending-stats>${statNote}</p>
       <div class="ending-frames" data-frames></div>
       <p class="ending-line" data-line aria-live="polite"></p>
       <div class="ending-badges" data-ending-badges hidden>
-        <p class="ending-badges-title">Huy hiệu ${owned.size}/${BADGES.length}${fresh.size ? ` · mới +${fresh.size}` : ""}</p>
+        <p class="ending-badges-title">Huy hiệu ${owned.size}/${BADGES.length}${fresh.size ? `, mới +${fresh.size}` : ""}</p>
         <ul>${badgeHtml}</ul>
       </div>
       <div class="ending-actions">
@@ -96,10 +97,11 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     frames.querySelectorAll(".ending-frame").forEach((el, i) => {
       el.classList.toggle("is-active", i === Math.min(line, frameCount - 1));
     });
-    // KẾT 1 khung cuối: điện thoại bàn reo
+    // Kết luận phụ chỉ xuất hiện khi người chơi thực sự đối chiếu hồ sơ.
     if (kind === "win" && line >= lines.length - 1) {
-      frames.querySelector(".ending-frame:last-child")!.classList.add("is-ringing");
-      frames.querySelector(".ending-frame:last-child")!.textContent = "103 · Cuộc gọi đến";
+      frames.querySelector(".ending-frame:last-child")!.textContent = game.save.flags.dossier_solved
+        ? "0711: Đã làm rõ"
+        : "0711: Chưa đủ bằng chứng";
     }
   };
   paintLine();

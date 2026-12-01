@@ -5,14 +5,14 @@
       {
         "id": "intro_1",
         "speaker": "BẠN",
-        "text": "Thêm mười phút nữa thôi.",
+        "text": "Mình đến tầng 7 để kiểm tra báo cáo vụ tai nạn của Minh. Bảo vệ Khải hẹn giao báo cáo ban đầu lúc 22:40, nhưng chưa thấy chú ấy.",
         "style": "think",
         "panelId": "p1"
       },
       {
         "id": "intro_2",
         "speaker": "SFX",
-        "text": "Cả tầng tắt phụt. Chỉ còn đèn đỏ khẩn cấp.",
+        "text": "Đèn tắt. Cửa khóa sau lưng. Điện thoại di động không có sóng.",
         "style": "say",
         "panelId": "p2",
         "sfxLetter": "RẦM!"
@@ -20,21 +20,21 @@
       {
         "id": "intro_3",
         "speaker": "ORION",
-        "text": "Hai mươi hai giờ bốn mươi bảy. Hệ thống an ninh Orion đã kích hoạt khóa toàn bộ.",
+        "text": "22:47. Tầng 7 bị khóa bằng lệnh từ tài khoản quản lý. Điện thoại bàn vẫn gọi được.",
         "style": "orion",
         "panelId": "p3"
       },
       {
         "id": "intro_4a",
         "speaker": "ORION",
-        "text": "Các đường dây nội bộ vẫn hoạt động. Cửa thoát hiểm chỉ mở bằng mật mã ba chữ số.",
+        "text": "Muốn mở cửa, cần mật mã 3 số. Gọi lần lượt 101, 102, 103. Mỗi nơi sẽ cho bạn một chữ số.",
         "style": "orion",
         "panelId": "p4"
       },
       {
         "id": "intro_4b",
         "speaker": "BẠN",
-        "text": "Phải tìm cách thôi.",
+        "text": "Trước hết, tìm 3 mảnh danh bạ quanh bàn rồi ghép lại. Bấm «Quan sát» để thấy chỗ có thể kiểm tra.",
         "style": "say",
         "panelId": "p4"
       }
@@ -43,7 +43,7 @@
       {
         "id": "win_1",
         "speaker": "BẠN",
-        "text": "Mưa lớn quá, cửa cuốn kín hết rồi.",
+        "text": "Dưới sân vẫn có điện. Chỉ tầng này tối. Đây không phải mất điện do mưa.",
         "style": "say"
       }
     ],
@@ -51,7 +51,7 @@
       {
         "id": "ph_1",
         "speaker": "BẠN",
-        "text": "Điện thoại bàn còn sáng… nhưng danh bạ đâu rồi?",
+        "text": "Máy bàn có tín hiệu. Tờ danh bạ bên cạnh bị xé; mình phải ghép lại để biết số các bộ phận.",
         "style": "think"
       }
     ],
@@ -59,7 +59,7 @@
       {
         "id": "ph_r1",
         "speaker": "BẠN",
-        "text": "Danh bạ nội bộ! 100 Cửa chính, 101 Bảo vệ, 102 Kho, 103 «M.»",
+        "text": "100: cửa chính. 101: bảo vệ. 102: lưu trữ. 103: M. Khải đã khoanh ba số cuối.",
         "style": "say"
       }
     ],
@@ -67,7 +67,7 @@
       {
         "id": "sc_1",
         "speaker": "BẠN",
-        "text": "Một mảnh giấy xé dở… có mấy con số.",
+        "text": "Một mảnh danh bạ. Mép giấy còn mới, như vừa bị xé vội.",
         "style": "say"
       }
     ],
@@ -75,7 +75,7 @@
       {
         "id": "sr_1",
         "speaker": "BẠN",
-        "text": "Đủ ba mảnh rồi. Ghép lại trên bàn xem sao.",
+        "text": "Đã tìm đủ 3 mảnh. Bấm chỗ «Ghép danh bạ» trên bàn để ghép chúng lại.",
         "style": "think"
       }
     ],
@@ -83,7 +83,7 @@
       {
         "id": "dd_1",
         "speaker": "BẠN",
-        "text": "Danh bạ nội bộ! … «M.» — cửa phụ sang phòng bảo vệ mở rồi.",
+        "text": "Ghép xong danh bạ rồi. Khải ghi cách mở cửa phụ ở mặt sau. Bấm cửa bên trái văn phòng để sang phòng bảo vệ.",
         "style": "say"
       }
     ],
@@ -91,7 +91,7 @@
       {
         "id": "dm_1",
         "speaker": "ORION",
-        "text": "Cửa thoát hiểm yêu cầu mật mã. Hãy thu thập manh mối trước.",
+        "text": "Cửa chưa mở được. Hãy làm theo hướng dẫn ở đầu màn hình: tìm danh bạ, xem camera, mở hồ sơ rồi nối dây điện thoại.",
         "style": "orion"
       }
     ],
@@ -99,7 +99,7 @@
       {
         "id": "ds_1",
         "speaker": "BẠN",
-        "text": "Cửa phụ khóa. Có lẽ cần danh bạ nội bộ trước.",
+        "text": "Cánh cửa phụ bị kẹt. Khải có để lại chỉ dẫn nào quanh bàn làm việc không?",
         "style": "think"
       }
     ],
@@ -107,7 +107,7 @@
       {
         "id": "sl_1",
         "speaker": "ORION",
-        "text": "Khu vực này chưa mở khóa. Hãy hoàn thành manh mối trước.",
+        "text": "Chưa đến bước này. Làm theo mục tiêu ở đầu màn hình để biết cần đến đâu trước.",
         "style": "orion"
       }
     ],
@@ -115,7 +115,7 @@
       {
         "id": "ge_1",
         "speaker": "BẠN",
-        "text": "Phòng bảo vệ… màn hình CCTV còn sáng.",
+        "text": "Ghế trực còn ấm, áo khoác của Khải vẫn đây. Màn hình camera đang mở một đoạn ghi hình chưa xuất.",
         "style": "say"
       }
     ],
@@ -123,13 +123,13 @@
       {
         "id": "cd_1",
         "speaker": "BẠN",
-        "text": "Chú Khải đã để thứ gì đó trong ngăn tủ số ba!",
+        "text": "22:41, Khải giấu bản sao vào ngăn tủ 3. 22:44, chú ấy ra thang máy. Cửa bị khóa lúc 22:47, sau khi chú rời phòng.",
         "style": "say"
       },
       {
         "id": "cd_2",
         "speaker": "BẠN",
-        "text": "Gọi số một-không-một xem sao.",
+        "text": "Trong tủ có băng ghi âm và tờ bàn giao: «Lưu trữ: tên người trực, mã ca là giờ rời phòng.» Gọi 101 nghe lời nhắn của Khải.",
         "style": "think"
       }
     ],
@@ -137,7 +137,7 @@
       {
         "id": "ae_1",
         "speaker": "BẠN",
-        "text": "Kho lưu trữ. Terminal cũ vẫn chạy.",
+        "text": "Báo cáo nói Minh gây ra tai nạn. Mình cần mở máy tính trong kho để kiểm tra ai đã viết và sửa báo cáo này.",
         "style": "say"
       }
     ],
@@ -145,7 +145,7 @@
       {
         "id": "td_1",
         "speaker": "ORION",
-        "text": "ĐĂNG NHẬP THÀNH CÔNG. TRUY XUẤT HỒ SƠ SỰ CỐ: ĐƯỜNG DÂY 102 ĐÃ MỞ.",
+        "text": "Tài khoản DUY đã sửa kết luận của báo cáo tai nạn. Bấm «Điện thoại», gọi 102 để nghe chi tiết và lấy chữ số tiếp theo.",
         "style": "orion"
       }
     ],
@@ -153,7 +153,7 @@
       {
         "id": "he_1",
         "speaker": "BẠN",
-        "text": "Phòng kỹ thuật — bảng nối dây tắt nguồn.",
+        "text": "Đường dây đến máy 103 đã bị ngắt. Tìm tờ hướng dẫn trên tủ rồi nối dây lại để nghe lời nhắn của Minh.",
         "style": "say"
       }
     ],
@@ -161,14 +161,14 @@
       {
         "id": "cb_1",
         "speaker": "SFX",
-        "text": "Đèn nguồn sáng.",
+        "text": "Đèn tuyến dự phòng sáng trở lại.",
         "style": "say",
         "sfxLetter": "BÍP!"
       },
       {
         "id": "cb_2",
         "speaker": "BẠN",
-        "text": "Điện thoại có điện rồi. Số một-không-ba.",
+        "text": "Đường dây đã nối xong. Bấm «Điện thoại» và gọi 103. Màn hình ghi đây là tin nhắn Minh để lại ngày 07/11.",
         "style": "say"
       }
     ],
@@ -176,7 +176,7 @@
       {
         "id": "de_1",
         "speaker": "ORION",
-        "text": "Quý khách có ba lần nhập mật mã.",
+        "text": "Bộ điều khiển phục hồi đã sẵn sàng. Ba lần xác thực sai sẽ chuyển sang kiểm tra thủ công.",
         "style": "orion"
       }
     ],
@@ -184,14 +184,14 @@
       {
         "id": "dw_1",
         "speaker": "SFX",
-        "text": "Tín hiệu từ chối.",
+        "text": "Đèn xác thực chuyển đỏ.",
         "style": "say",
         "sfxLetter": "TÚT-TÚT!"
       },
       {
         "id": "dw_2",
         "speaker": "ORION",
-        "text": "Mật mã không chính xác.",
+        "text": "Mã không khớp. Kiểm tra phần mã của từng bộ phận theo thứ tự 101, 102, 103.",
         "style": "orion"
       }
     ],
@@ -199,46 +199,45 @@
       {
         "id": "ew_1",
         "speaker": "ORION",
-        "text": "Mật mã chính xác. Chúc quý khách một đêm bình yên.",
+        "text": "Mã phục hồi hợp lệ. Chốt cửa tầng 7 đã nhả. Sự kiện mở cửa được lưu vào nhật ký.",
         "style": "orion"
       },
       {
         "id": "ew_2",
         "speaker": "BẠN",
-        "text": "Cửa mở… mình thoát rồi.",
+        "text": "Ngoài sảnh, Khải đứng cạnh nhân viên cấp cứu. Chú bị giữ ở tầng trệt lúc quay lại đón mình.",
         "style": "say"
       },
       {
         "id": "ew_3",
-        "speaker": "BẠN",
-        "text": "Sao vẫn thấy lạnh ở gáy vậy?",
+        "speaker": "KHẢI",
+        "text": "«Minh còn sống. Nó mất việc sau vụ đó. Chú đã im lặng một lần rồi.» Khải đặt bản tường trình vào tay mình.",
         "style": "think"
       },
       {
         "id": "ew_4",
-        "speaker": "SFX",
-        "text": "Điện thoại bàn trong văn phòng trống reo lên.",
-        "style": "say",
-        "sfxLetter": "RING…"
+        "speaker": "DẪN TRUYỆN",
+        "text": "Bạn đã ra ngoài cùng bản sao báo cáo. Muốn biết ai chịu trách nhiệm, mở «Hồ sơ / Sổ tay» và ghép các bằng chứng đã tìm thấy.",
+        "style": "say"
       }
     ],
     "ending_alarm": [
       {
         "id": "ea_1",
         "speaker": "ORION",
-        "text": "Ba lần xác thực thất bại. Lực lượng an ninh đang đến vị trí của quý khách.",
+        "text": "Ba lần xác thực thất bại. Chuyển sang mở cửa thủ công. Tổ an ninh của ban quản lý đang lên tầng 7.",
         "style": "orion"
       },
       {
         "id": "ea_2",
         "speaker": "BẠN",
-        "text": "Không… hết lượt rồi.",
+        "text": "Họ đưa mình xuống sảnh và thu thiết bị lưu trữ của tòa nhà. Mình được ra ngoài sau khi lập biên bản.",
         "style": "say"
       },
       {
         "id": "ea_3",
-        "speaker": "SFX",
-        "text": "Đèn đỏ nhấp nháy. Bước chân ngoài hành lang.",
+        "speaker": "DẪN TRUYỆN",
+        "text": "Sáng hôm sau, thư mục bản gốc không còn. Lời kể của Minh vẫn tồn tại, nhưng cơ hội giữ chuỗi chứng cứ đêm nay đã mất.",
         "style": "say"
       }
     ],
@@ -246,33 +245,33 @@
       {
         "id": "ep_1",
         "speaker": "CẢNH SÁT",
-        "text": "Anh ở yên đó. Tòa nhà đang báo động đột nhập.",
+        "text": "Chúng tôi đã nhận vị trí tầng 7. Tránh xa cánh cửa, tổ hỗ trợ đang tiếp cận. Giữ nguyên các tài liệu đã tìm được.",
         "style": "shout"
       },
       {
         "id": "ep_2",
-        "speaker": "BẠN",
-        "text": "Khoan! Tôi bị kẹt!",
-        "style": "shout"
+        "speaker": "DẪN TRUYỆN",
+        "text": "Cửa được mở dưới sự chứng kiến của người bên ngoài. Mình và Khải được đưa ra sảnh; tình trạng khóa cửa được ghi nhận.",
+        "style": "say"
       },
       {
         "id": "ep_3",
-        "speaker": "ORION",
-        "text": "Cuộc gọi khẩn cấp đã được ghi nhận.",
-        "style": "orion"
+        "speaker": "DẪN TRUYỆN",
+        "text": "Cuộc gọi giúp bạn an toàn. Vụ tai nạn của Minh cần điều tra tiếp; việc được cứu chưa đủ chứng minh ai đã sửa báo cáo.",
+        "style": "say"
       }
     ],
     "timer_start_thuong": [
       {
         "id": "tst_1",
         "speaker": "ORION",
-        "text": "Lịch tuần tra: bảo vệ ca đêm quay lại tầng 7 lúc 23:12. Báo động tự kích hoạt nếu phát hiện người.",
+        "text": "Lịch kiểm tra tầng 7: 23:12. Tổ an ninh thuộc ban quản lý sẽ tiếp nhận khu vực.",
         "style": "orion"
       },
       {
         "id": "tst_2",
         "speaker": "BẠN",
-        "text": "Hai mươi lăm phút. Mỗi lần đoán bừa là mất thời gian — phải nghĩ kỹ.",
+        "text": "Hai mươi lăm phút để giữ bản gốc trước khi người của họ đến. Mình có thể gọi 113 bất cứ lúc nào nếu cần được đưa ra.",
         "style": "think"
       }
     ],
@@ -280,13 +279,13 @@
       {
         "id": "tsk_1",
         "speaker": "ORION",
-        "text": "Lịch tuần tra: bảo vệ ca đêm quay lại tầng 7 lúc 23:02. Báo động tự kích hoạt nếu phát hiện người.",
+        "text": "Lịch kiểm tra tăng cường: 23:02. Tổ an ninh thuộc ban quản lý sẽ tiếp nhận khu vực.",
         "style": "orion"
       },
       {
         "id": "tsk_2",
         "speaker": "BẠN",
-        "text": "Chỉ mười lăm phút… và không có đường tắt nào cả.",
+        "text": "Còn mười lăm phút. Mình cần bản gốc, nhưng nếu không kịp thì gọi 113 để được hỗ trợ.",
         "style": "think"
       }
     ],
@@ -294,13 +293,13 @@
       {
         "id": "pw5_1",
         "speaker": "SFX",
-        "text": "Thang máy chạy rì rì từ tầng trệt…",
+        "text": "Thang máy bắt đầu đi lên. Bộ đàm dưới giếng thang vang tiếng kiểm tra ca.",
         "style": "say"
       },
       {
         "id": "pw5_2",
         "speaker": "BẠN",
-        "text": "Còn năm phút trước khi tuần tra quay lại!",
+        "text": "Còn năm phút trước giờ bàn giao khu vực. Phải giữ những gì đã tìm được.",
         "style": "think"
       }
     ],
@@ -308,13 +307,13 @@
       {
         "id": "pw1_1",
         "speaker": "SFX",
-        "text": "Tiếng chìa khóa leng keng ngay ngoài hành lang.",
+        "text": "Tiếng bộ đàm dừng ngay ngoài hành lang.",
         "style": "say"
       },
       {
         "id": "pw1_2",
         "speaker": "BẠN",
-        "text": "Một phút! Nhanh lên!",
+        "text": "Một phút nữa tổ an ninh sẽ tiếp nhận tầng này.",
         "style": "think"
       }
     ],
@@ -322,19 +321,19 @@
       {
         "id": "eto_1",
         "speaker": "SFX",
-        "text": "Cửa thang máy mở. Một vệt đèn pin quét dọc hành lang.",
+        "text": "Thang máy mở. Hai nhân viên an ninh bước ra, yêu cầu bạn rời khỏi bàn lưu trữ.",
         "style": "say"
       },
       {
         "id": "eto_2",
         "speaker": "ORION",
-        "text": "Ca tuần tra: phát hiện người trong khu vực hạn chế. Kích hoạt báo động.",
+        "text": "Đã đến giờ tiếp nhận khu vực. Quyền truy cập tại chỗ bị thu hồi.",
         "style": "orion"
       },
       {
         "id": "eto_3",
-        "speaker": "BẠN",
-        "text": "Hết giờ rồi… mình chậm quá.",
+        "speaker": "DẪN TRUYỆN",
+        "text": "Bạn được đưa xuống sảnh an toàn, nhưng không kịp giữ bản gốc. Sáng mai, vụ việc lại chỉ còn lời kể đối lập.",
         "style": "say"
       }
     ],
@@ -368,13 +367,13 @@
       {
         "id": "sp_1",
         "speaker": "BẠN",
-        "text": "Có gì đó kẹp dưới chậu cây… một thẻ nhân viên.",
+        "text": "Một thẻ nhân viên bị kẹp sau chậu cây.",
         "style": "say"
       },
       {
         "id": "sp_2",
         "speaker": "BẠN",
-        "text": "«MINH — Kỹ thuật viên tầng 7». Hết hạn… đúng ngày này năm ngoái?",
+        "text": "MINH — kỹ thuật viên tầng 7. Dòng thu hồi thẻ đề ngày 08/11, một ngày sau tai nạn. Minh bị cho nghỉ việc ngay sau khi ra viện.",
         "style": "think"
       }
     ],
@@ -382,19 +381,19 @@
       {
         "id": "sd_1",
         "speaker": "BẠN",
-        "text": "Sổ trực ca, trang cuối cùng:",
+        "text": "Sổ trực của Khải có tờ in nhật ký hệ thống kẹp ở trang cuối.",
         "style": "say"
       },
       {
         "id": "sd_2",
         "speaker": "GHI CHÚ",
-        "text": "«23:00 — lại có cuộc gọi từ máy 103. Phòng kỹ thuật không có ai. Lần thứ tư trong tháng.»",
+        "text": "22:44 — KHAI bàn giao, đăng xuất. 22:47 — DUY / quản lý vận hành: khóa tầng 7, tắt mở cửa tự động. Cùng tài khoản từng sửa báo cáo #0711.",
         "style": "say"
       },
       {
         "id": "sd_3",
         "speaker": "BẠN",
-        "text": "103… là số của «M.».",
+        "text": "Vậy lệnh khóa đến sau khi Khải rời phòng. ORION chỉ thi hành lệnh; có người chọn giữ mình lại.",
         "style": "think"
       }
     ],
@@ -402,40 +401,54 @@
       {
         "id": "sb_1",
         "speaker": "BẠN",
-        "text": "Thùng này dán nhãn đỏ: HỒ SƠ SỰ CỐ #0711.",
+        "text": "Bản giấy hồ sơ #0711, có hai phiên bản kẹp chung một ghim.",
         "style": "say"
       },
       {
         "id": "sb_2",
         "speaker": "GHI CHÚ",
-        "text": "«Kỹ thuật viên M. kẹt lại tầng 7 khi hệ thống khóa lỗi. Máy nội bộ không ai bắt. Sáng hôm sau—»",
+        "text": "Bản gốc: «Duy yêu cầu tắt chế độ tự mở cửa khi gặp sự cố để tránh báo sai, giữ lịch nghiệm thu. Minh phản đối.» Khải ký nhận lệnh. Duy chọn giữ lịch bàn giao thay vì sửa cửa.",
         "style": "say"
       },
       {
         "id": "sb_3",
         "speaker": "BẠN",
-        "text": "Phần còn lại bị xé mất.",
+        "text": "Bản sau xóa đoạn đó và ghi «Minh thao tác sai». Khải không gây ra lệnh khóa, nhưng chú đã ký rồi im lặng.",
         "style": "think"
       }
     ],
     "ending_win_secret": [
       {
         "id": "ews_1",
-        "speaker": "SFX",
-        "text": "Màn hình điện thoại bàn sáng lên: MÁY GỌI — 103.",
+        "speaker": "DẪN TRUYỆN",
+        "text": "Thẻ Minh, sổ trực và hai bản báo cáo khớp nhau. Bạn đính kèm chúng cùng bản ghi máy 103 vào hồ sơ kiểm tra.",
         "style": "say"
       },
       {
         "id": "ews_2",
-        "speaker": "BẠN",
-        "text": "…Minh?",
+        "speaker": "DẪN TRUYỆN",
+        "text": "Duy đã ra lệnh tắt chế độ tự mở cửa khi gặp sự cố rồi sửa kết luận để đổ lỗi cho Minh. Khải nhận trách nhiệm về chữ ký của mình và đồng ý làm chứng.",
         "style": "say"
       },
       {
         "id": "ews_3",
-        "speaker": "ORION",
-        "text": "Đường dây 103 đã ngừng hoạt động từ ngày 07/11 năm ngoái.",
-        "style": "orion"
+        "speaker": "DẪN TRUYỆN",
+        "text": "Ba tuần sau, quyết định kỷ luật Minh được rút lại. Tầng 7 chỉ mở lại sau khi cơ cấu thoát hiểm được kiểm định. Vụ việc có tên người chịu trách nhiệm.",
+        "style": "say"
+      }
+    ],
+    "ending_police_solved": [
+      {
+        "id": "ending_police_solved_1",
+        "speaker": "DẪN TRUYỆN",
+        "text": "Bạn bàn giao ba chứng cứ đã đối chiếu, chỉ rõ tài khoản DUY và chữ ký của Khải. Hồ sơ được lập biên bản ngay tại sảnh.",
+        "style": "say"
+      },
+      {
+        "id": "ending_police_solved_2",
+        "speaker": "DẪN TRUYỆN",
+        "text": "Minh được mời đối chất cùng Khải. Cuộc gọi cứu người cũng đã giữ được chứng cứ cho cuộc điều tra.",
+        "style": "say"
       }
     ]
   }

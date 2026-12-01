@@ -50,22 +50,7 @@ export type BridgeEvent =
   | { v: 1; t: "DOOR_WRONG"; player: string; triesLeft: number; ts: number }
   | { v: 1; t: "END"; player: string; result: "WIN" | "ALARM" | "POLICE"; ts: number };
 
-export const LOCAL_CLIPS: Record<string, string> = {
-  intro: "/assets/audio/intro.wav",
-  guard_clue1: "/assets/audio/guard_clue1.wav",
-  archive_clue2: "/assets/audio/archive_clue2.wav",
-  friend_clue3: "/assets/audio/friend_clue3.wav",
-  friend_refuse: "/assets/audio/friend_refuse.wav",
-  door_prompt: "/assets/audio/door_prompt.wav",
-  door_wrong: "/assets/audio/door_wrong.wav",
-  door_wrong_2left: "/assets/audio/door_wrong_2left.wav",
-  door_wrong_1left: "/assets/audio/door_wrong_1left.wav",
-  door_hint: "/assets/audio/door_hint.wav",
-  ending1_escape: "/assets/audio/ending1_escape.wav",
-  ending2_alarm: "/assets/audio/ending2_alarm.wav",
-  ending3_police: "/assets/audio/ending3_police.wav",
-  invalid_line: "/assets/audio/invalid_line.wav",
-};
+export { LOCAL_CLIPS } from "./clips";
 
 export const EXT_CLIP: Record<string, string> = {
   "0": "intro",

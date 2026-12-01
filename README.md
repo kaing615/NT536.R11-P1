@@ -1,7 +1,9 @@
 # ORION — Tòa nhà đóng cửa
 
 Một game truyện tranh tương tác bằng tiếng Việt cho Project 1 — Sản xuất Đa phương tiện.
-22:47, tầng 7 bị khóa. Khám phá các phòng, khôi phục danh bạ, đọc lại camera và nối đường dây để tìm lối ra. Những hồ sơ về «M.» kể một câu chuyện khác phía sau các cuộc gọi.
+Bạn được hẹn tới lấy bản gốc của một báo cáo tai nạn. 22:47, tầng 7 bị khóa từ tài khoản quản trị. Dựng lại camera, đối chiếu hồ sơ và khôi phục bản ghi của Minh để tìm lối ra — và người đã sửa kết luận. Cốt truyện trinh thám thực tế, ba kết thúc theo kết quả điều tra; [ghi chú cốt truyện](docs/STORY.md) có tiết lộ nội dung.
+
+14 đoạn thoại điện thoại/hệ thống dùng giọng Việt Vibi TTS, tạo sẵn để chơi không cần API. Cách tạo lại bộ giọng: [TTS_OPTIONS.md](audio/script/TTS_OPTIONS.md).
 
 ## Chơi thử
 
@@ -29,7 +31,7 @@ npm run build:demo
 npm run preview -- --host 127.0.0.1
 ```
 
-Mở http://127.0.0.1:4173. `web/dist` là sản phẩm tĩnh, có đủ tranh và âm thanh; font web có font hệ thống dự phòng. Không có service worker: «ngoại tuyến» ở đây là chơi không cần tổng đài, không phải cam kết tải lần đầu khi mất Internet.
+Mở http://127.0.0.1:4173. `web/dist` là sản phẩm tĩnh, có đủ tranh và âm thanh; giao diện dùng Arial có sẵn trên máy, không tải font bên ngoài. Không có service worker: «ngoại tuyến» ở đây là chơi không cần tổng đài, không phải cam kết tải lần đầu khi mất Internet.
 
 Để cố định bản demo không dùng SIP, đặt `VITE_FORCE_OFFLINE=1` trước khi build. PowerShell: `$env:VITE_FORCE_OFFLINE='1'`. Hướng dẫn tổng đài ở [docs/PHASE_C.md](docs/PHASE_C.md); cấu hình web hiện tại ở [docs/WEB.md](docs/WEB.md).
 

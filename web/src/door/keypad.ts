@@ -1,6 +1,7 @@
 import ui from "@/data/ui-strings.json";
 import { mockDoorCheck } from "./mock-server";
 import type { PhoneController } from "@/phone/controller";
+import { LOCAL_CLIPS } from "@/phone/clips";
 
 export interface DoorKeypadHandlers {
   onWin: () => void;
@@ -92,7 +93,7 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
 
   void (async () => {
     if (h.phone) await h.phone.callExt("100");
-    else h.playLocal("/assets/audio/door_prompt.wav");
+    else h.playLocal(LOCAL_CLIPS.door_prompt);
   })();
 
   wrap.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((btn) => {
@@ -117,23 +118,21 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
         buffer = "";
         refreshDots();
         if (result.ok) {
-          h.playLocal("/assets/audio/ending1_escape.wav");
           h.onWin();
           return;
         }
         h.setTries(result.triesLeft);
         refreshLights();
         if (result.ending === "alarm") {
-          h.playLocal("/assets/audio/ending2_alarm.wav");
           h.onAlarm();
           return;
         }
         const clip =
           result.triesLeft === 2
-            ? "/assets/audio/door_wrong_2left.wav"
+            ? LOCAL_CLIPS.door_wrong_2left
             : result.triesLeft === 1
-              ? "/assets/audio/door_wrong_1left.wav"
-              : "/assets/audio/door_wrong.wav";
+              ? LOCAL_CLIPS.door_wrong_1left
+              : LOCAL_CLIPS.door_wrong;
         h.playLocal(clip);
         h.announce(`Sai — còn ${result.triesLeft} lần (mock)`);
         return;

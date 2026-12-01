@@ -2,11 +2,11 @@
   "version": 1,
   "directory": {
     "pieces": [
-      { "id": "scrap_a", "lines": ["DANH BẠ NỘI BỘ · T7", "100 — Cửa ch"] },
+      { "id": "scrap_a", "lines": ["DANH BẠ NỘI BỘ, T7", "100 — Cửa ch"] },
       { "id": "scrap_b", "lines": ["ính", "101 — Bảo v"] },
-      { "id": "scrap_c", "lines": ["ệ", "102 — Kho · 103 — M."] }
+      { "id": "scrap_c", "lines": ["ệ", "102 — Kho, 103 — M."] }
     ],
-    "decoy": { "id": "scrap_decoy", "lines": ["LỊCH TRỰC · T6", "ca đêm: chú K…"] },
+    "decoy": { "id": "scrap_decoy", "lines": ["LỊCH TRỰC, T6", "ca đêm: chú K…"] },
     "slots": ["Trên", "Giữa", "Dưới"]
   },
   "cctv": {
@@ -15,37 +15,37 @@
         "id": "f1",
         "time": "22:31",
         "label": "Hành lang A",
-        "desc": "Chú Khải đi tuần, tay cầm cốc cà phê còn đầy."
+        "desc": "Khải đi tuần với cốc cà phê đầy. Phong bì hồ sơ #0711 kẹp dưới cánh tay."
       },
       {
         "id": "f2",
         "time": "22:35",
         "label": "Sảnh thang máy",
-        "desc": "Chú Khải dừng lại uống dở — cốc còn một nửa."
+        "desc": "Khải ở sảnh thang máy, cốc còn một nửa. Ông nhìn đồng hồ, chờ người được hẹn."
       },
       {
         "id": "f3",
         "time": "22:38",
         "label": "Cầu thang bộ",
-        "desc": "Cốc đã rỗng. Đèn hành lang phía sau vẫn sáng đều."
+        "desc": "Cốc đã rỗng. Khải quay lại cầu thang, phong bì vẫn còn. Đèn hành lang sáng đều."
       },
       {
         "id": "f4",
         "time": "22:41",
         "label": "Phòng bảo vệ",
-        "desc": "Chú Khải nhét gì đó vào ngăn tủ số 3. Đèn hành lang đã tắt một nửa."
+        "desc": "Khải giấu băng ghi âm vào ngăn tủ số 3. Đèn dãy ngoài tắt một nửa theo lịch đêm."
       },
       {
         "id": "f5",
         "time": "22:44",
         "label": "Phòng bảo vệ",
-        "desc": "Chú Khải khóa cửa phòng bảo vệ rồi rời đi."
+        "desc": "Khải ký bàn giao, khóa phòng rồi ra thang máy. Màn hình sau lưng hiện ĐÃ ĐĂNG XUẤT."
       },
       {
         "id": "f6",
         "time": "22:47",
         "label": "Hành lang A",
-        "desc": "Tối hẳn — chỉ còn đèn đỏ khẩn cấp. Ngăn tủ 3 hé mở."
+        "desc": "Đèn khẩn cấp bật. Màn hình hiện lệnh KHÓA TẦNG 7 / DUY. Trong phòng bảo vệ không có ai."
       }
     ],
     "hideOrder": ["f2", "f4", "f6", "f3"],

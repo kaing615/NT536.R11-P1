@@ -16,26 +16,26 @@
     "slotC": "Ô C"
   },
   "cctv": {
-    "title": "Dòng thời gian CCTV",
+    "title": "Sắp xếp hình camera",
     "help": "Sắp các khung hình theo thời gian từ sớm đến muộn.",
     "locker": "Mở ngăn tủ số 3",
     "needOrder": "Sắp xếp đúng trước khi mở tủ.",
     "noisy": "Vài khung bị nhiễu mất giờ — suy luận từ chi tiết trong hình."
   },
   "terminal": {
-    "title": "Mật khẩu terminal",
-    "prompt": "Tên người trực ca đêm?",
-    "ok": "ĐĂNG NHẬP THÀNH CÔNG. TRUY XUẤT HỒ SƠ SỰ CỐ: ĐƯỜNG DÂY 102 ĐÃ MỞ.",
-    "listen101": "Nghe lại tin nhắn bảo vệ (local)"
+    "title": "Mở máy tính lưu hồ sơ",
+    "prompt": "Ai trực phòng bảo vệ? Nhập tên người đó.",
+    "ok": "ĐÃ MỞ HỒ SƠ. TÀI KHOẢN DUY ĐÃ SỬA BÁO CÁO. GỌI MÁY 102 ĐỂ NGHE CHI TIẾT.",
+    "listen101": "Nghe lại lời nhắn của Khải"
   },
   "cables": {
     "title": "Nối dây",
-    "help": "Mỗi dây bên trái cắm vào một cổng đánh số bên phải. Nối sai đủ 4 dây sẽ chập điện.",
-    "noNote": "Không có sơ đồ đấu nối… Có lẽ ai đó đã ghi lại ở đâu đó trong phòng này."
+    "help": "Nối lại đường dây để gọi máy 103. Bấm một dây bên trái, rồi bấm cổng bên phải theo tờ hướng dẫn trong phòng.",
+    "noNote": "Đóng bảng này, rồi bấm tờ ghi chú trên tủ nối dây để xem cách nối."
   },
   "door": {
     "title": "Cửa thoát hiểm",
-    "mockNote": "Mock server (Giai đoạn B) — production dùng Asterisk.",
+    "mockNote": "Nhập 3 chữ số đã nghe từ máy 101, 102 và 103, theo đúng thứ tự đó.",
     "tries": "Lượt còn"
   },
   "phone": {

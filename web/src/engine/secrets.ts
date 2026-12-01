@@ -7,17 +7,17 @@ export const SECRETS = [
   {
     id: "plant",
     journal:
-      "Thẻ nhân viên trong chậu cây: MINH — kỹ thuật viên tầng 7, hết hạn đúng ngày này năm ngoái.",
+      "Thẻ MINH — kỹ thuật viên tầng 7. Thu hồi ngày 08/11, một ngày sau tai nạn #0711. Minh bị cho nghỉ sau khi ra viện.",
   },
   {
     id: "drawer",
     journal:
-      "Sổ trực ca: «23:00 — lại có cuộc gọi từ máy 103. Phòng kỹ thuật không có ai.» (lần thứ 4)",
+      "Sổ trực: 22:44 KHAI bàn giao, đăng xuất. 22:47 tài khoản DUY khóa tầng 7, tắt mở cửa tự động. DUY cũng là tài khoản sửa báo cáo #0711.",
   },
   {
     id: "box",
     journal:
-      "Hồ sơ sự cố #0711: kỹ thuật viên M. kẹt lại tầng 7 khi hệ thống khóa lỗi. Không ai bắt máy nội bộ. Phần sau bị xé.",
+      "Báo cáo ban đầu: Duy yêu cầu tắt chế độ tự mở cửa để kịp bàn giao tòa nhà. Minh phản đối, Khải ký nhận. Báo cáo sửa lại xóa lệnh đó và đổ lỗi cho Minh.",
   },
 ] as const;
 

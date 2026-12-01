@@ -1,4 +1,4 @@
-/* ORION — graphic-novel night office · comic-ink chrome */
+/* ORION — graphic-novel night office, comic-ink chrome */
 :root {
   --ink: #070b12;
   --ink-elevated: #0d1420;
@@ -24,9 +24,9 @@
   --shadow-soft: 4px 5px 0 rgba(0, 0, 0, 0.4);
   --radius-control: 2px;
   --radius-sheet: 4px;
-  --font-display: "Fraunces", "Times New Roman", serif;
-  --font: "Be Vietnam Pro", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font: Arial, sans-serif;
+  --font-display: var(--font);
+  --mono: var(--font);
   --font-scale: 1;
   --touch: 44px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -67,6 +67,10 @@ body {
 ::selection {
   background: var(--amber-soft);
   color: var(--fog);
+}
+
+button, input, select, textarea, pre, code, kbd, samp {
+  font-family: var(--font);
 }
 
 html[data-high-contrast="1"] {

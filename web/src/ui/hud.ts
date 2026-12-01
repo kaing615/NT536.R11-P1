@@ -51,13 +51,13 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   const diff = difficultyOf(save);
   const chapter = investigationStep(save);
   const hintCost =
-    diff.hintPenaltyMs > 0 && hintsLeft > 0 ? ` · −${formatPenalty(diff.hintPenaltyMs)}` : "";
+    diff.hintPenaltyMs > 0 && hintsLeft > 0 ? `, −${formatPenalty(diff.hintPenaltyMs)}` : "";
 
   mount.innerHTML = `
-    <div class="investigation-bar"><div class="chapter-number">${chapter.chapter}<span>/ 05</span></div><div class="chapter-copy"><span class="eyebrow">${escapeHtml(game.getPage()?.title ?? "Tầng 7")}</span><strong>${chapter.name}</strong><p>${chapter.objective}</p></div><div class="chapter-progress" aria-label="Chương ${chapter.chapter} trên 5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= Number(chapter.chapter) ? "is-active" : ""}"></i>`).join("")}</div></div>
+    <div class="investigation-bar"><div class="chapter-number">${chapter.chapter}<span>/ 05</span></div><div class="chapter-copy"><span class="eyebrow">${escapeHtml(game.getPage()?.title ?? "Tầng 7")}</span><strong>${chapter.name}</strong><p><span class="objective-label">Làm tiếp: </span>${chapter.objective}</p></div><div class="chapter-progress" aria-label="Chương ${chapter.chapter} trên 5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= Number(chapter.chapter) ? "is-active" : ""}"></i>`).join("")}</div></div>
     <div class="hud" role="toolbar" aria-label="HUD game">
       <span class="hud-clock ${clockClass(left)}" data-clock role="timer" aria-label="Thời gian trước tuần tra"
-        title="${timed ? `Bảo vệ tuần tra lúc ${patrolClock(save)} · ${diff.label}` : diff.label}">
+        title="${timed ? `Bảo vệ tuần tra lúc ${patrolClock(save)}, ${diff.label}` : diff.label}">
         <span class="hud-clock-label">${timed ? "Tuần tra" : diff.label}</span>
         <span class="hud-clock-time" data-clock-time>${timed ? formatClock(left) : "∞"}</span>
       </span>
@@ -94,11 +94,11 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
     </div>
     <div id="hud-note" class="hud-panel" hidden>
       <div class="hud-panel-head"><div><span class="eyebrow">ORION / HỒ SƠ ĐIỀU TRA</span><h2>Những điều đã biết</h2></div><button type="button" class="btn" data-panel-close>Đóng</button></div>
-      <p>Tự ghi 3 chữ số — game không điền hộ.</p>
+      <p>Ghi lại chữ số nghe được ở mỗi số máy. Ghép 3 chữ số theo thứ tự dưới đây để mở cửa.</p>
       <div class="note-digits">
-        <label>1<input maxlength="1" inputmode="numeric" data-note="0" value="${a}" /></label>
-        <label>2<input maxlength="1" inputmode="numeric" data-note="1" value="${b}" /></label>
-        <label>3<input maxlength="1" inputmode="numeric" data-note="2" value="${c}" /></label>
+        <label>Máy 101<input maxlength="1" inputmode="numeric" data-note="0" value="${a}" /></label>
+        <label>Máy 102<input maxlength="1" inputmode="numeric" data-note="1" value="${b}" /></label>
+        <label>Máy 103<input maxlength="1" inputmode="numeric" data-note="2" value="${c}" /></label>
       </div>
       <h3 class="note-journal-title">Nhật ký <span class="note-secrets" data-secrets>Hồ sơ «M.» ${secretsFound(save)}/${SECRETS.length}</span></h3>
       ${

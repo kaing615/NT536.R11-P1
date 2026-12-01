@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Sinh audio từ audio/script/orion_lines.yaml.
 
-Mặc định: edge-tts — 4 giọng nhân vật (ORION / Khải / Máy kho / Minh).
+Mặc định: Vibi TTS — giọng Việt theo nhân vật (ORION / Khải / Máy kho / Minh).
 edge-tts chỉ có 2 Neural vi-VN; Máy kho + Minh dùng Multilingual + FX để tách timbre.
 Dự phòng offline: --engine piper.
 
 Usage:
   python3 scripts/tts_draft.py
+  python3 scripts/tts_draft.py --engine vibi --publish
   python3 scripts/tts_draft.py --engine edge
   python3 scripts/tts_draft.py --engine piper --download-model
 """
@@ -215,7 +216,9 @@ def synth_edge(text: str, out_wav: Path, voice: str, rate: str, pitch: str, fx: 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--engine", choices=["piper", "edge"], default="edge")
+    ap.add_argument("--engine", choices=["vibi", "piper", "edge"], default="vibi")
+    ap.add_argument("--publish", action="store_true", help="Validate and publish the complete Vibi voice pack")
+    ap.add_argument("--dry-run", action="store_true", help="Check Vibi model and estimate credits without synthesis")
     ap.add_argument("--download-model", action="store_true")
     ap.add_argument("--only", default="", help="comma list of file ids")
     args = ap.parse_args()
@@ -225,6 +228,12 @@ def main() -> int:
 
     data = yaml.safe_load(SCRIPT.read_text(encoding="utf-8"))
     only = {x.strip() for x in args.only.split(",") if x.strip()}
+    if args.engine == "vibi":
+        from vibi_tts import generate
+        generate(data, only, args.publish, args.dry_run)
+        return 0
+    if args.publish or args.dry_run:
+        ap.error("--publish / --dry-run require --engine vibi")
     RAW.mkdir(parents=True, exist_ok=True)
 
     print("4 giọng edge:")

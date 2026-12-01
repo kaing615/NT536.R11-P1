@@ -14,7 +14,7 @@ export function hiddenFrameIds(count: number): Set<string> {
 }
 
 export function cctvJournalText(): string {
-  return "CCTV: " + FRAMES.map((f) => `${f.time} ${f.label} — ${f.desc}`).join(" · ");
+  return "CCTV: " + FRAMES.map((f) => `${f.time} ${f.label} — ${f.desc}`).join(", ");
 }
 
 export const cctvPuzzle: PuzzleModule = {
@@ -72,7 +72,7 @@ export const cctvPuzzle: PuzzleModule = {
         li.tabIndex = 0;
         li.dataset.id = f.id;
         li.innerHTML = `
-          <span class="cctv-cam">CAM · ${escapeHtml(f.label)}</span>
+          <span class="cctv-cam">CAM ${escapeHtml(f.label)}</span>
           ${timeHtml(f.id, f.time)}
           <span class="cctv-desc">${escapeHtml(f.desc)}</span>
           <span class="cctv-move">

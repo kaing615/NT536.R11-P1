@@ -182,6 +182,7 @@ export class PhoneController {
     let clip = EXT_CLIP[ext] || "invalid_line";
     if (ext === "103") clip = "friend_clue3";
     const url = LOCAL_CLIPS[clip] || LOCAL_CLIPS.invalid_line;
+    this.emitHooks((h) => h.onClipStart?.(clip));
     this.emitHooks((h) => h.playFileOnWave?.(url));
     if (ext === "113") {
       window.setTimeout(() => this.emitHooks((h) => h.onBridgeEnd?.("POLICE")), 600);

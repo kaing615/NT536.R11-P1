@@ -1,11 +1,11 @@
 # ORION design world
 
 ## Direction
-**Emergency night office** — mực navy sâu, hổ phách đèn khẩn cấp, teal LCD. Composition graphic-novel: art vẽ sẵn là nguồn sự thật; UI chỉ khung mực, không đè prop giả.
+**Emergency night office, simple 2D illustration** — navy, hổ phách đèn khẩn cấp, teal LCD. Cảnh dùng SVG hình khối phẳng và đường nét rõ, không dùng hình giả ảnh chụp, khuôn mặt sinh bằng AI hoặc chất liệu nhiễu. Tọa độ đồ vật trong SVG khớp hotspot; ưu tiên nhận ra điện thoại, giấy, tủ và cửa.
 
 ## Tokens
 - Ink `#070b12` · Panel solid · Fog text · Amber accent · Teal signal · Alarm coral · Paper `#efe6d8`
-- Display: **Fraunces** · UI: **Be Vietnam Pro** · Data: **IBM Plex Mono**
+- Typography: **Arial** throughout headings, UI, dialogue and numeric data. Do not load external fonts or use serif/monospace display faces. Separate labels with spacing or plain sentences, without bullet separators.
 - Radius: 2–4px (khung panel) · Shadow offset cứng (`7px 9px 0`) · Materials: solid ink border, không glass/blur
 
 ## Surfaces

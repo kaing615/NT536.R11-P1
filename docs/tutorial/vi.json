@@ -1,0 +1,15 @@
+{
+  "title": "ORION: Hướng dẫn thao tác chơi",
+  "spoilers": false,
+  "segments": [
+    {"id":"overview","text":"Đây là hướng dẫn chơi Orion. Bạn cần tìm cách ra khỏi tầng bảy và thu thập bằng chứng về một vụ tai nạn. Video chỉ giới thiệu thao tác, không bật mí đáp án.","caption":"Mục tiêu: tìm đường ra và thu thập bằng chứng.\nVideo không hiển thị đáp án."},
+    {"id":"start","text":"Chọn Dễ nếu chơi lần đầu, vì chế độ này không giới hạn thời gian. Bấm Bắt đầu điều tra. Đọc từng khung thoại rồi bấm Tiếp tục để vào phòng.","caption":"Chọn Dễ để làm quen.\nBấm Bắt đầu điều tra, rồi Tiếp tục."},
+    {"id":"objective","text":"Dòng Làm tiếp ở đầu màn hình cho biết cần làm gì. Bấm Quan sát để đánh dấu những chỗ có thể kiểm tra. Đưa chuột lên đồ vật để đọc tên.","caption":"Đọc dòng Làm tiếp.\nBật Quan sát để thấy chỗ có thể bấm."},
+    {"id":"inventory","text":"Bấm vào mảnh giấy để nhặt. Vật phẩm được giữ trong Túi đồ. Mở túi và chọn một vật phẩm để xem lại nội dung của nó.","caption":"Bấm đồ vật để nhặt.\nMở Túi đồ và chọn vật phẩm để xem lại."},
+    {"id":"puzzle","text":"Khi đủ ba mảnh, bấm Ghép danh bạ trên bàn. Chọn một mảnh giấy rồi chọn ô muốn đặt. Có thể bấm lại để đổi vị trí. Hãy tự tìm thứ tự đúng.","caption":"Ghép giấy bằng cách chọn mảnh, rồi chọn ô.\nVideo không sắp xếp lời giải."},
+    {"id":"notebook","text":"Hồ sơ và Sổ tay giúp bạn nhớ các manh mối. Ghi chữ số nghe được vào ô của từng máy. Phần hồ sơ dùng để so sánh những bằng chứng tìm thấy.","caption":"Sổ tay dùng để ghi manh mối.\nHồ sơ giúp so sánh bằng chứng."},
+    {"id":"phone","text":"Điện thoại dùng để nghe lời nhắn của các phòng. Số màu xám chưa dùng được. Hãy làm bước đang được hướng dẫn trước, rồi quay lại gọi khi số đó sáng lên.","caption":"Mở Điện thoại để gọi nội bộ.\nSố màu xám sẽ mở khi đủ điều kiện."},
+    {"id":"settings","text":"Nếu mắc kẹt, xem nút Gợi ý. Trong Cài đặt, bạn có thể chỉnh âm lượng, cỡ chữ và giảm chuyển động. Đổi độ khó sẽ áp dụng cho ván chơi mới.","caption":"Dùng Gợi ý khi cần.\nCài đặt có âm lượng, cỡ chữ và giảm chuyển động."},
+    {"id":"resume","text":"Game tự lưu tiến trình trên trình duyệt đang dùng. Lần sau mở lại web, bấm Tiếp tục để chơi tiếp. Hãy làm theo mục tiêu trên màn hình và tự khám phá câu chuyện.","caption":"Game tự lưu trên trình duyệt đang dùng.\nMở lại web và bấm Tiếp tục để chơi tiếp."}
+  ]
+}

@@ -30,7 +30,7 @@ export function mountHintBar(
   const refresh = () => {
     const left = hintsRemaining(ctx.save, puzzleId);
     const cost = difficultyOf(ctx.save).hintPenaltyMs;
-    const costLabel = cost > 0 ? ` · −${formatPenalty(cost)}` : "";
+    const costLabel = cost > 0 ? `, −${formatPenalty(cost)}` : "";
     btnHint.textContent = `${ui.puzzle.hint} (${left})${left > 0 ? costLabel : ""}`;
     btnHint.disabled = left === 0;
     const used = Number(ctx.save.flags[`hintUsed_${puzzleId}`] ?? 0);

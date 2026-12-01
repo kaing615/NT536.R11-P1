@@ -18,6 +18,7 @@ const entry = `
 export * from "@/engine/clock";
 export * from "@/engine/difficulty";
 export * from "@/engine/journal";
+export { investigationStep } from "@/engine/investigation";
 export { computeStars, endingStars } from "@/engine/scoring";
 export * from "@/engine/secrets";
 export { BADGES, awardBadges, rankTitle } from "@/engine/badges";
@@ -360,6 +361,43 @@ console.log("Phase D tests\n");
   assert.deepEqual(secretIds.sort(), M.SECRETS.map((x) => x.id).sort());
   assert.ok(dialogue.ending_win_secret?.length);
   ok("scenes: hotspot trong khung, không chồng nhau, 3 hồ sơ ẩn đủ thoại");
+}
+
+// Objectives must name an available action, follow progress and never reveal the door code.
+{
+  const s = saveWith("thuong");
+  const objective = () => M.investigationStep(s).objective;
+  assert.match(objective(), /0\/3.*Quan sát/);
+  for (const k of ["got_scrap_a", "got_scrap_b", "got_scrap_c"]) s.flags[k] = true;
+  assert.match(objective(), /Ghép danh bạ.*trên bàn/);
+  s.flags.directory_complete = true;
+  assert.match(objective(), /cửa bên trái/);
+  s.pageId = "page_guard";
+  assert.match(objective(), /màn hình camera/);
+  s.flags.cctv_complete = true;
+  assert.match(objective(), /gọi 101/);
+  s.flags.heard101 = true;
+  assert.match(objective(), /kho lưu trữ/);
+  s.pageId = "page_archive";
+  assert.match(objective(), /máy tính/);
+  s.flags.terminal_complete = true;
+  assert.match(objective(), /gọi 102/);
+  s.flags.heard102 = true;
+  assert.match(objective(), /phòng kỹ thuật/);
+  s.pageId = "page_hacker";
+  assert.match(objective(), /tờ ghi chú/);
+  s.flags.got_rack_note = true;
+  assert.match(objective(), /Nối 4 dây/);
+  s.flags.cables_complete = true;
+  assert.match(objective(), /gọi 103/);
+  s.flags.heard103 = true;
+  assert.match(objective(), /Sang cửa thoát hiểm/);
+  s.pageId = "page_office";
+  assert.match(objective(), /bên phải/);
+  s.pageId = "page_door";
+  assert.match(objective(), /bàn phím.*101, 102, 103/);
+  assert.ok(!objective().includes("739"));
+  ok("objectives: current room, next object, three calls, notes and final door without answer spoilers");
 }
 
 writeFileSync(join(outDir, "done"), String(passed));

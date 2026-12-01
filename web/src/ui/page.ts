@@ -272,9 +272,9 @@ export function renderPageView(
     const brand = document.createElement("div");
     brand.className = "title-brand";
     brand.innerHTML = `
-      <p class="title-brand-kicker">MỘT CUỘC GỌI. BA LỐI KẾT.</p>
-      <h1 class="title-brand-name">Tòa nhà<br><em>đóng cửa.</em></h1>
-      <p class="title-brand-line">Tầng 7 đã bị khóa. Ngoài kia,<br>một người vẫn đang nghe máy.</p>
+      <p class="title-brand-kicker">HỒ SƠ 0711, BẢN KẾT LUẬN BỊ SỬA.</p>
+      <h1 class="title-brand-name">Tòa nhà<br>đóng cửa.</h1>
+      <p class="title-brand-line">Bạn đến tầng 7 để kiểm tra một vụ tai nạn, nhưng cửa bất ngờ bị khóa. Hãy tìm cách mở cửa và thu thập bằng chứng về vụ việc.</p>
       <div class="title-actions">
         <button type="button" class="title-start" data-hotspot-id="hs_start">Bắt đầu điều tra <span aria-hidden="true">↗</span></button>
         ${game.save.flags.hasSave ? '<button type="button" class="title-continue" data-hotspot-id="hs_continue">Tiếp tục hồ sơ đang mở →</button>' : ""}
@@ -288,13 +288,13 @@ export function renderPageView(
       const record = document.createElement("p");
       record.className = "title-record";
       record.dataset.titleRecord = "1";
-      record.textContent = `Kỷ lục ${"★".repeat(game.save.bestStars)}${"☆".repeat(3 - game.save.bestStars)} · Huy hiệu ${owned}/${BADGES.length} · Kết ${game.save.endingsOpened.length}/3`;
+      record.textContent = `Kỷ lục ${"★".repeat(game.save.bestStars)}${"☆".repeat(3 - game.save.bestStars)}, Huy hiệu ${owned}/${BADGES.length}, Kết ${game.save.endingsOpened.length}/3`;
       brand.append(record);
     }
     stage.append(brand);
     const chrome = document.createElement("div");
     chrome.className = "title-chrome";
-    chrome.innerHTML = `<header><span class="orion-wordmark">O<span class="orion-orbit">R</span>ION<span class="title-edition"> / TẦNG 07</span></span><span class="title-timestamp"><i></i>22:47 / CA ĐÊM</span></header><footer><span>Khám phá <b>·</b> Ghép manh mối <b>·</b> Gọi nội bộ</span><span class="title-file">HỒ SƠ 001 — ĐANG MỞ</span></footer>`;
+    chrome.innerHTML = `<header><span class="orion-wordmark">O<span class="orion-orbit">R</span>ION<span class="title-edition"> / TẦNG 07</span></span><span class="title-timestamp"><i></i>22:47 / CA ĐÊM</span></header><footer><span class="title-steps"><span>Khám phá</span><span>Ghép manh mối</span><span>Gọi nội bộ</span></span><span class="title-file">HỒ SƠ 0711 ĐANG MỞ</span></footer>`;
     stage.append(chrome);
   }
 

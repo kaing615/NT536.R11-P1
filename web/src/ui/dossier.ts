@@ -8,8 +8,8 @@ export function mountDossier(host: HTMLElement, game: Game): void {
   const save = game.save;
   const ready = allSecretsFound(save);
   host.innerHTML = `
-    <div class="dossier-heading"><span class="eyebrow">HỒ SƠ PHỤ / 0711</span><h3>Ai ở đầu dây bên kia?</h3>
-    <p>Ba dấu vết. Một câu chuyện chưa được kể hết.</p></div>
+    <div class="dossier-heading"><span class="eyebrow">HỒ SƠ / 0711</span><h3>Ai đã sửa bản kết luận?</h3>
+    <p>Đối chiếu danh tính, bản ghi và lệnh quản trị trước khi quy trách nhiệm.</p></div>
     <ol class="evidence-list">${SECRETS.map((s, i) => `<li class="${save.flags[`secret_${s.id}`] ? "is-found" : ""}"><span>0${i + 1}</span><p>${save.flags[`secret_${s.id}`] ? escapeHtml(s.journal) : ["Một danh tính bị bỏ quên trong văn phòng.", "Một ghi chép khác thường ở phòng bảo vệ.", "Một hồ sơ bị xé trong kho lưu trữ."][i]}</p></li>`).join("")}</ol>
     ${
       ready
@@ -24,7 +24,7 @@ export function mountDossier(host: HTMLElement, game: Game): void {
   const form = host.querySelector<HTMLFormElement>("form");
   const solved = () => {
     result.textContent =
-      "Hồ sơ đã khép lại. Minh từng mắc kẹt vì cùng một lỗi khóa. Những cuộc gọi từ căn phòng trống dường như đang dẫn bạn ra ngoài. Nhưng ai thực sự đang giúp bạn?";
+      "Các bằng chứng cho thấy Duy ra lệnh tắt chế độ tự mở cửa, rồi sửa báo cáo để đổ lỗi cho Minh. Khải ký nhận lệnh đó. Tin nhắn máy 103 được Minh lưu từ ngày xảy ra tai nạn. Hãy giữ cả ba bằng chứng để giao cho người đến hỗ trợ.";
     host.classList.add("is-solved");
     form
       ?.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, button")
@@ -45,7 +45,7 @@ export function mountDossier(host: HTMLElement, game: Game): void {
       game.announce("Đã giải mã hồ sơ M.");
     } else {
       result.textContent =
-        "Có chi tiết chưa khớp. Đọc lại thẻ nhân viên, số máy trong sổ trực và nguyên nhân sự cố. Chưa trừ thời gian cho suy luận này.";
+        "Có chi tiết chưa khớp. Đối chiếu thẻ Minh, ngày trên bản ghi 103 và phần bị xóa khỏi báo cáo. Chưa trừ thời gian cho suy luận này.";
     }
   });
 }

@@ -1,0 +1,58 @@
+{
+  "intro": {
+    "speaker": "ORION",
+    "text": "Tầng bảy đã bị khóa. Muốn ra ngoài, cần mật mã ba số. Gọi một không một, một không hai, rồi một không ba. Mỗi nơi cho một chữ số. Cần người đến giúp, gọi một một ba."
+  },
+  "guard_clue1": {
+    "speaker": "KHẢI",
+    "text": "Khải đây. Chú xuống đón cháu nhưng bị giữ ở sảnh. Mã phục hồi chia cho ba bộ phận. Phần bảo vệ là bảy. Băng trong tủ ba có bản gốc. Đừng chỉ tin bản kết luận."
+  },
+  "archive_clue2": {
+    "speaker": "LƯU TRỮ",
+    "text": "Báo cáo vụ tai nạn của Minh đã bị sửa bằng tài khoản Duy. Chữ số của kho lưu trữ là ba. Muốn xem báo cáo ban đầu, tìm thùng hồ sơ nhãn đỏ trong kho."
+  },
+  "friend_clue3": {
+    "speaker": "MINH / BẢN GHI 07/11",
+    "text": "Tin nhắn ngày bảy tháng mười một. Minh đây. Duy yêu cầu tắt chế độ tự mở cửa khi có sự cố. Tôi đã phản đối. Khải có ký nhận lệnh đó. Chữ số cuối là chín. Hãy giữ tin nhắn này."
+  },
+  "friend_refuse": {
+    "speaker": "MINH / BẢN GHI 07/11",
+    "text": "Chưa nghe được tin nhắn. Hãy gọi một không một trước, rồi nối lại dây điện thoại trong phòng kỹ thuật."
+  },
+  "door_prompt": {
+    "speaker": "ORION",
+    "text": "Nhập ba chữ số đã nghe từ máy một không một, một không hai, một không ba, theo đúng thứ tự đó."
+  },
+  "door_wrong": {
+    "speaker": "ORION",
+    "text": "Mã không khớp. Kiểm tra lại bản ghi của từng bộ phận."
+  },
+  "door_wrong_2left": {
+    "speaker": "ORION",
+    "text": "Mã không khớp. Còn hai lần trước khi chuyển sang kiểm tra thủ công."
+  },
+  "door_wrong_1left": {
+    "speaker": "ORION",
+    "text": "Mã không khớp. Còn một lần. Hãy đối chiếu lại ba phần mã."
+  },
+  "door_hint": {
+    "speaker": "ORION",
+    "text": "Thứ tự mã: bảo vệ, lưu trữ, kỹ thuật. Máy một không một, một không hai, một không ba."
+  },
+  "ending1_escape": {
+    "speaker": "ORION",
+    "text": "Mật mã đúng. Cửa đã mở. Hãy mang bản sao báo cáo ra sảnh."
+  },
+  "ending2_alarm": {
+    "speaker": "ORION",
+    "text": "Yêu cầu tự mở cửa đã dừng. Nhân viên an ninh đang lên tầng bảy. Chờ họ mở cửa bằng tay."
+  },
+  "ending3_police": {
+    "speaker": "ORION",
+    "text": "Đã nhận yêu cầu hỗ trợ tại tầng bảy. Tránh xa cánh cửa. Tổ hỗ trợ đang đến. Giữ nguyên những tài liệu đã tìm được."
+  },
+  "invalid_line": {
+    "speaker": "ORION",
+    "text": "Số máy không tồn tại. Kiểm tra danh bạ nội bộ."
+  }
+}

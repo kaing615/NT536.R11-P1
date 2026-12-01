@@ -4,7 +4,7 @@
   "levels": {
     "de": {
       "label": "Dễ",
-      "blurb": "Không giới hạn giờ · đủ 3 gợi ý",
+      "blurb": "Không giới hạn giờ, đủ 3 gợi ý",
       "timeLimitMs": 0,
       "wrongPenaltyMs": 0,
       "hintPenaltyMs": 0,
@@ -18,7 +18,7 @@
     },
     "thuong": {
       "label": "Thường",
-      "blurb": "25 phút trước giờ tuần tra · sai bị trừ giờ",
+      "blurb": "25 phút trước giờ tuần tra, sai bị trừ giờ",
       "timeLimitMs": 1500000,
       "wrongPenaltyMs": 30000,
       "hintPenaltyMs": 60000,
@@ -32,7 +32,7 @@
     },
     "kho": {
       "label": "Khó",
-      "blurb": "15 phút · 2 gợi ý · không được bỏ qua",
+      "blurb": "15 phút, 2 gợi ý, không được bỏ qua",
       "timeLimitMs": 900000,
       "wrongPenaltyMs": 60000,
       "hintPenaltyMs": 120000,

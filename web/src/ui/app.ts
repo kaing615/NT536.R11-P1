@@ -20,6 +20,8 @@ import { openSettingsModal } from "./settings";
 import { clearOverlayHost, ensureOverlayHost, showOverlayHost } from "./overlay-host";
 import { mountEndingOverlay } from "./ending";
 import { trapDialogFocus } from "./focus";
+import phoneDialogue from "@/data/phone-dialogue.json";
+import { EXT_CLIP } from "@/phone/types";
 
 export function mountApp(root: HTMLElement): Game {
   const game = new Game();
@@ -162,9 +164,12 @@ export function mountApp(root: HTMLElement): Game {
           if (ext === "103") game.save.flags.heard103 = true;
           const who: Record<string, string> = { "101": "Bảo vệ", "102": "Kho lưu trữ", "103": "M." };
           if (who[ext]) {
-            addJournal(game.save, `call${ext}` as JournalKey, `Đã nghe máy ${ext} (${who[ext]}).`);
+            const clip = (phoneDialogue as Record<string, { text: string }>)[EXT_CLIP[ext]];
+            addJournal(game.save, `call${ext}` as JournalKey,
+              clip ? `Máy ${ext} (${who[ext]}): ${clip.text}` : `Đã nghe máy ${ext} (${who[ext]}).`);
           }
           game.persist();
+          paintHud();
         },
       });
       return;

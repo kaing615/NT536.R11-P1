@@ -2,6 +2,7 @@ import ui from "@/data/ui-strings.json";
 import type { SaveData } from "@/engine/types";
 import { PhoneController } from "./controller";
 import type { PhoneLcdState } from "./types";
+import phoneDialogue from "@/data/phone-dialogue.json";
 
 export { PhoneController } from "./controller";
 export type { PhoneLcdState, PhoneMode } from "./types";
@@ -54,6 +55,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
         <div class="phone-lcd-digits" data-digits></div>
       </div>
       <audio data-remote-audio playsinline></audio>
+      <p class="phone-transcript" data-clip-transcript aria-live="polite" hidden></p>
       <div class="phone-quick" data-quick></div>
       <div class="phone-pad" role="group" aria-label="Bàn phím số">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "*", 0, "#"]
@@ -74,6 +76,8 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   const digitsEl = wrap.querySelector("[data-digits]")!;
   const modeEl = wrap.querySelector<HTMLElement>("[data-mode]")!;
   const audioEl = wrap.querySelector<HTMLAudioElement>("[data-remote-audio]")!;
+  audioEl.volume = h.save.settings.volVoice;
+  const transcript = wrap.querySelector<HTMLElement>("[data-clip-transcript]")!;
   const canvas = wrap.querySelector<HTMLCanvasElement>(".phone-wave")!;
   const quick = wrap.querySelector("[data-quick]")!;
 
@@ -103,6 +107,12 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
       else h.controller.getWave().detach();
     },
     playFileOnWave: (url) => h.controller.getWave().playFile(url, audioEl, canvas),
+    onClipStart: (clip) => {
+      const entry = (phoneDialogue as Record<string, { speaker: string; text: string }>)[clip];
+      transcript.hidden = !entry || !h.save.settings.subtitles;
+      transcript.textContent = entry ? `${entry.speaker}: ${entry.text}` : "";
+      transcript.scrollTop = 0;
+    },
     playSfx,
     announce: h.announce,
   });
@@ -179,6 +189,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
 
   return () => {
     unsub();
+    h.controller.getWave().detach();
     wrap.remove();
   };
 }

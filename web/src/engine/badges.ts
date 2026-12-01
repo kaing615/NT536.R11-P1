@@ -55,8 +55,8 @@ export const BADGES: BadgeDef[] = [
   },
   {
     id: "goi_113",
-    name: "Gọi nhầm số",
-    desc: "Gọi 113 giữa đêm",
+    name: "Người ngoài cuộc",
+    desc: "Gọi hỗ trợ và đưa việc khóa cửa ra trước người làm chứng",
     earned: (_s, k) => k === "police",
   },
   {

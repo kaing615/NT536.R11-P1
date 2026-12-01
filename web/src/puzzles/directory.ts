@@ -44,7 +44,7 @@ export const directoryPuzzle: PuzzleModule = {
           <li>102 — Kho lưu trữ</li>
           <li>103 — M.</li>
         </ul>
-        <p class="dir-note">ghi chú: đừng gọi 113…</p>
+        <p class="dir-note">Khải ghi: «Cửa phụ bị kẹt, kéo về phía mình. Cần hỗ trợ bên ngoài: 113.»</p>
       </div>
       <div data-hint-host></div>
     `;

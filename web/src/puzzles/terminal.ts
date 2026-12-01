@@ -3,6 +3,7 @@ import { mountHintBar, recordFail } from "./hint-ui";
 import { CONTENT } from "./content";
 import { difficultyOf } from "@/engine/difficulty";
 import ui from "@/data/ui-strings.json";
+import { LOCAL_CLIPS } from "@/phone/clips";
 
 /** Bỏ dấu + thường hoá để chấp nhận KHAI / khai / Khải. */
 export function normalizeName(raw: string): string {
@@ -148,7 +149,8 @@ export const terminalPuzzle: PuzzleModule = {
     }
 
     wrap.querySelector("[data-listen101]")?.addEventListener("click", () => {
-      const audio = new Audio("/assets/audio/guard_clue1.wav");
+      const audio = new Audio(LOCAL_CLIPS.guard_clue1);
+      audio.volume = ctx.save.settings.volVoice;
       void audio.play().catch(() => ctx.announce("Không phát được audio local."));
       ctx.announce(ui.terminal.listen101);
     });

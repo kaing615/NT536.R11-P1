@@ -4,223 +4,155 @@ password_digits:
   guard: 7
   archive: 3
   friend: 9
-code: "739"
+code: '739'
 defaults:
   language: vi-VN
-  language_note: "4 giọng: ORION (HoaiMy), Chu_Khai (NamMinh), May_kho (Emma Multilingual+FX), Minh (Brian Multilingual)."
-
+  language_note: Vibi TTS / eleven_v4_turbo / vi. Giọng Việt riêng cho ORION, Khải, lưu trữ và Minh.
 lines:
   intro:
     file: intro
     speaker: ORION
     max_seconds: 35
-    target_seconds: 32
+    target_seconds: 12
     voice_hint: orion_cold
     acting:
-      tone: "Đều, lạnh, lịch sự. Không cười. Nhịp chậm có chủ đích."
-      pace: "Chậm vừa; ngắt nghỉ sau mỗi câu lệnh."
-      pauses: "0.4s sau '22:47'; 0.6s trước 'Ba manh mối'; 0.5s cuối trước cúp máy."
-      emotion: "Kiểm soát tuyệt đối — như hệ thống an ninh đang quan sát."
-    text: >
-      Bây giờ là hai hai giờ bốn bảy phút. Tòa nhà Orion Tower đã khóa toàn bộ.
-      Tôi là ORION, hệ thống an ninh. Điện thoại bàn là kênh duy nhất còn hoạt động.
-      Cửa thoát hiểm chỉ mở bằng mật mã ba số. Bạn sẽ nghe manh mối tại các số nội bộ.
-      Gọi một không một. Một không hai. Một không ba. Rồi nhập mật mã tại số một không không.
-      Đừng làm ồn. Đừng hoảng. Tôi đang lắng nghe.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Tầng bảy đã bị khóa. Muốn ra ngoài, cần mật mã ba số. Gọi một không một, một không hai, rồi
+      một không ba. Mỗi nơi cho một chữ số. Cần người đến giúp, gọi một một ba.
   guard_clue1:
     file: guard_clue1
     speaker: Chu_Khai
     max_seconds: 20
-    target_seconds: 18
+    target_seconds: 12
     voice_hint: male_tired
     acting:
-      tone: "Tin nhắn thoại, hơi khàn, mệt sau ca đêm."
-      pace: "Nói nhanh lúc đầu rồi chậm lại khi nhắc số."
-      pauses: "0.5s trước câu chứa chữ số 7; thở ngắn giữa hai câu."
-      emotion: "Lo lắng nhưng cố bình tĩnh; như để lại lời nhắn gấp."
-    text: >
-      Đây là chú Khải, phòng bảo vệ. Nếu nghe được tin này, đừng chạy lung tung.
-      Hôm nay tôi đếm đúng bảy vòng đèn hành lang còn sáng trước khi hệ thống cắt điện.
-      Ổ khóa cũ ở tầng hầm cũng khắc số mười lăm, đừng nhầm với cái đó.
-      Nhớ giúp chú: bảy. Chỉ có bảy thôi.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Khải đây. Chú xuống đón cháu nhưng bị giữ ở sảnh. Mã phục hồi chia cho ba bộ phận. Phần bảo
+      vệ là bảy. Băng trong tủ ba có bản gốc. Đừng chỉ tin bản kết luận.
   archive_clue2:
     file: archive_clue2
     speaker: May_kho
-    max_seconds: 15
-    target_seconds: 13
+    max_seconds: 18
+    target_seconds: 12
     voice_hint: machine
     acting:
-      tone: "Giọng máy kho lưu trữ, khô, đều, méo nhẹ như loa cũ."
-      pace: "Đều như đọc log; nhấn nhẹ ở chữ số 3."
-      pauses: "0.3s giữa các câu ngắn."
-      emotion: "Vô cảm — máy không quan tâm bạn sống hay chết."
-    text: >
-      Kho lưu trữ. Mã kệ hiện hành: khu A, dãy hai, ngăn ba.
-      Cảnh báo: có mười hai thùng hết hạn, bỏ qua.
-      Xác nhận chữ số trung tâm của chuỗi truy cập: ba.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Báo cáo vụ tai nạn của Minh đã bị sửa bằng tài khoản Duy. Chữ số của kho lưu trữ là ba. Muốn
+      xem báo cáo ban đầu, tìm thùng hồ sơ nhãn đỏ trong kho.
   friend_clue3:
     file: friend_clue3
     speaker: Minh
     max_seconds: 20
-    target_seconds: 18
+    target_seconds: 14
     voice_hint: male_urgent
     acting:
-      tone: "Bạn hacker, thì thầm gấp, gần micro."
-      pace: "Nhanh, hơi đứt hơi; chậm lại khi nói số 9 và cảnh báo 113."
-      pauses: "0.6s trước 'Đừng gọi một một ba'; 0.4s sau số chín."
-      emotion: "Sợ hãi thật, quan tâm bạn, tức giận với hệ thống."
-    text: >
-      Minh đây. Tao vào được log tạm. Chữ số cuối là chín — nhớ: chín.
-      Có dòng nhiễu ghi bốn và tám, bỏ hết.
-      Nghe tao: đừng gọi một một ba. Họ sẽ tưởng mày đột nhập và bắt mày ngay.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Tin nhắn ngày bảy tháng mười một. Minh đây. Duy yêu cầu tắt chế độ tự mở cửa khi có sự cố. Tôi
+      đã phản đối. Khải có ký nhận lệnh đó. Chữ số cuối là chín. Hãy giữ tin nhắn này.
   friend_refuse:
     file: friend_refuse
     speaker: Minh
-    max_seconds: 8
+    max_seconds: 12
     target_seconds: 7
     voice_hint: male_urgent
     acting:
-      tone: "Cắt ngang, cáu nhẹ, thì thầm."
-      pace: "Nhanh."
-      pauses: "0.3s cuối."
-      emotion: "Từ chối giúp vì chưa đủ tín hiệu."
-    text: >
-      Minh đây. Chưa nghe phòng bảo vệ thì đừng hỏi tao.
-      Gọi một không một trước. Cúp.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Chưa nghe được tin nhắn. Hãy gọi một không một trước, rồi nối lại dây điện thoại trong phòng
+      kỹ thuật.
   door_prompt:
     file: door_prompt
     speaker: ORION
-    max_seconds: 5
-    target_seconds: 4
+    max_seconds: 13
+    target_seconds: 7
     voice_hint: orion_cold
     acting:
-      tone: "Ngắn, rõ, như nhắc nhập PIN."
-      pace: "Chậm rõ từng từ."
-      pauses: "0.2s trước 'ba số'."
-      emotion: "Lịch sự máy móc."
-    text: >
-      Bàn phím cửa chính. Nhập mật mã ba số.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Nhập ba chữ số đã nghe từ máy một không một, một không hai, một không ba, theo đúng thứ tự đó.
   door_wrong:
     file: door_wrong
     speaker: ORION
-    max_seconds: 6
-    target_seconds: 5
+    max_seconds: 9
+    target_seconds: 4
     voice_hint: orion_cold
     acting:
-      tone: "Lạnh hơn một bậc."
-      pace: "Đều."
-      pauses: "0.3s."
-      emotion: "Cảnh báo nhẹ, chưa báo động."
-    text: >
-      Sai rồi. Hãy thử lại.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Mã không khớp. Kiểm tra lại bản ghi của từng bộ phận.
   door_wrong_2left:
     file: door_wrong_2left
     speaker: ORION
-    max_seconds: 6
+    max_seconds: 10
     target_seconds: 5
     voice_hint: orion_cold
     acting:
-      tone: "Lạnh, nhấn 'còn hai lần'."
-      pace: "Chậm."
-      pauses: "0.4s trước câu còn lượt."
-      emotion: "Đe dọa lịch sự."
-    text: >
-      Sai rồi. Bạn còn hai lần thử.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Mã không khớp. Còn hai lần trước khi chuyển sang kiểm tra thủ công.
   door_wrong_1left:
     file: door_wrong_1left
     speaker: ORION
-    max_seconds: 6
+    max_seconds: 9
     target_seconds: 5
     voice_hint: orion_cold
     acting:
-      tone: "Rất thấp, gần như thì thầm hệ thống."
-      pace: "Chậm, nặng."
-      pauses: "0.5s."
-      emotion: "Áp lực — sắp khóa bạn lại."
-    text: >
-      Sai rồi. Bạn còn một lần thử. Đừng phí.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Mã không khớp. Còn một lần. Hãy đối chiếu lại ba phần mã.
   door_hint:
     file: door_hint
     speaker: ORION
-    max_seconds: 6
-    target_seconds: 5
+    max_seconds: 12
+    target_seconds: 6
     voice_hint: orion_cold
     acting:
-      tone: "Giễu nhẹ, vẫn lịch sự."
-      pace: "Chậm."
-      pauses: "0.3s."
-      emotion: "ORION 'giúp' nhưng không nói số."
-    text: >
-      Gợi ý: bạn đã nghe đủ ba giọng. Hãy xếp chúng theo thứ tự gọi.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: 'Thứ tự mã: bảo vệ, lưu trữ, kỹ thuật. Máy một không một, một không hai, một không ba.'
   ending1_escape:
     file: ending1_escape
     speaker: ORION
     max_seconds: 20
-    target_seconds: 18
+    target_seconds: 5
     voice_hint: orion_cold
     acting:
-      tone: "Vẫn lạnh nhưng có một nhịp 'buông' cuối cảnh."
-      pace: "Chậm; để khoảng trống cho SFX còi tắt / khóa mở."
-      pauses: "0.8s trước câu điện thoại reo; 1.0s im lặng cuối cho SFX reo."
-      emotion: "Thắng lợi của người chơi — ORION ghi nhận, không chúc mừng."
-      sfx_tail: "phone_ring (2–3 hồi) — hook trailer"
-    text: >
-      Mật mã đúng. Còi đã tắt. Khóa thoát hiểm mở.
-      Bạn được phép rời Orion Tower.
-      ... Có một cuộc gọi đến. Điện thoại đang reo.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Mật mã đúng. Cửa đã mở. Hãy mang bản sao báo cáo ra sảnh.
   ending2_alarm:
     file: ending2_alarm
     speaker: ORION
     max_seconds: 15
-    target_seconds: 13
+    target_seconds: 7
     voice_hint: orion_cold
     acting:
-      tone: "Cứng, dứt khoát; nền sẽ có còi."
-      pace: "Nhanh hơn intro."
-      pauses: "0.3s."
-      emotion: "Kết thúc xấu — bị bắt giữ."
-      sfx: "alarm_siren dưới giọng"
-    text: >
-      Quá nhiều lần sai. Báo động toàn tòa.
-      Đơn vị an ninh đang tới. Bạn đã bị khóa trong hệ thống.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Yêu cầu tự mở cửa đã dừng. Nhân viên an ninh đang lên tầng bảy. Chờ họ mở cửa bằng tay.
   ending3_police:
     file: ending3_police
     speaker: ORION
     max_seconds: 20
-    target_seconds: 17
+    target_seconds: 9
     voice_hint: orion_cold
     acting:
-      tone: "Lịch sự đến lạnh người; twist lộ ra."
-      pace: "Chậm, rõ."
-      pauses: "0.7s trước câu 'kẻ đột nhập'."
-      emotion: "ORION 'hợp tác' với 113 chống lại bạn."
-    text: >
-      Bạn đã gọi một một ba. Cảm ơn vì đã xác nhận vị trí.
-      Báo cáo gửi đi: có kẻ đột nhập trong Orion Tower.
-      Cảnh sát sẽ tới. Xin giữ nguyên vị trí. Kết thúc liên lạc.
-
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Đã nhận yêu cầu hỗ trợ tại tầng bảy. Tránh xa cánh cửa. Tổ hỗ trợ đang đến. Giữ nguyên những
+      tài liệu đã tìm được.
   invalid_line:
     file: invalid_line
     speaker: ORION
-    max_seconds: 4
-    target_seconds: 3
+    max_seconds: 9
+    target_seconds: 4
     voice_hint: orion_cold
     acting:
-      tone: "Ngắn, dứt."
-      pace: "Nhanh rõ."
-      pauses: "không"
-      emotion: "Từ chối."
-    text: >
-      Số không tồn tại. Cúp máy.
+      tone: Rõ, tự nhiên; ORION đều và trung tính, Khải lo nhưng bình tĩnh, Minh là bản ghi làm chứng.
+      pace: Không diễn kiểu kinh dị. Ngắt rõ các chữ số và tên người.
+    text: Số máy không tồn tại. Kiểm tra danh bạ nội bộ.
+story_revision: 0711-realistic-2026-12-01

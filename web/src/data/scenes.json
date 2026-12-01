@@ -13,8 +13,8 @@
           "id": "title_main",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/title.webp",
-            "mobile": "/assets/art/pages/title_m.webp"
+            "desktop": "/assets/art/flat/title.svg",
+            "mobile": "/assets/art/flat/title_m.svg"
           },
           "hotspots": [
             {
@@ -49,15 +49,15 @@
           "id": "p1",
           "frame": { "x": 2, "y": 3, "w": 47, "h": 45 },
           "background": {
-            "desktop": "/assets/art/pages/intro_1.webp",
-            "mobile": "/assets/art/pages/intro_1_m.webp"
+            "desktop": "/assets/art/flat/intro_1.svg",
+            "mobile": "/assets/art/flat/intro_1.svg"
           },
           "revealWithLine": 0,
           "bubbles": [
             {
               "id": "b_p1",
               "speaker": "BẠN",
-              "text": "Thêm mười phút nữa thôi.",
+              "text": "Khải đã trễ hẹn bảy phút.",
               "style": "think",
               "anchor": { "x": 70, "y": 18 }
             }
@@ -68,8 +68,8 @@
           "frame": { "x": 51, "y": 3, "w": 47, "h": 45 },
           "clipPath": "polygon(4% 0, 100% 0, 100% 100%, 0 100%)",
           "background": {
-            "desktop": "/assets/art/pages/intro_2.webp",
-            "mobile": "/assets/art/pages/intro_2_m.webp"
+            "desktop": "/assets/art/flat/intro_2.svg",
+            "mobile": "/assets/art/flat/intro_2.svg"
           },
           "revealWithLine": 1,
           "sfxLetters": [
@@ -85,15 +85,15 @@
           "id": "p3",
           "frame": { "x": 2, "y": 51, "w": 47, "h": 46 },
           "background": {
-            "desktop": "/assets/art/pages/intro_3.webp",
-            "mobile": "/assets/art/pages/intro_3_m.webp"
+            "desktop": "/assets/art/flat/intro_3.svg",
+            "mobile": "/assets/art/flat/intro_3.svg"
           },
           "revealWithLine": 2,
           "bubbles": [
             {
               "id": "b_p3",
               "speaker": "ORION",
-              "text": "Hai mươi hai giờ bốn mươi bảy…",
+              "text": "22:47. Lệnh khóa từ tài khoản quản trị.",
               "style": "orion",
               "anchor": { "x": 50, "y": 78 }
             }
@@ -103,15 +103,15 @@
           "id": "p4",
           "frame": { "x": 51, "y": 51, "w": 47, "h": 46 },
           "background": {
-            "desktop": "/assets/art/pages/intro_4.webp",
-            "mobile": "/assets/art/pages/intro_4_m.webp"
+            "desktop": "/assets/art/flat/intro_4.svg",
+            "mobile": "/assets/art/flat/intro_4.svg"
           },
           "revealWithLine": 3,
           "bubbles": [
             {
               "id": "b_p4",
               "speaker": "BẠN",
-              "text": "Phải tìm cách thôi.",
+              "text": "Ai vừa ra lệnh khóa tầng này?",
               "style": "say",
               "anchor": { "x": 28, "y": 22 }
             }
@@ -130,8 +130,8 @@
           "id": "office_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/office_hub.webp",
-            "mobile": "/assets/art/pages/office_hub_m.webp"
+            "desktop": "/assets/art/flat/office_hub.svg",
+            "mobile": "/assets/art/flat/office_hub.svg"
           },
           "props": [],
           "hotspots": [
@@ -245,13 +245,13 @@
           "id": "guard_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/guard_room.webp",
-            "mobile": "/assets/art/pages/guard_room_m.webp"
+            "desktop": "/assets/art/flat/guard_room.svg",
+            "mobile": "/assets/art/flat/guard_room.svg"
           },
           "hotspots": [
             {
               "id": "hs_cctv",
-              "label": "Màn hình CCTV",
+              "label": "Màn hình camera",
               "shape": { "kind": "rect", "rect": { "x": 39, "y": 11, "w": 41, "h": 43 } },
               "action": { "type": "puzzle", "puzzleId": "cctv_timeline" },
               "when": { "flagsNone": ["cctv_complete"] }
@@ -305,13 +305,13 @@
           "id": "archive_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/archive_room.webp",
-            "mobile": "/assets/art/pages/archive_room_m.webp"
+            "desktop": "/assets/art/flat/archive_room.svg",
+            "mobile": "/assets/art/flat/archive_room.svg"
           },
           "hotspots": [
             {
               "id": "hs_terminal",
-              "label": "Terminal",
+              "label": "Máy tính lưu hồ sơ",
               "shape": { "kind": "rect", "rect": { "x": 45, "y": 40, "w": 17, "h": 22 } },
               "action": { "type": "puzzle", "puzzleId": "terminal_password" },
               "when": { "flagsNone": ["terminal_complete"] }
@@ -358,13 +358,13 @@
           "id": "hacker_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/minh_room.webp",
-            "mobile": "/assets/art/pages/minh_room_m.webp"
+            "desktop": "/assets/art/flat/minh_room.svg",
+            "mobile": "/assets/art/flat/minh_room.svg"
           },
           "hotspots": [
             {
               "id": "hs_cables",
-              "label": "Tủ rack — bảng nối dây",
+              "label": "Tủ nối dây điện thoại",
               "shape": { "kind": "rect", "rect": { "x": 46, "y": 7, "w": 11, "h": 37 } },
               "action": { "type": "puzzle", "puzzleId": "cable_patch" },
               "when": { "flagsNone": ["cables_complete"] }
@@ -408,8 +408,8 @@
           "id": "door_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/door_room.webp",
-            "mobile": "/assets/art/pages/door_room_m.webp"
+            "desktop": "/assets/art/flat/door_room.svg",
+            "mobile": "/assets/art/flat/door_room.svg"
           },
           "hotspots": [
             {
@@ -431,15 +431,15 @@
     {
       "id": "page_ending_win",
       "stage": "ending_win",
-      "title": "KẾT 1 — Thoát",
+      "title": "KẾT 1 — Bản gốc",
       "transitionIn": "fade",
       "panels": [
         {
           "id": "end_win",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/end_win.webp",
-            "mobile": "/assets/art/pages/end_win_m.webp"
+            "desktop": "/assets/art/flat/end_win.svg",
+            "mobile": "/assets/art/flat/end_win.svg"
           },
           "hotspots": []
         }
@@ -448,15 +448,15 @@
     {
       "id": "page_ending_alarm",
       "stage": "ending_alarm",
-      "title": "KẾT 2 — Báo động",
+      "title": "KẾT 2 — Bàn giao",
       "transitionIn": "glitch",
       "panels": [
         {
           "id": "end_alarm",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/end_alarm.webp",
-            "mobile": "/assets/art/pages/end_alarm_m.webp"
+            "desktop": "/assets/art/flat/end_alarm.svg",
+            "mobile": "/assets/art/flat/end_alarm.svg"
           },
           "hotspots": []
         }
@@ -465,15 +465,15 @@
     {
       "id": "page_ending_police",
       "stage": "ending_police",
-      "title": "KẾT 3 — 113",
+      "title": "KẾT 3 — Người làm chứng",
       "transitionIn": "fade",
       "panels": [
         {
           "id": "end_police",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/pages/end_police.webp",
-            "mobile": "/assets/art/pages/end_police_m.webp"
+            "desktop": "/assets/art/flat/end_police.svg",
+            "mobile": "/assets/art/flat/end_police.svg"
           },
           "hotspots": []
         }

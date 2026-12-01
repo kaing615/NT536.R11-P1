@@ -1,0 +1,148 @@
+{
+  "engine": "vibi",
+  "model": "eleven_v4_turbo",
+  "language": "vi",
+  "story_revision": "0711-realistic-2026-12-01",
+  "clips": {
+    "intro": {
+      "task_id": "161230cc-cbc5-4ff8-a1f9-bfc54d14ce5c",
+      "signature": "17195cf0e51648edc5c804a52dcebb86a92449717179e8aab42b8991392330b6",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 12.356,
+      "sha256": "d37f1112e3669fce9015bb80162b630227765bfb7721577b4985a17f60a8759b"
+    },
+    "guard_clue1": {
+      "task_id": "934e2183-3511-449f-b06e-9040f870c291",
+      "signature": "ff9f584c9a294217fb6f40c11dbcfdfdfc9a2bf263259c96702a162ff7a6fdf3",
+      "speaker": "Chu_Khai",
+      "voice_id": "1vQIxPxX4lsNi2g3Z4cF",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 11.076,
+      "sha256": "aca21663883c58c162ce99043439b524de8dc607991d47c6266479fa5048675b"
+    },
+    "archive_clue2": {
+      "task_id": "1055f3e4-f4fd-4a20-a6a9-b9d5377ef1c3",
+      "signature": "f98a208dd00c0124b04e7249fda950a854859d4399015072f4a5c90ff3dea162",
+      "speaker": "May_kho",
+      "voice_id": "Hq7udsaTAvCBrAg8DSP2",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 9.091,
+      "sha256": "72d4543adbc48b459c08440d62367b046a280cb9ce159da2b848179a14c4f619"
+    },
+    "friend_clue3": {
+      "task_id": "4736420e-2699-4b8d-8ebe-f190cee747c3",
+      "signature": "070c16f742d625b29ee4eaa655e92ec2121783f7e02e76c5d41ac5581c5bd72d",
+      "speaker": "Minh",
+      "voice_id": "uJQBnAMc33Lfc8J84XQY",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 11.154,
+      "sha256": "e6a904eee161aad823bb1aa04cd6001777206c5f9b3976a8eb109f925cfaeae1"
+    },
+    "friend_refuse": {
+      "task_id": "cd75b69d-df66-4d0c-abcb-90ca80cef2a3",
+      "signature": "c3fecd6feb998313f4e6abc72fe9e334376f7f53b8516fc90eee093020090ed4",
+      "speaker": "Minh",
+      "voice_id": "uJQBnAMc33Lfc8J84XQY",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 5.407,
+      "sha256": "dcff2ca600b4a1e7f3ca006e107e573c0686e09693d3c133f44c4393f47594e7"
+    },
+    "door_prompt": {
+      "task_id": "3e228b82-7d6b-45f9-921c-9afd1cc9f1af",
+      "signature": "e20d042d93ffe7aa18ec5d9c7d8745d75ac4c0f848eb17cbed505401c914f549",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 6.687,
+      "sha256": "3fbaa8ff2fa0a860cdce1b253df59186eb24a75c9f79104f388f6def4b220c55"
+    },
+    "door_wrong": {
+      "task_id": "59f65db4-2d0b-4ca8-9bc4-33f708e2cb8f",
+      "signature": "c28c40515dfbedd6fb17e4334f6787853c4f076d483c0b2d097a1561d68b6ff0",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 3.474,
+      "sha256": "65c0362b79c6d1e27462255b2854f607048d737ebfb34b4811a1e3a97cb2dfb8"
+    },
+    "door_wrong_2left": {
+      "task_id": "7f6ae70d-dfb6-4e2d-8175-3c7af029f097",
+      "signature": "17d25ae3ba2c14e87eb41c2a7e7b77c24eeedd6ffff4b4785098ecd85e1d9af9",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 4.206,
+      "sha256": "dd4149370180aabcf2a1496dd539a2fc50b8ff9f404327097f58c5b1c18bccbf"
+    },
+    "door_wrong_1left": {
+      "task_id": "bcf521e3-6122-4cf8-9e19-3603f27dd038",
+      "signature": "506d33aab335b1af748bc97e6f9ceb5dd174fd4414ab0c762c09f65512980fc1",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 4.206,
+      "sha256": "12256f694fce0187475c74526a8cac127fe42fad1c2d700401df8c8086bb0cf6"
+    },
+    "door_hint": {
+      "task_id": "93aa3879-7a36-4b64-9eae-e0159141f9bb",
+      "signature": "c2f6027a873ca83ea5fba4e660f81d94ee2c5c572855e8cd77cbd187d47c17ff",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 6.922,
+      "sha256": "0343197c1d767540c2f2a256182928f058acaa1f3252c47f8fb83521b13e7c9d"
+    },
+    "ending1_escape": {
+      "task_id": "6b4a3654-7197-4eb3-b304-5349490111e7",
+      "signature": "6fb270699a7fee58fe9615be6cf7c155d995937b9ecedbe193e56b6763ed0742",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 4.206,
+      "sha256": "f26ad9e7c8a18236eb82a78dd3ce43d69213e336585762b4494f1fd68c13aa07"
+    },
+    "ending2_alarm": {
+      "task_id": "1b2aaddd-cdb2-46f0-b497-7d3543332374",
+      "signature": "a770032cc5550e988ece85d19a69727f9edbd09db0e9d1aacfeacaa638033f3c",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 5.878,
+      "sha256": "3c631511c93aaf14293aab89ab0b07485c4e011d6ed04471de0d245053ab41fd"
+    },
+    "ending3_police": {
+      "task_id": "6de1acd6-f799-4d60-a418-41d1afea36aa",
+      "signature": "4ba2de4d2740da18001ac7c28b2226dc627978d18901d9849079633ed6516bca",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 7.314,
+      "sha256": "f150e5ebfee946be90f73f07ab1d544dcb0ad603cfedcdfac600f5b178bc27b9"
+    },
+    "invalid_line": {
+      "task_id": "f0762280-7078-4153-ae69-f150ad983ada",
+      "signature": "b0287e175cc0b3a9b72ce8db8ac9c6e7c020ca717f92fc42218068ee6b4b3bd4",
+      "speaker": "ORION",
+      "voice_id": "UHS2YO0dX7XwljIvctE7",
+      "model": "eleven_v4_turbo",
+      "provider": "elevenlabs",
+      "seconds": 3.161,
+      "sha256": "01eb24d51596710d9c43de1169132fdde2b676d47784fd1436a3020d6977b9fa"
+    }
+  }
+}
