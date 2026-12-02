@@ -1,5 +1,6 @@
 import type { Game } from "@/engine/game";
 import { trapDialogFocus } from "./focus";
+import { THEME_IDS, THEMES, isThemeId, themeOf } from "@/engine/theme";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -31,6 +32,15 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
       </label>
       <p class="modal-note" id="settings-difficulty-help">${difficultyDef(s.difficulty ?? defaultDifficultyId()).blurb}</p>
       <p class="modal-note">Ván đang chơi: ${difficultyOf(game.save).label}. Đổi độ khó rồi bấm «Chơi lại từ đầu» để áp dụng.</p>
+      <label class="settings-theme">Giao diện
+        <select data-theme-select aria-describedby="settings-theme-help">
+          ${THEME_IDS.map(
+            (id) =>
+              `<option value="${id}" ${id === themeOf(s) ? "selected" : ""}>${THEMES[id].label}</option>`,
+          ).join("")}
+        </select>
+      </label>
+      <p class="modal-note" id="settings-theme-help">${THEMES[themeOf(s)].blurb}</p>
       <label>Giọng <input type="range" min="0" max="1" step="0.05" data-k="volVoice" value="${s.volVoice}" /></label>
       <label>SFX <input type="range" min="0" max="1" step="0.05" data-k="volSfx" value="${s.volSfx}" /></label>
       <label>Nhạc <input type="range" min="0" max="1" step="0.05" data-k="volMusic" value="${s.volMusic}" /></label>
@@ -64,6 +74,14 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
     if (isDifficultyId(v)) {
       game.applySettingsPatch({ difficulty: v });
       modal.querySelector("#settings-difficulty-help")!.textContent = difficultyDef(v).blurb;
+    }
+  });
+  modal.querySelector<HTMLSelectElement>("[data-theme-select]")?.addEventListener("change", (e) => {
+    const v = (e.currentTarget as HTMLSelectElement).value;
+    if (isThemeId(v)) {
+      game.applySettingsPatch({ theme: v });
+      game.persist();
+      modal.querySelector("#settings-theme-help")!.textContent = THEMES[v].blurb;
     }
   });
   modal.querySelector("[data-close]")?.addEventListener("click", () => {

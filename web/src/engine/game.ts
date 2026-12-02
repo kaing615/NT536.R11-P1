@@ -17,6 +17,7 @@ import { endingStars } from "./scoring";
 import { cctvJournalText } from "@/puzzles/cctv";
 import { CONTENT } from "@/puzzles/content";
 import { defaultDifficultyId, difficultyIdOf } from "./difficulty";
+import { themeOf } from "./theme";
 import { LOCAL_CLIPS } from "@/phone/clips";
 
 export type GameListener = () => void;
@@ -162,10 +163,9 @@ export class Game {
 
   applySettingsPatch(patch: Partial<SaveData["settings"]>) {
     Object.assign(this.save.settings, patch);
-    document.documentElement.dataset.reducedMotion = this.save.settings.reducedMotion
-      ? "1"
-      : "0";
+    document.documentElement.dataset.reducedMotion = this.save.settings.reducedMotion ? "1" : "0";
     document.documentElement.dataset.highContrast = this.save.settings.highContrast ? "1" : "0";
+    document.documentElement.dataset.theme = themeOf(this.save.settings);
     document.documentElement.style.setProperty(
       "--font-scale",
       String(this.save.settings.fontScale),
@@ -287,7 +287,8 @@ export class Game {
     // Cửa (cục bộ) và bridge SIP có thể cùng báo kết — chỉ chốt một lần
     if (this.overlay === "ending" && String(this.save.stage).startsWith("ending_")) return;
     this.phone?.getWave().detach();
-    const clip = kind === "win" ? "ending1_escape" : kind === "alarm" ? "ending2_alarm" : "ending3_police";
+    const clip =
+      kind === "win" ? "ending1_escape" : kind === "alarm" ? "ending2_alarm" : "ending3_police";
     this.playLocal(LOCAL_CLIPS[clip]);
     this.overlay = null;
     this.activePuzzleId = null;

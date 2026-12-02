@@ -31,4 +31,4 @@ ORION là bộ điều khiển thi hành lệnh, không có ý chí. Máy 103 gh
 
 `scripts/tts_draft.py --engine vibi --publish` sinh đồng thời WAV, bản chép thoại điện thoại và manifest phiên bản. Không sửa riêng `phone-dialogue.json` rồi bỏ quên WAV.
 
-Mục tiêu ở đầu màn hình phải nói rõ chỗ cần đến, đồ vật cần bấm và hành động tiếp theo. Mục tiêu thay đổi sau khi nhặt đủ giấy, vào phòng, đọc hướng dẫn nối dây hoặc gọi từng số máy. Không dùng câu hỏi tu từ thay cho hướng dẫn. Nhật ký lưu nội dung đã nghe để người chơi có thể đọc lại. Toàn bộ giao diện dùng Arial và không dùng bullet để nối các nhãn.
+Mục tiêu ở đầu màn hình phải nói rõ chỗ cần đến, đồ vật cần bấm và hành động tiếp theo. Mục tiêu thay đổi sau khi nhặt đủ giấy, vào phòng, đọc hướng dẫn nối dây hoặc gọi từng số máy. Không dùng câu hỏi tu từ thay cho hướng dẫn. Nhật ký lưu nội dung đã nghe để người chơi có thể đọc lại. Giao diện dùng font tự host theo từng giao diện (xem `DESIGN.md`) và không dùng bullet để nối các nhãn.

@@ -1,0 +1,343 @@
+/* ORION: 5 thế giới thị giác. Mọi bề mặt đọc token --t-*; mỗi theme chỉ khai báo token và vài nét riêng. */
+
+/* ---------- Token theo theme ---------- */
+html[data-theme="exit"] {
+  --t-bg: #0b1118; --t-bar: #0b1118;
+  --t-surface: #0e1d17; --t-surface-2: #16291f;
+  --t-ink: #f1f3ee; --t-dim: #b9c9bf;
+  --t-line: rgba(241, 243, 238, 0.18); --t-line-strong: rgba(241, 243, 238, 0.5);
+  --t-accent: #3bbd7e; --t-accent-deep: #1f7a4d; --t-accent-ink: #06130c;
+  --t-signal: #ff7b70; --t-warn: #f2b01e;
+  --t-paper: #f1f3ee; --t-paper-ink: #0b1118;
+  --t-radius: 6px;
+  --t-shadow: inset 0 0 0 5px #0e1d17, inset 0 0 0 7px rgba(241, 243, 238, 0.55), 0 18px 44px rgba(0, 0, 0, 0.5);
+  --t-head: "Barlow Condensed", "Barlow", "Segoe UI", Arial, sans-serif;
+  --t-body: "Barlow", "Segoe UI", Arial, sans-serif;
+  --t-head-weight: 700; --t-head-case: uppercase; --t-head-track: 0.03em;
+}
+html[data-theme="dossier"] {
+  --t-bg: #14100c; --t-bar: #100d09;
+  --t-surface: #1f1912; --t-surface-2: #2a2218;
+  --t-ink: #efe6d8; --t-dim: #bcae9a;
+  --t-line: rgba(239, 230, 216, 0.14); --t-line-strong: rgba(185, 138, 78, 0.6);
+  --t-accent: #d1a15e; --t-accent-deep: #b98a4e; --t-accent-ink: #1a120c;
+  --t-signal: #e8766b; --t-warn: #d1a15e;
+  --t-paper: #efe6d8; --t-paper-ink: #1a120c;
+  --t-radius: 2px;
+  --t-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --t-head: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --t-body: "Barlow", "Segoe UI", Arial, sans-serif;
+  --t-head-weight: 700; --t-head-case: none; --t-head-track: -0.01em;
+}
+html[data-theme="acetate"] {
+  --t-bg: #0d171e; --t-bar: #0d171e;
+  --t-surface: #14232c; --t-surface-2: #1d303b;
+  --t-ink: #f2efe6; --t-dim: #b6c3cb;
+  --t-line: rgba(242, 239, 230, 0.16); --t-line-strong: rgba(242, 239, 230, 0.4);
+  --t-accent: #e8c53a; --t-accent-deep: #b9961c; --t-accent-ink: #1a1608;
+  --t-signal: #ff8a73; --t-warn: #e0872c;
+  --t-paper: #f2efe6; --t-paper-ink: #1a1f22;
+  --t-radius: 2px;
+  --t-shadow: 6px 8px 0 rgba(0, 0, 0, 0.3);
+  --t-head: "Archivo", "Segoe UI", Arial, sans-serif;
+  --t-body: "Archivo", "Segoe UI", Arial, sans-serif;
+  --t-head-weight: 700; --t-head-case: none; --t-head-track: -0.01em;
+  --ease-out: steps(2, end); --press: 90ms;
+}
+html[data-theme="section"] {
+  --t-bg: #0a0f14; --t-bar: #0a0f14;
+  --t-surface: #101820; --t-surface-2: #17222c;
+  --t-ink: #e9ebe6; --t-dim: #aab5bf;
+  --t-line: rgba(233, 235, 230, 0.14); --t-line-strong: rgba(216, 162, 74, 0.5);
+  --t-accent: #d8a24a; --t-accent-deep: #a8782a; --t-accent-ink: #14100a;
+  --t-signal: #f08a7e; --t-warn: #d8a24a;
+  --t-paper: #e9ebe6; --t-paper-ink: #10161c;
+  --t-radius: 0;
+  --t-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --t-head: "Roboto Slab", Georgia, serif;
+  --t-body: "Archivo", "Segoe UI", Arial, sans-serif;
+  --t-head-weight: 500; --t-head-case: none; --t-head-track: 0;
+}
+html[data-theme="canon"] {
+  --t-bg: #080e15; --t-bar: #080e15;
+  --t-surface: #101c26; --t-surface-2: #1a2a38;
+  --t-ink: #e8edf5; --t-dim: #aab9c9;
+  --t-line: rgba(232, 237, 245, 0.14); --t-line-strong: rgba(232, 237, 245, 0.32);
+  --t-accent: #e8953a; --t-accent-deep: #b56a1e; --t-accent-ink: #1a1008;
+  --t-signal: #ff8c85; --t-warn: #e8953a;
+  --t-paper: #efe6d8; --t-paper-ink: #1a120c;
+  --t-radius: 4px;
+  --t-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --t-head: "Archivo", "Segoe UI", Arial, sans-serif;
+  --t-body: "Archivo", "Segoe UI", Arial, sans-serif;
+  --t-head-weight: 700; --t-head-case: none; --t-head-track: -0.015em;
+}
+
+/* ---------- Nối token vào biến cũ để CSS hiện có đổi theo ---------- */
+html[data-theme] {
+  --font: var(--t-body);
+  --font-display: var(--t-head);
+  --mono: var(--t-body);
+  --amber: var(--t-accent);
+  --amber-deep: var(--t-accent-deep);
+  --paper: var(--t-paper);
+  --ink: var(--t-bg);
+  --fog: var(--t-ink);
+  --fog-dim: var(--t-dim);
+  --alarm: var(--t-signal);
+  color-scheme: dark;
+  scrollbar-color: var(--t-line-strong) transparent;
+}
+html[data-theme] body { background: var(--t-bg); color: var(--t-ink); font-family: var(--t-body); }
+html[data-theme] ::selection { background: var(--t-accent); color: var(--t-accent-ink); }
+html[data-theme] :focus-visible { outline: 2px solid var(--t-accent); outline-offset: 3px; }
+
+/* ---------- Chữ: không còn nhãn 9 đến 11px, nhãn viết thường câu ---------- */
+html[data-theme] .eyebrow,
+html[data-theme] .title-brand-kicker,
+html[data-theme] .title-file,
+html[data-theme] .title-timestamp,
+html[data-theme] .title-edition {
+  text-transform: lowercase; letter-spacing: 0.02em; font-size: 13px; font-family: var(--t-body); font-weight: 500;
+}
+html[data-theme] .eyebrow { display: inline-block; }
+html[data-theme] .eyebrow::first-letter,
+html[data-theme] .title-brand-kicker::first-letter,
+html[data-theme] .title-file::first-letter { text-transform: uppercase; }
+html[data-theme] .hud-clock-label,
+html[data-theme] .note-digits label,
+html[data-theme] .phone-heading,
+html[data-theme] .phone-mode-label,
+html[data-theme] .phone-speed,
+html[data-theme] .ending-frame,
+html[data-theme] .bubble-speaker,
+html[data-theme] .bubble-hint,
+html[data-theme] .title-difficulty-blurb,
+html[data-theme] .title-steps,
+html[data-theme] .title-record,
+html[data-theme] .chapter-number span,
+html[data-theme] .evidence-list li > span {
+  font-family: var(--t-body); font-size: 12px; letter-spacing: 0.02em; text-transform: none;
+}
+html[data-theme] .hud-btn { font-size: 13px; line-height: 1.2; font-family: var(--t-body); font-weight: 500; }
+html[data-theme] .title-brand-line { font-size: 16px; }
+html[data-theme] .hud-clock-time,
+html[data-theme] .phone-lcd-digits,
+html[data-theme] .phone-key,
+html[data-theme] .note-digits input { font-variant-numeric: tabular-nums; }
+
+/* Tiêu đề dùng giọng của theme */
+html[data-theme] .title-brand-name,
+html[data-theme] .chapter-number,
+html[data-theme] .hud-panel h2,
+html[data-theme] .hud-panel h3,
+html[data-theme] .puzzle-head h2,
+html[data-theme] .modal-card h2,
+html[data-theme] .a11y-card h1,
+html[data-theme] .dossier-heading h3,
+html[data-theme] .ending-card h1,
+html[data-theme] .ending-card h2 {
+  font-family: var(--t-head); font-weight: var(--t-head-weight); text-transform: var(--t-head-case);
+  letter-spacing: var(--t-head-track); line-height: 1.15;
+}
+html[data-theme] .orion-wordmark { font-family: var(--t-head); font-weight: var(--t-head-weight); letter-spacing: 0.14em; }
+
+/* ---------- Bề mặt chung ---------- */
+html[data-theme] .hud-mount,
+html[data-theme] .investigation-bar { background: var(--t-bar); border-color: var(--t-line); color: var(--t-ink); }
+html[data-theme] .page-stage { border-color: var(--t-line); }
+html[data-theme] .title-chrome { border-color: var(--t-line); }
+html[data-theme] .title-chrome footer { color: var(--t-dim); }
+
+html[data-theme] .hud-panel,
+html[data-theme] .puzzle-shell,
+html[data-theme] .phone-chassis,
+html[data-theme] .modal-card,
+html[data-theme] .a11y-card,
+html[data-theme] .ending-card,
+html[data-theme] .toast {
+  background: var(--t-surface); color: var(--t-ink);
+  border: 1px solid var(--t-line-strong); border-radius: var(--t-radius); box-shadow: var(--t-shadow);
+}
+html[data-theme] .toast { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+html[data-theme] .toast-penalty { background: var(--t-signal); color: #1a0705; border-color: transparent; }
+html[data-theme] .toast-warn { background: var(--t-warn); color: #1a1208; border-color: transparent; }
+html[data-theme] .toast-bonus { background: var(--t-surface-2); color: var(--t-accent); }
+html[data-theme] .hud-panel-head { border-color: var(--t-line); }
+html[data-theme] .dossier,
+html[data-theme] .note-journal-title { border-color: var(--t-line); }
+html[data-theme] .puzzle-help,
+html[data-theme] .hud-panel > p,
+html[data-theme] .modal-note,
+html[data-theme] .inv-desc,
+html[data-theme] .empty-inventory,
+html[data-theme] .note-journal,
+html[data-theme] .dossier-heading p { color: var(--t-dim); }
+
+/* HUD */
+html[data-theme] .hud-btn { color: var(--t-dim); border: 1px solid transparent; border-radius: var(--t-radius); }
+html[data-theme] .hud-btn:hover { color: var(--t-ink); background: var(--t-surface-2); }
+html[data-theme] .hud-btn[aria-expanded="true"],
+html[data-theme] .hud-btn[aria-pressed="true"] { color: var(--t-accent); border-color: var(--t-line-strong); background: var(--t-surface); }
+html[data-theme] .hud-btn[data-hud="phone"] { color: var(--t-accent); border-color: var(--t-line-strong); }
+html[data-theme] .hud-clock { border-color: var(--t-line); background: none; }
+html[data-theme] .hud-clock-label { color: var(--t-dim); }
+html[data-theme] .hud-clock-time { color: var(--t-ink); }
+html[data-theme] .hud-clock.is-low .hud-clock-time { color: var(--t-accent); }
+html[data-theme] .hud-clock.is-critical { background: none; animation: none; }
+html[data-theme] .hud-clock.is-critical .hud-clock-time { color: var(--t-signal); }
+html[data-theme] .chapter-number { color: var(--t-ink); }
+html[data-theme] .chapter-number span { color: var(--t-dim); }
+html[data-theme] .chapter-copy { border-color: var(--t-line); }
+html[data-theme] .chapter-copy p { color: var(--t-dim); }
+html[data-theme] .objective-label { color: var(--t-ink); }
+html[data-theme] .chapter-progress i { background: var(--t-line-strong); }
+html[data-theme] .chapter-progress .is-active { background: var(--t-accent); }
+html[data-theme] .eyebrow { color: var(--t-accent); }
+
+/* Nút */
+html[data-theme] .btn { background: var(--t-surface-2); color: var(--t-ink); border: 1px solid var(--t-line-strong); border-radius: var(--t-radius); box-shadow: none; font-family: var(--t-body); font-weight: 500; font-size: 14px; }
+html[data-theme] .btn:hover { border-color: var(--t-accent); }
+html[data-theme] .btn-primary { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-accent-ink); font-weight: 700; }
+html[data-theme] .btn-primary:hover { filter: brightness(1.08); }
+html[data-theme] .btn-danger { background: none; border-color: var(--t-signal); color: var(--t-signal); }
+html[data-theme] .title-start { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-accent-ink); border-radius: var(--t-radius); font-family: var(--t-body); font-weight: 700; font-size: 16px; }
+html[data-theme] .title-start:hover { filter: brightness(1.08); }
+html[data-theme] .title-continue { color: var(--t-ink); border-color: var(--t-line-strong); font-size: 14px; }
+html[data-theme] .diff-chip { color: var(--t-dim); font-size: 14px; font-family: var(--t-body); }
+html[data-theme] .diff-chip.is-on { color: var(--t-accent); border-color: var(--t-accent); }
+html[data-theme] .title-difficulty-blurb { color: var(--t-dim); }
+html[data-theme] .title-record { color: var(--t-accent); }
+html[data-theme] .title-brand-name { color: var(--t-paper); }
+html[data-theme] .title-brand-line { color: var(--t-dim); }
+html[data-theme] .title-brand-kicker { color: var(--t-accent); }
+
+/* Ô nhập, bàn phím, màn LCD */
+html[data-theme] .note-digits input,
+html[data-theme] .term-input { background: var(--t-bg); border: 1px solid var(--t-line-strong); color: var(--t-ink); border-radius: var(--t-radius); }
+html[data-theme] .phone-key { background: var(--t-surface-2); border-color: var(--t-line-strong); color: var(--t-ink); border-radius: var(--t-radius); }
+html[data-theme] .phone-key-call { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-accent-ink); }
+html[data-theme] .phone-key-113 { background: none; border-color: var(--t-signal); color: var(--t-signal); }
+html[data-theme] .phone-pad { background: var(--t-bg); border-color: var(--t-line); }
+html[data-theme] .phone-x,
+html[data-theme] .phone-speed { background: var(--t-surface-2); border-color: var(--t-line-strong); color: var(--t-ink); }
+html[data-theme] .phone-mode-label { color: var(--t-accent); }
+html[data-theme] .phone-heading { color: var(--t-dim); }
+html[data-theme] .deduction-option { border-color: var(--t-line-strong); color: var(--t-ink); border-radius: var(--t-radius); }
+html[data-theme] .deduction-option:has(input:checked) { border-color: var(--t-accent); }
+html[data-theme] .deduction-form input { accent-color: var(--t-accent); }
+html[data-theme] .deduction-result { color: var(--t-accent); }
+html[data-theme] .ending-frame { color: var(--t-dim); border-color: var(--t-line-strong); }
+html[data-theme] .ending-frame.is-active { color: var(--t-accent); border-color: var(--t-accent); }
+html[data-theme] .evidence-list li { border-color: var(--t-line); }
+html[data-theme] .evidence-list .is-found > span { color: var(--t-accent); }
+html[data-theme] .evidence-list .is-found p { color: var(--t-ink); }
+
+/* Bong bóng thoại */
+html[data-theme] .bubble { background: var(--t-paper); color: var(--t-paper-ink); border: 1px solid var(--t-line-strong); border-radius: var(--t-radius); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+html[data-theme] .bubble-speaker { color: color-mix(in srgb, var(--t-accent-deep) 45%, var(--t-paper-ink)); font-weight: 700; }
+html[data-theme] .bubble-text { font-family: var(--t-body); }
+html[data-theme] .bubble-hint { color: #4a4036; }
+html[data-theme] .bubble-orion { background: var(--t-surface); color: var(--t-ink); border-color: var(--t-line-strong); }
+html[data-theme] .bubble-orion .bubble-speaker { color: var(--t-accent); }
+html[data-theme] .bubble-orion .bubble-hint { color: var(--t-dim); }
+
+/* Bộ chọn giao diện ở màn hình tiêu đề */
+.title-theme { margin-top: 20px; max-width: 420px; }
+.title-theme-label { margin: 0 0 4px; font-size: 12px; color: var(--t-dim); }
+.title-theme .title-difficulty-row { flex-wrap: wrap; gap: 0 18px; }
+
+/* ================= Lối Thoát Nạn: biển báo men thép ================= */
+html[data-theme="exit"] .title-brand {
+  padding: 28px 32px; background: #0f6b43; border-radius: 8px;
+  box-shadow: inset 0 0 0 4px #0f6b43, inset 0 0 0 6px #f1f3ee, 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="exit"] .title-brand-name { color: #fff; font-size: clamp(56px, 7vw, 104px); line-height: 1.05; }
+html[data-theme="exit"] .title-brand-kicker { color: #fff0c2; }
+html[data-theme="exit"] .title-brand-line,
+html[data-theme="exit"] .title-difficulty-blurb { color: #e3efe8; }
+html[data-theme="exit"] .title-start { background: #f1f3ee; border-color: #f1f3ee; color: #0b3d25; }
+html[data-theme="exit"] .title-start span { transform: translateX(0); }
+html[data-theme="exit"] .title-continue { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+html[data-theme="exit"] .diff-chip,
+html[data-theme="exit"] .title-theme-label { color: #d7e8de; }
+html[data-theme="exit"] .diff-chip.is-on { color: #fff; border-color: #fff; }
+html[data-theme="exit"] .title-record { color: #fff0c2; }
+html[data-theme="exit"] .hud-btn { text-transform: none; }
+html[data-theme="exit"] .hud-panel h2,
+html[data-theme="exit"] .puzzle-head h2 { color: var(--t-ink); }
+@media (max-width: 720px) { html[data-theme="exit"] .title-brand { padding: 20px; } }
+
+/* ================= Hồ Sơ 0711: phiếu giấy trong tập hồ sơ ================= */
+html[data-theme="dossier"] .hud-panel,
+html[data-theme="dossier"] .puzzle-shell,
+html[data-theme="dossier"] .modal-card { outline: 1px dashed rgba(185, 138, 78, 0.45); outline-offset: -8px; }
+html[data-theme="dossier"] .title-brand {
+  padding: 32px 34px; background: #efe6d8; color: #1a120c; border-radius: 2px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="dossier"] .title-brand-name { color: #1a120c; }
+html[data-theme="dossier"] .title-brand-kicker { color: #a33327; }
+html[data-theme="dossier"] .title-brand-line,
+html[data-theme="dossier"] .title-difficulty-blurb { color: #4a4036; }
+html[data-theme="dossier"] .title-start { background: #a33327; border-color: #a33327; color: #fff; }
+html[data-theme="dossier"] .title-continue { color: #1a120c; border-color: rgba(26, 18, 12, 0.4); }
+html[data-theme="dossier"] .diff-chip,
+html[data-theme="dossier"] .title-theme-label { color: #4a4036; }
+html[data-theme="dossier"] .diff-chip.is-on { color: #a33327; border-color: #a33327; }
+html[data-theme="dossier"] .title-record { color: #6b4a1e; }
+html[data-theme="dossier"] .bubble-text,
+html[data-theme="dossier"] .puzzle-help { font-family: "Source Serif 4", Georgia, serif; }
+@media (max-width: 720px) { html[data-theme="dossier"] .title-brand { padding: 22px; } }
+
+/* ================= Sổ Tay Tab Acetate: tab màu và bìa đặc ================= */
+html[data-theme="acetate"] .hud-btn { border-radius: 0; box-shadow: inset 0 -3px 0 var(--tab, var(--t-line)); }
+html[data-theme="acetate"] .hud-btn[data-hud="inv"] { --tab: #e0872c; }
+html[data-theme="acetate"] .hud-btn[data-hud="note"] { --tab: #e8c53a; }
+html[data-theme="acetate"] .hud-btn[data-hud="phone"] { --tab: #2a9aa3; }
+html[data-theme="acetate"] .hud-btn[data-hud="hint"] { --tab: #6b70e0; }
+html[data-theme="acetate"] .hud-btn[data-hud="settings"] { --tab: #a77bd6; }
+html[data-theme="acetate"] .hud-btn[data-hud="look"] { --tab: #c4693a; }
+html[data-theme="acetate"] .hud-panel,
+html[data-theme="acetate"] .puzzle-shell,
+html[data-theme="acetate"] .phone-chassis,
+html[data-theme="acetate"] .modal-card,
+html[data-theme="acetate"] .ending-card { border-top: 6px solid var(--hue, #e8c53a); }
+html[data-theme="acetate"] #hud-inv { --hue: #e0872c; }
+html[data-theme="acetate"] #hud-note { --hue: #e8c53a; }
+html[data-theme="acetate"] .puzzle-shell { --hue: #6b70e0; }
+html[data-theme="acetate"] .phone-chassis { --hue: #2a9aa3; }
+html[data-theme="acetate"] .modal-card { --hue: #a77bd6; }
+html[data-theme="acetate"] .ending-card { --hue: #e0872c; }
+html[data-theme="acetate"] .title-brand {
+  padding: 32px 32px 32px 52px; background-color: #14232c; border-top: 6px solid #e8c53a;
+  background-image:
+    radial-gradient(circle at 20px 44px, #0d171e 6px, transparent 7px),
+    radial-gradient(circle at 20px calc(100% - 44px), #0d171e 6px, transparent 7px);
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.3);
+}
+html[data-theme="acetate"] .bubble-text,
+html[data-theme="acetate"] .puzzle-help { font-family: "Source Serif 4", Georgia, serif; }
+@media (max-width: 720px) { html[data-theme="acetate"] .title-brand { padding: 22px 22px 22px 40px; } }
+
+/* ================= Mặt Cắt Tòa Nhà: bản vẽ, nét mảnh ================= */
+html[data-theme="section"] .hud-panel,
+html[data-theme="section"] .puzzle-shell,
+html[data-theme="section"] .modal-card,
+html[data-theme="section"] .phone-chassis,
+html[data-theme="section"] .ending-card {
+  background-image: repeating-linear-gradient(90deg, transparent 0 23px, rgba(216, 162, 74, 0.07) 23px 24px),
+    repeating-linear-gradient(0deg, transparent 0 23px, rgba(216, 162, 74, 0.07) 23px 24px);
+}
+html[data-theme="section"] .hud-panel h2::after,
+html[data-theme="section"] .puzzle-head h2::after,
+html[data-theme="section"] .modal-card h2::after { content: ""; display: block; width: 48px; height: 2px; margin-top: 10px; background: var(--t-accent); }
+html[data-theme="section"] .title-brand::before {
+  content: ""; display: block; height: 1px; margin-bottom: 28px;
+  background: linear-gradient(90deg, var(--t-accent) 0 64px, var(--t-line-strong) 64px);
+}
+html[data-theme="section"] .title-brand-name { font-weight: 500; letter-spacing: -0.02em; }
+html[data-theme="section"] .hud-btn { border-radius: 0; }
+
+/* ================= Tối giản: bản gốc đã được dọn ================= */
+html[data-theme="canon"] .title-brand-name { font-weight: 700; }

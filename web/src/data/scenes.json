@@ -7,11 +7,18 @@
       "stage": "title",
       "title": "Tiêu đề",
       "transitionIn": "fade",
-      "preloadNext": ["page_intro"],
+      "preloadNext": [
+        "page_intro"
+      ],
       "panels": [
         {
           "id": "title_main",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/title.svg",
             "mobile": "/assets/art/flat/title_m.svg"
@@ -20,16 +27,40 @@
             {
               "id": "hs_start",
               "label": "Bắt đầu",
-              "shape": { "kind": "rect", "rect": { "x": 6, "y": 58, "w": 28, "h": 12 } },
-              "action": { "type": "start_game" },
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 6,
+                  "y": 58,
+                  "w": 28,
+                  "h": 12
+                }
+              },
+              "action": {
+                "type": "start_game"
+              },
               "chrome": "cta"
             },
             {
               "id": "hs_continue",
               "label": "Tiếp tục",
-              "shape": { "kind": "rect", "rect": { "x": 6, "y": 73, "w": 28, "h": 10 } },
-              "action": { "type": "continue" },
-              "when": { "flagsAll": ["hasSave"] },
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 6,
+                  "y": 73,
+                  "w": 28,
+                  "h": 10
+                }
+              },
+              "action": {
+                "type": "continue"
+              },
+              "when": {
+                "flagsAll": [
+                  "hasSave"
+                ]
+              },
               "chrome": "cta"
             }
           ]
@@ -42,12 +73,23 @@
       "title": "Truyện mở màn",
       "sequenceDialogueId": "intro_sequence",
       "transitionIn": "panel-slide",
-      "onSequenceEnd": { "type": "goto", "pageId": "page_office", "stage": "office" },
-      "preloadNext": ["page_office"],
+      "onSequenceEnd": {
+        "type": "goto",
+        "pageId": "page_office",
+        "stage": "office"
+      },
+      "preloadNext": [
+        "page_office"
+      ],
       "panels": [
         {
           "id": "p1",
-          "frame": { "x": 2, "y": 3, "w": 47, "h": 45 },
+          "frame": {
+            "x": 2,
+            "y": 3,
+            "w": 47,
+            "h": 45
+          },
           "background": {
             "desktop": "/assets/art/flat/intro_1.svg",
             "mobile": "/assets/art/flat/intro_1.svg"
@@ -59,13 +101,21 @@
               "speaker": "BẠN",
               "text": "Khải đã trễ hẹn bảy phút.",
               "style": "think",
-              "anchor": { "x": 70, "y": 18 }
+              "anchor": {
+                "x": 70,
+                "y": 18
+              }
             }
           ]
         },
         {
           "id": "p2",
-          "frame": { "x": 51, "y": 3, "w": 47, "h": 45 },
+          "frame": {
+            "x": 51,
+            "y": 3,
+            "w": 47,
+            "h": 45
+          },
           "clipPath": "polygon(4% 0, 100% 0, 100% 100%, 0 100%)",
           "background": {
             "desktop": "/assets/art/flat/intro_2.svg",
@@ -76,14 +126,22 @@
             {
               "id": "sfx_ram",
               "text": "RẦM!",
-              "anchor": { "x": 55, "y": 40 },
+              "anchor": {
+                "x": 55,
+                "y": 40
+              },
               "anim": "shake"
             }
           ]
         },
         {
           "id": "p3",
-          "frame": { "x": 2, "y": 51, "w": 47, "h": 46 },
+          "frame": {
+            "x": 2,
+            "y": 51,
+            "w": 47,
+            "h": 46
+          },
           "background": {
             "desktop": "/assets/art/flat/intro_3.svg",
             "mobile": "/assets/art/flat/intro_3.svg"
@@ -95,13 +153,21 @@
               "speaker": "ORION",
               "text": "22:47. Lệnh khóa từ tài khoản quản trị.",
               "style": "orion",
-              "anchor": { "x": 50, "y": 78 }
+              "anchor": {
+                "x": 50,
+                "y": 78
+              }
             }
           ]
         },
         {
           "id": "p4",
-          "frame": { "x": 51, "y": 51, "w": 47, "h": 46 },
+          "frame": {
+            "x": 51,
+            "y": 51,
+            "w": 47,
+            "h": 46
+          },
           "background": {
             "desktop": "/assets/art/flat/intro_4.svg",
             "mobile": "/assets/art/flat/intro_4.svg"
@@ -113,7 +179,10 @@
               "speaker": "BẠN",
               "text": "Ai vừa ra lệnh khóa tầng này?",
               "style": "say",
-              "anchor": { "x": 28, "y": 22 }
+              "anchor": {
+                "x": 28,
+                "y": 22
+              }
             }
           ]
         }
@@ -124,113 +193,360 @@
       "stage": "office",
       "title": "Văn phòng — tầng 7",
       "transitionIn": "flip",
-      "preloadNext": ["page_guard", "page_door"],
+      "preloadNext": [
+        "page_guard",
+        "page_door"
+      ],
       "panels": [
         {
           "id": "office_wide",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 137.5,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/office_hub.svg",
             "mobile": "/assets/art/flat/office_hub.svg"
           },
-          "props": [],
+          "props": [
+            {
+              "id": "p_scrap_a",
+              "src": "/assets/art/flat/props/scrap_a.svg",
+              "rect": {
+                "x": 51.68,
+                "y": 65.0,
+                "w": 5.91,
+                "h": 11.23
+              },
+              "z": 3,
+              "rotate": -4,
+              "when": {
+                "flagsNone": [
+                  "got_scrap_a"
+                ]
+              }
+            },
+            {
+              "id": "p_scrap_b",
+              "src": "/assets/art/flat/props/scrap_b.svg",
+              "rect": {
+                "x": 77.86,
+                "y": 62.89,
+                "w": 4.55,
+                "h": 8.64
+              },
+              "z": 3,
+              "rotate": 8,
+              "when": {
+                "flagsNone": [
+                  "got_scrap_b"
+                ]
+              }
+            },
+            {
+              "id": "p_scrap_c",
+              "src": "/assets/art/flat/props/scrap_c.svg",
+              "rect": {
+                "x": 85.0,
+                "y": 66.5,
+                "w": 5.0,
+                "h": 8.8
+              },
+              "z": 3,
+              "rotate": -3,
+              "when": {
+                "flagsNone": [
+                  "got_scrap_c"
+                ]
+              },
+              "clip": "inset(0 50% 0 0)"
+            }
+          ],
           "hotspots": [
             {
               "id": "hs_phone",
               "label": "Điện thoại bàn",
-              "shape": { "kind": "rect", "rect": { "x": 10, "y": 55, "w": 20, "h": 26 } },
-              "action": { "type": "phone" },
-              "when": { "flagsAll": ["directory_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 34.55,
+                  "y": 55,
+                  "w": 14.55,
+                  "h": 26
+                }
+              },
+              "action": {
+                "type": "phone"
+              },
+              "when": {
+                "flagsAll": [
+                  "directory_complete"
+                ]
+              }
             },
             {
               "id": "hs_phone_locked",
               "label": "Điện thoại bàn (chưa danh bạ)",
-              "shape": { "kind": "rect", "rect": { "x": 10, "y": 55, "w": 20, "h": 26 } },
-              "action": { "type": "dialogue", "dialogueId": "office_phone_locked" },
-              "when": { "flagsNone": ["directory_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 34.55,
+                  "y": 55,
+                  "w": 14.55,
+                  "h": 26
+                }
+              },
+              "action": {
+                "type": "dialogue",
+                "dialogueId": "office_phone_locked"
+              },
+              "when": {
+                "flagsNone": [
+                  "directory_complete"
+                ]
+              }
             },
             {
               "id": "hs_window",
               "label": "Cửa sổ",
-              "shape": { "kind": "rect", "rect": { "x": 16, "y": 5, "w": 34, "h": 44 } },
-              "action": { "type": "dialogue", "dialogueId": "office_window" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 38.91,
+                  "y": 5,
+                  "w": 24.73,
+                  "h": 44
+                }
+              },
+              "action": {
+                "type": "dialogue",
+                "dialogueId": "office_window"
+              }
             },
             {
               "id": "hs_door_main",
               "label": "Cửa thoát hiểm",
-              "shape": { "kind": "rect", "rect": { "x": 57, "y": 12, "w": 22, "h": 48 } },
-              "action": { "type": "goto", "pageId": "page_door", "stage": "door" },
-              "when": { "flagsAll": ["cables_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 17.05,
+                  "y": 12.44,
+                  "w": 12.5,
+                  "h": 69.56
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_door",
+                "stage": "door"
+              },
+              "when": {
+                "flagsAll": [
+                  "cables_complete"
+                ]
+              }
             },
             {
               "id": "hs_door_main_locked",
               "label": "Cửa thoát hiểm (khóa)",
-              "shape": { "kind": "rect", "rect": { "x": 57, "y": 12, "w": 22, "h": 48 } },
-              "action": { "type": "dialogue", "dialogueId": "door_main_locked" },
-              "when": { "flagsNone": ["cables_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 17.05,
+                  "y": 12.44,
+                  "w": 12.5,
+                  "h": 69.56
+                }
+              },
+              "action": {
+                "type": "dialogue",
+                "dialogueId": "door_main_locked"
+              },
+              "when": {
+                "flagsNone": [
+                  "cables_complete"
+                ]
+              }
             },
             {
               "id": "hs_door_side",
               "label": "Lối sang phòng bảo vệ",
-              "shape": { "kind": "rect", "rect": { "x": 0, "y": 50, "w": 7, "h": 34 } },
-              "action": { "type": "goto", "pageId": "page_guard", "stage": "guard" },
-              "when": { "flagsAll": ["directory_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 95.45,
+                  "y": 45.0,
+                  "w": 4.18,
+                  "h": 37.0
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_guard",
+                "stage": "guard"
+              },
+              "when": {
+                "flagsAll": [
+                  "directory_complete"
+                ]
+              }
             },
             {
               "id": "hs_door_side_locked",
               "label": "Lối phụ (khóa)",
-              "shape": { "kind": "rect", "rect": { "x": 0, "y": 50, "w": 7, "h": 34 } },
-              "action": { "type": "dialogue", "dialogueId": "door_side_locked" },
-              "when": { "flagsNone": ["directory_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 95.45,
+                  "y": 45.0,
+                  "w": 4.18,
+                  "h": 37.0
+                }
+              },
+              "action": {
+                "type": "dialogue",
+                "dialogueId": "door_side_locked"
+              },
+              "when": {
+                "flagsNone": [
+                  "directory_complete"
+                ]
+              }
             },
             {
               "id": "hs_scrap_keyboard",
               "label": "Mảnh giấy dưới bàn phím",
-              "shape": { "kind": "rect", "rect": { "x": 30, "y": 68, "w": 24, "h": 12 } },
-              "action": { "type": "pickup", "itemId": "scrap_a" },
-              "when": { "flagsNone": ["got_scrap_a"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 49.09,
+                  "y": 68,
+                  "w": 17.45,
+                  "h": 12
+                }
+              },
+              "action": {
+                "type": "pickup",
+                "itemId": "scrap_a"
+              },
+              "when": {
+                "flagsNone": [
+                  "got_scrap_a"
+                ]
+              },
+              "highlightProp": "p_scrap_a"
             },
             {
               "id": "hs_scrap_mug",
               "label": "Mảnh giấy trong cốc",
-              "shape": { "kind": "rect", "rect": { "x": 67, "y": 64, "w": 12, "h": 20 } },
-              "action": { "type": "pickup", "itemId": "scrap_b" },
-              "when": { "flagsNone": ["got_scrap_b"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 76.0,
+                  "y": 64,
+                  "w": 8.73,
+                  "h": 20
+                }
+              },
+              "action": {
+                "type": "pickup",
+                "itemId": "scrap_b"
+              },
+              "when": {
+                "flagsNone": [
+                  "got_scrap_b"
+                ]
+              },
+              "highlightProp": "p_scrap_b"
             },
             {
               "id": "hs_scrap_frame",
               "label": "Mảnh giấy sau khung ảnh",
               "shape": {
-                "kind": "polygon",
-                "points": [
-                  { "x": 82, "y": 56 },
-                  { "x": 94, "y": 56 },
-                  { "x": 94, "y": 76 },
-                  { "x": 82, "y": 76 }
+                "kind": "rect",
+                "rect": {
+                  "x": 84.6,
+                  "y": 66.0,
+                  "w": 3.0,
+                  "h": 9.5
+                }
+              },
+              "action": {
+                "type": "pickup",
+                "itemId": "scrap_c"
+              },
+              "when": {
+                "flagsNone": [
+                  "got_scrap_c"
                 ]
               },
-              "action": { "type": "pickup", "itemId": "scrap_c" },
-              "when": { "flagsNone": ["got_scrap_c"] }
+              "highlightProp": "p_scrap_c"
             },
             {
               "id": "hs_secret_plant",
               "label": "Chậu cây",
-              "shape": { "kind": "rect", "rect": { "x": 2, "y": 22, "w": 12, "h": 27 } },
-              "action": { "type": "secret", "secretId": "plant", "dialogueId": "secret_plant" },
-              "when": { "flagsNone": ["secret_plant"] },
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 40.45,
+                  "y": 26.67,
+                  "w": 5.45,
+                  "h": 21.11
+                }
+              },
+              "action": {
+                "type": "secret",
+                "secretId": "plant",
+                "dialogueId": "secret_plant"
+              },
+              "when": {
+                "flagsNone": [
+                  "secret_plant"
+                ]
+              },
               "chrome": "secret"
             },
             {
               "id": "hs_assemble",
               "label": "Ghép danh bạ",
-              "shape": { "kind": "rect", "rect": { "x": 36, "y": 82, "w": 24, "h": 9 } },
-              "action": { "type": "puzzle", "puzzleId": "directory_torn" },
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 53.45,
+                  "y": 82,
+                  "w": 17.45,
+                  "h": 9
+                }
+              },
+              "action": {
+                "type": "puzzle",
+                "puzzleId": "directory_torn"
+              },
               "when": {
-                "flagsAll": ["scraps_ready"],
-                "flagsNone": ["directory_complete"]
+                "flagsAll": [
+                  "scraps_ready"
+                ],
+                "flagsNone": [
+                  "directory_complete"
+                ]
               }
             }
-          ]
+          ],
+          "camera": {
+            "worldX": -600,
+            "worldW": 2200,
+            "viewW": 1600,
+            "stops": [
+              -60,
+              -600
+            ],
+            "stopLabels": [
+              "Khu bàn làm việc",
+              "Cửa thoát hiểm"
+            ]
+          }
         }
       ]
     },
@@ -239,11 +555,18 @@
       "stage": "guard",
       "title": "Phòng bảo vệ",
       "transitionIn": "wipe",
-      "preloadNext": ["page_archive"],
+      "preloadNext": [
+        "page_archive"
+      ],
       "panels": [
         {
           "id": "guard_wide",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/guard_room.svg",
             "mobile": "/assets/art/flat/guard_room.svg"
@@ -252,42 +575,126 @@
             {
               "id": "hs_cctv",
               "label": "Màn hình camera",
-              "shape": { "kind": "rect", "rect": { "x": 39, "y": 11, "w": 41, "h": 43 } },
-              "action": { "type": "puzzle", "puzzleId": "cctv_timeline" },
-              "when": { "flagsNone": ["cctv_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 39,
+                  "y": 11,
+                  "w": 41,
+                  "h": 43
+                }
+              },
+              "action": {
+                "type": "puzzle",
+                "puzzleId": "cctv_timeline"
+              },
+              "when": {
+                "flagsNone": [
+                  "cctv_complete"
+                ]
+              }
             },
             {
               "id": "hs_locker",
               "label": "Ngăn tủ số 3",
-              "shape": { "kind": "rect", "rect": { "x": 85, "y": 14, "w": 14, "h": 76 } },
-              "action": { "type": "dialogue", "dialogueId": "cctv_done" },
-              "when": { "flagsAll": ["cctv_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 85,
+                  "y": 14,
+                  "w": 14,
+                  "h": 76
+                }
+              },
+              "action": {
+                "type": "dialogue",
+                "dialogueId": "cctv_done"
+              },
+              "when": {
+                "flagsAll": [
+                  "cctv_complete"
+                ]
+              }
             },
             {
               "id": "hs_to_archive",
               "label": "Sang kho lưu trữ",
-              "shape": { "kind": "rect", "rect": { "x": 24, "y": 16, "w": 9, "h": 42 } },
-              "action": { "type": "goto", "pageId": "page_archive", "stage": "archive" },
-              "when": { "flagsAll": ["cctv_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 24,
+                  "y": 16,
+                  "w": 9,
+                  "h": 42
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_archive",
+                "stage": "archive"
+              },
+              "when": {
+                "flagsAll": [
+                  "cctv_complete"
+                ]
+              }
             },
             {
               "id": "hs_back_office",
               "label": "Về văn phòng",
-              "shape": { "kind": "rect", "rect": { "x": 40, "y": 88, "w": 20, "h": 8 } },
-              "action": { "type": "goto", "pageId": "page_office", "stage": "office" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 40,
+                  "y": 88,
+                  "w": 20,
+                  "h": 8
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_office",
+                "stage": "office"
+              }
             },
             {
               "id": "hs_phone_guard",
               "label": "Điện thoại",
-              "shape": { "kind": "rect", "rect": { "x": 8, "y": 59, "w": 19, "h": 25 } },
-              "action": { "type": "phone" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 8,
+                  "y": 59,
+                  "w": 19,
+                  "h": 25
+                }
+              },
+              "action": {
+                "type": "phone"
+              }
             },
             {
               "id": "hs_secret_drawer",
               "label": "Ngăn kéo bàn trực",
-              "shape": { "kind": "rect", "rect": { "x": 69, "y": 60, "w": 11, "h": 12 } },
-              "action": { "type": "secret", "secretId": "drawer", "dialogueId": "secret_drawer" },
-              "when": { "flagsNone": ["secret_drawer"] },
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 69,
+                  "y": 60,
+                  "w": 11,
+                  "h": 12
+                }
+              },
+              "action": {
+                "type": "secret",
+                "secretId": "drawer",
+                "dialogueId": "secret_drawer"
+              },
+              "when": {
+                "flagsNone": [
+                  "secret_drawer"
+                ]
+              },
               "chrome": "secret"
             }
           ]
@@ -299,11 +706,18 @@
       "stage": "archive",
       "title": "Kho lưu trữ",
       "transitionIn": "wipe",
-      "preloadNext": ["page_hacker"],
+      "preloadNext": [
+        "page_hacker"
+      ],
       "panels": [
         {
           "id": "archive_wide",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/archive_room.svg",
             "mobile": "/assets/art/flat/archive_room.svg"
@@ -312,35 +726,104 @@
             {
               "id": "hs_terminal",
               "label": "Máy tính lưu hồ sơ",
-              "shape": { "kind": "rect", "rect": { "x": 45, "y": 40, "w": 17, "h": 22 } },
-              "action": { "type": "puzzle", "puzzleId": "terminal_password" },
-              "when": { "flagsNone": ["terminal_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 45,
+                  "y": 40,
+                  "w": 17,
+                  "h": 22
+                }
+              },
+              "action": {
+                "type": "puzzle",
+                "puzzleId": "terminal_password"
+              },
+              "when": {
+                "flagsNone": [
+                  "terminal_complete"
+                ]
+              }
             },
             {
               "id": "hs_to_hacker",
               "label": "Sang phòng kỹ thuật",
-              "shape": { "kind": "rect", "rect": { "x": 78, "y": 26, "w": 11, "h": 40 } },
-              "action": { "type": "goto", "pageId": "page_hacker", "stage": "hacker" },
-              "when": { "flagsAll": ["terminal_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 78,
+                  "y": 26,
+                  "w": 11,
+                  "h": 40
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_hacker",
+                "stage": "hacker"
+              },
+              "when": {
+                "flagsAll": [
+                  "terminal_complete"
+                ]
+              }
             },
             {
               "id": "hs_back_guard",
               "label": "Về phòng bảo vệ",
-              "shape": { "kind": "rect", "rect": { "x": 40, "y": 88, "w": 20, "h": 8 } },
-              "action": { "type": "goto", "pageId": "page_guard", "stage": "guard" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 40,
+                  "y": 88,
+                  "w": 20,
+                  "h": 8
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_guard",
+                "stage": "guard"
+              }
             },
             {
               "id": "hs_phone_archive",
               "label": "Điện thoại",
-              "shape": { "kind": "rect", "rect": { "x": 10, "y": 63, "w": 19, "h": 22 } },
-              "action": { "type": "phone" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 10,
+                  "y": 63,
+                  "w": 19,
+                  "h": 22
+                }
+              },
+              "action": {
+                "type": "phone"
+              }
             },
             {
               "id": "hs_secret_box",
               "label": "Thùng hồ sơ nhãn đỏ",
-              "shape": { "kind": "rect", "rect": { "x": 9, "y": 19, "w": 10, "h": 15 } },
-              "action": { "type": "secret", "secretId": "box", "dialogueId": "secret_box" },
-              "when": { "flagsNone": ["secret_box"] },
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 9,
+                  "y": 19,
+                  "w": 10,
+                  "h": 15
+                }
+              },
+              "action": {
+                "type": "secret",
+                "secretId": "box",
+                "dialogueId": "secret_box"
+              },
+              "when": {
+                "flagsNone": [
+                  "secret_box"
+                ]
+              },
               "chrome": "secret"
             }
           ]
@@ -352,11 +835,18 @@
       "stage": "hacker",
       "title": "Phòng kỹ thuật",
       "transitionIn": "glitch",
-      "preloadNext": ["page_door"],
+      "preloadNext": [
+        "page_door"
+      ],
       "panels": [
         {
           "id": "hacker_wide",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/minh_room.svg",
             "mobile": "/assets/art/flat/minh_room.svg"
@@ -365,34 +855,99 @@
             {
               "id": "hs_cables",
               "label": "Tủ nối dây điện thoại",
-              "shape": { "kind": "rect", "rect": { "x": 46, "y": 7, "w": 11, "h": 37 } },
-              "action": { "type": "puzzle", "puzzleId": "cable_patch" },
-              "when": { "flagsNone": ["cables_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 46,
+                  "y": 7,
+                  "w": 11,
+                  "h": 37
+                }
+              },
+              "action": {
+                "type": "puzzle",
+                "puzzleId": "cable_patch"
+              },
+              "when": {
+                "flagsNone": [
+                  "cables_complete"
+                ]
+              }
             },
             {
               "id": "hs_rack_note",
               "label": "Tờ ghi chú trên cửa tủ",
-              "shape": { "kind": "rect", "rect": { "x": 57, "y": 12, "w": 7, "h": 32 } },
-              "action": { "type": "inspect", "flag": "got_rack_note", "dialogueId": "rack_note" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 57,
+                  "y": 12,
+                  "w": 7,
+                  "h": 32
+                }
+              },
+              "action": {
+                "type": "inspect",
+                "flag": "got_rack_note",
+                "dialogueId": "rack_note"
+              }
             },
             {
               "id": "hs_to_door",
               "label": "Sang cửa thoát hiểm",
-              "shape": { "kind": "rect", "rect": { "x": 40, "y": 78, "w": 20, "h": 12 } },
-              "action": { "type": "goto", "pageId": "page_door", "stage": "door" },
-              "when": { "flagsAll": ["cables_complete"] }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 40,
+                  "y": 78,
+                  "w": 20,
+                  "h": 12
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_door",
+                "stage": "door"
+              },
+              "when": {
+                "flagsAll": [
+                  "cables_complete"
+                ]
+              }
             },
             {
               "id": "hs_back_archive",
               "label": "Về kho",
-              "shape": { "kind": "rect", "rect": { "x": 2, "y": 88, "w": 16, "h": 8 } },
-              "action": { "type": "goto", "pageId": "page_archive", "stage": "archive" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 2,
+                  "y": 88,
+                  "w": 16,
+                  "h": 8
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_archive",
+                "stage": "archive"
+              }
             },
             {
               "id": "hs_phone_hacker",
               "label": "Điện thoại",
-              "shape": { "kind": "rect", "rect": { "x": 11, "y": 71, "w": 17, "h": 16 } },
-              "action": { "type": "phone" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 11,
+                  "y": 71,
+                  "w": 17,
+                  "h": 16
+                }
+              },
+              "action": {
+                "type": "phone"
+              }
             }
           ]
         }
@@ -406,7 +961,12 @@
       "panels": [
         {
           "id": "door_wide",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/door_room.svg",
             "mobile": "/assets/art/flat/door_room.svg"
@@ -415,14 +975,36 @@
             {
               "id": "hs_keypad",
               "label": "Bàn phím mật mã",
-              "shape": { "kind": "rect", "rect": { "x": 56, "y": 22, "w": 21, "h": 52 } },
-              "action": { "type": "door" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 56,
+                  "y": 22,
+                  "w": 21,
+                  "h": 52
+                }
+              },
+              "action": {
+                "type": "door"
+              }
             },
             {
               "id": "hs_back_hub",
               "label": "Về văn phòng",
-              "shape": { "kind": "rect", "rect": { "x": 40, "y": 88, "w": 20, "h": 8 } },
-              "action": { "type": "goto", "pageId": "page_office", "stage": "office" }
+              "shape": {
+                "kind": "rect",
+                "rect": {
+                  "x": 40,
+                  "y": 88,
+                  "w": 20,
+                  "h": 8
+                }
+              },
+              "action": {
+                "type": "goto",
+                "pageId": "page_office",
+                "stage": "office"
+              }
             }
           ]
         }
@@ -436,7 +1018,12 @@
       "panels": [
         {
           "id": "end_win",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/end_win.svg",
             "mobile": "/assets/art/flat/end_win.svg"
@@ -453,7 +1040,12 @@
       "panels": [
         {
           "id": "end_alarm",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/end_alarm.svg",
             "mobile": "/assets/art/flat/end_alarm.svg"
@@ -470,7 +1062,12 @@
       "panels": [
         {
           "id": "end_police",
-          "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
           "background": {
             "desktop": "/assets/art/flat/end_police.svg",
             "mobile": "/assets/art/flat/end_police.svg"

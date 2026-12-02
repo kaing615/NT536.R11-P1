@@ -20,6 +20,31 @@ export function mountAmbience(game: Game): void {
     return buf;
   };
 
+  // Nhiễu hồng (Paul Kellet): nghe tự nhiên hơn nhiễu trắng, ít chói
+  const pinkBuffer = (ac: AudioContext, seconds: number) => {
+    const buf = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    let b0 = 0,
+      b1 = 0,
+      b2 = 0,
+      b3 = 0,
+      b4 = 0,
+      b5 = 0,
+      b6 = 0;
+    for (let i = 0; i < d.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856;
+      b4 = 0.55 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+      b6 = w * 0.115926;
+    }
+    return buf;
+  };
+
   const start = () => {
     if (ctx) return;
     const Ctor =
@@ -32,17 +57,78 @@ export function mountAmbience(game: Game): void {
     musicGain.connect(ctx.destination);
     sfxGain.connect(ctx.destination);
 
-    const rain = ctx.createBufferSource();
-    rain.buffer = noiseBuffer(ctx, 3);
-    rain.loop = true;
-    const band = ctx.createBiquadFilter();
-    band.type = "bandpass";
-    band.frequency.value = 1400;
-    band.Q.value = 0.6;
-    const rainGain = ctx.createGain();
-    rainGain.gain.value = 0.16;
-    rain.connect(band).connect(rainGain).connect(musicGain);
-    rain.start();
+    // Mưa gồm 3 lớp: ào ạt (nhiễu hồng, dải giữa), lạo xạo trên kính (dải cao), rền thấp từ xa.
+    const layer = (
+      seconds: number,
+      type: BiquadFilterType,
+      freq: number,
+      q: number,
+      gain: number,
+      pink: boolean,
+    ) => {
+      const src = ctx!.createBufferSource();
+      src.buffer = pink ? pinkBuffer(ctx!, seconds) : noiseBuffer(ctx!, seconds);
+      src.loop = true;
+      const filt = ctx!.createBiquadFilter();
+      filt.type = type;
+      filt.frequency.value = freq;
+      filt.Q.value = q;
+      const g = ctx!.createGain();
+      g.gain.value = gain;
+      // Cường độ mưa dập dìu chậm, không đều như tiếng máy
+      const lfo = ctx!.createOscillator();
+      lfo.frequency.value = 0.07 + Math.random() * 0.09;
+      const lfoAmt = ctx!.createGain();
+      lfoAmt.gain.value = gain * 0.35;
+      lfo.connect(lfoAmt).connect(g.gain);
+      lfo.start();
+      src.connect(filt).connect(g).connect(musicGain!);
+      src.start(0, Math.random() * seconds);
+    };
+    layer(7, "bandpass", 900, 0.4, 0.2, true);
+    layer(5, "highpass", 4200, 0.7, 0.025, false);
+    layer(9, "lowpass", 220, 0.7, 0.11, true);
+
+    // Giọt mưa rơi lộp độp trên kính, ngắt quãng ngẫu nhiên
+    const drip = () => {
+      if (ctx && musicGain && game.save.stage !== "title") {
+        const o = ctx.createOscillator();
+        o.type = "sine";
+        const t0 = ctx.currentTime;
+        const f0 = 1500 + Math.random() * 1800;
+        o.frequency.setValueAtTime(f0, t0);
+        o.frequency.exponentialRampToValueAtTime(f0 * 0.5, t0 + 0.05);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.012 + Math.random() * 0.02, t0 + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+        o.connect(g).connect(musicGain);
+        o.start(t0);
+        o.stop(t0 + 0.08);
+      }
+      window.setTimeout(drip, 90 + Math.random() * 380);
+    };
+    drip();
+
+    // Sấm xa thỉnh thoảng
+    const thunder = () => {
+      if (ctx && musicGain && game.save.stage !== "title") {
+        const src = ctx.createBufferSource();
+        src.buffer = pinkBuffer(ctx, 4);
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 160;
+        const g = ctx.createGain();
+        const t0 = ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 4);
+        src.connect(lp).connect(g).connect(musicGain);
+        src.start(t0);
+      }
+      window.setTimeout(thunder, 25_000 + Math.random() * 40_000);
+    };
+    window.setTimeout(thunder, 12_000);
 
     const hum = ctx.createOscillator();
     hum.type = "sine";
