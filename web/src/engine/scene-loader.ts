@@ -2,8 +2,19 @@ import type { DialogueFile, HintsFile, PageDef, ScenesFile } from "./types";
 import scenesJson from "@/data/scenes.json";
 import dialogueJson from "@/data/dialogue.json";
 import hintsJson from "@/data/hints.json";
+import { assetUrl } from "./assets";
 
 const scenes = scenesJson as ScenesFile;
+for (const page of scenes.pages) {
+  for (const panel of page.panels) {
+    const background = panel.background;
+    background.desktop = assetUrl(background.desktop);
+    for (const key of ["mobile", "avif", "rainMask", "mobileRainMask"] as const) {
+      if (background[key]) background[key] = assetUrl(background[key]);
+    }
+    for (const prop of panel.props ?? []) prop.src = assetUrl(prop.src);
+  }
+}
 const dialogue = dialogueJson as DialogueFile;
 const hints = hintsJson as HintsFile;
 

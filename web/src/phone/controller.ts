@@ -178,7 +178,7 @@ export class PhoneController {
   }
 
   private async callOffline(ext: string) {
-    this.emitHooks((h) => h.setLcd?.("talking", `Đang nghe máy ${ext}`, true));
+    this.emitHooks((h) => h.setLcd?.("connecting", `Đang tải lời thoại máy ${ext}…`, true));
     let clip = EXT_CLIP[ext] || "invalid_line";
     if (ext === "103") clip = "friend_clue3";
     const url = LOCAL_CLIPS[clip] || LOCAL_CLIPS.invalid_line;
@@ -221,6 +221,7 @@ export class PhoneController {
     this.inDoorCall = false;
     if (this.mode === "sip") await this.sip.hangup();
     this.emitHooks((h) => h.setWaveStream?.(null));
+    this.emitHooks((h) => h.setLcd?.("ended", "Đã cúp máy", this.mode === "offline"));
   }
 
   async dispose() {

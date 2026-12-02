@@ -25,6 +25,6 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     target: "es2022",
-    sourcemap: mode !== "demo",
+    sourcemap: mode !== "demo" && mode !== "pages",
   },
 }));

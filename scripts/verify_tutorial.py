@@ -1,12 +1,16 @@
 """Validate the exported video, decode it, and extract review frames."""
 import json
+import argparse
 from pathlib import Path
 import re
 import struct
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-out = root / 'outputs/tutorial'
+parser = argparse.ArgumentParser()
+parser.add_argument('--out', type=Path, default=root / 'outputs/tutorial')
+args = parser.parse_args()
+out = args.out.resolve()
 video = out / 'ORION_Huong_dan_choi.mp4'
 recording = json.loads((out / 'recording.json').read_text(encoding='utf-8'))
 info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_format', '-show_streams',
@@ -18,6 +22,8 @@ assert a['codec_name'] == 'aac'
 assert abs(float(info['format']['duration']) - recording['content_seconds']) < 0.25
 assert not any(recording['audit'][key] for key in ('directorySolved', 'cctvSolved', 'archiveSolved', 'cablesSolved', 'heardAnyCode'))
 assert not recording['audit']['notes'] and not recording['audit']['endings']
+if recording.get('sync_end_color'):
+    assert recording.get('frame_sync_verified'), 'video must be aligned to its recorded scene markers'
 source = json.loads((root / 'docs/tutorial/vi.json').read_text(encoding='utf-8'))
 assert not re.search(r'\b739\b', json.dumps(source, ensure_ascii=False))
 data = video.read_bytes()
@@ -46,6 +52,7 @@ for filename, seconds in shots:
                     str(video), '-frames:v', '1', str(out / filename)], check=True)
 report = {'file': video.name, 'seconds': float(info['format']['duration']), 'megabytes': round(video.stat().st_size / 1e6, 2),
           'video': 'H.264, 1920x1080, 30fps', 'audio': 'AAC mono', 'mean_volume_db': mean, 'peak_volume_db': peak,
-          'full_decode_ok': True, 'fast_start': True, 'spoiler_audit_passed': True}
+          'full_decode_ok': True, 'fast_start': True, 'spoiler_audit_passed': True,
+          'frame_sync_verified': bool(recording.get('frame_sync_verified'))}
 (out / 'verification.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
 print(json.dumps(report, indent=2))

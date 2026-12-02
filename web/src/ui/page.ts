@@ -6,6 +6,8 @@ import { applyTransition } from "./transitions";
 import { BADGES } from "@/engine/badges";
 import { renderOverlayBubble } from "./bubble";
 import { bindHotspotLabels } from "./hotspot-labels";
+import { requestNewGame } from "./new-game";
+import { renderRain } from "./weather";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -78,7 +80,7 @@ let panCueDismissed = false;
 
 /** Mobile dọc: cảnh chơi dùng art 16:9 + cuộn ngang để hotspot khớp tọa độ (art 9:16 chỉ cho title). */
 export function usePanMode(stage: string): boolean {
-  return stage !== "title" && window.matchMedia("(max-width: 720px)").matches;
+  return stage !== "title" && window.matchMedia("(max-width: 960px) and (orientation: portrait)").matches;
 }
 
 function renderPanel(
@@ -107,6 +109,9 @@ function renderPanel(
   img.decoding = "async";
   img.loading = "lazy";
   el.append(img);
+  const rainMask = mobile && panel.background.mobileRainMask
+    ? panel.background.mobileRainMask : panel.background.rainMask;
+  if (rainMask) el.append(renderRain(rainMask, panel.id));
 
   for (const prop of panel.props ?? []) {
     const p = document.createElement("img");
@@ -272,17 +277,26 @@ export function renderPageView(
     const brand = document.createElement("div");
     brand.className = "title-brand";
     brand.innerHTML = `
-      <p class="title-brand-kicker">HỒ SƠ 0711, BẢN KẾT LUẬN BỊ SỬA.</p>
+      <p class="title-brand-kicker">Hồ sơ 0711 <span>Chưa khép lại</span></p>
       <h1 class="title-brand-name">Tòa nhà<br>đóng cửa.</h1>
       <p class="title-brand-line">Bạn đến tầng 7 để kiểm tra một vụ tai nạn, nhưng cửa bất ngờ bị khóa. Hãy tìm cách mở cửa và thu thập bằng chứng về vụ việc.</p>
       <div class="title-actions">
-        <button type="button" class="title-start" data-hotspot-id="hs_start">Bắt đầu điều tra <span aria-hidden="true">↗</span></button>
-        ${game.save.flags.hasSave ? '<button type="button" class="title-continue" data-hotspot-id="hs_continue">Tiếp tục hồ sơ đang mở →</button>' : ""}
+        ${game.save.flags.hasSave
+          ? '<button type="button" class="title-start" data-hotspot-id="hs_continue">Tiếp tục hồ sơ đang mở</button><button type="button" class="title-continue" data-hotspot-id="hs_start">Chơi ván mới</button>'
+          : '<button type="button" class="title-start" data-hotspot-id="hs_start">Bắt đầu điều tra</button>'}
       </div>
     `;
-    brand.querySelector('[data-hotspot-id="hs_start"]')?.addEventListener("click", () => game.startNewGame());
+    brand.querySelector('[data-hotspot-id="hs_start"]')?.addEventListener("click", () => requestNewGame(game));
     brand.querySelector('[data-hotspot-id="hs_continue"]')?.addEventListener("click", () => game.continueGame());
     brand.append(renderDifficultyPicker(game));
+    const preferences = document.createElement("div");
+    preferences.className = "title-preferences";
+    preferences.innerHTML = `<label><input type="checkbox" data-reduce ${game.save.settings.reducedMotion ? "checked" : ""}> Giảm chuyển động</label><p>Có lời thoại và phụ đề. Tai nghe giúp bạn nghe rõ hơn.</p>`;
+    preferences.querySelector<HTMLInputElement>("[data-reduce]")!.addEventListener("change", event => {
+      game.applySettingsPatch({ reducedMotion: (event.currentTarget as HTMLInputElement).checked });
+      document.querySelector<HTMLInputElement>("[data-reduce]")?.focus({ preventScroll: true });
+    });
+    brand.append(preferences);
     const owned = game.save.badges?.length ?? 0;
     if (owned || game.save.bestStars) {
       const record = document.createElement("p");
@@ -294,7 +308,7 @@ export function renderPageView(
     stage.append(brand);
     const chrome = document.createElement("div");
     chrome.className = "title-chrome";
-    chrome.innerHTML = `<header><span class="orion-wordmark">O<span class="orion-orbit">R</span>ION<span class="title-edition"> / TẦNG 07</span></span><span class="title-timestamp"><i></i>22:47 / CA ĐÊM</span></header><footer><span class="title-steps"><span>Khám phá</span><span>Ghép manh mối</span><span>Gọi nội bộ</span></span><span class="title-file">HỒ SƠ 0711 ĐANG MỞ</span></footer>`;
+    chrome.innerHTML = `<header><span class="orion-wordmark">ORION</span><span class="title-timestamp">22:47 / Tầng 7</span></header>`;
     stage.append(chrome);
   }
 

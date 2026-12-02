@@ -82,6 +82,11 @@ export function mountApp(root: HTMLElement): Game {
 
   let disposeOverlay: (() => void) | null = null;
   let phoneBootstrapped = false;
+  const hudSizeObserver = new ResizeObserver(() => {
+    const header = hudMount.querySelector<HTMLElement>(".investigation-bar");
+    document.documentElement.style.setProperty("--scene-top", `${header?.offsetHeight ?? 0}px`);
+    document.documentElement.style.setProperty("--scene-bottom", `${hudMount.offsetHeight}px`);
+  });
 
   const ensurePhone = async (isNewGame: boolean) => {
     if (phoneBootstrapped && !isNewGame) return;
@@ -201,10 +206,14 @@ export function mountApp(root: HTMLElement): Game {
   };
 
   const paintHud = () => {
+    hudSizeObserver.disconnect();
     const showHud = game.save.stage !== "title" && !String(game.save.stage).startsWith("ending_");
     hudMount.hidden = !showHud;
     if (showHud) {
       renderHud(hudMount, game, () => openSettingsModal(game, paint));
+      hudSizeObserver.observe(hudMount);
+      const header = hudMount.querySelector(".investigation-bar");
+      if (header) hudSizeObserver.observe(header);
     } else {
       hudMount.replaceChildren();
     }
@@ -235,7 +244,7 @@ export function mountApp(root: HTMLElement): Game {
   };
 
   game.subscribe(paint);
-  window.matchMedia("(max-width: 720px)").addEventListener("change", () => {
+  window.matchMedia("(max-width: 960px) and (orientation: portrait)").addEventListener("change", () => {
     renderPageView(pageMount, game, { showHotspotOutline: document.documentElement.dataset.debugHotspots === "1" });
   });
   paint();

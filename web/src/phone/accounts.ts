@@ -1,6 +1,7 @@
 import type { SipAccount } from "./types";
 import { DEFAULT_PHONE_CONFIG } from "./types";
 import { errPoolExhausted } from "./errors-vi";
+import { assetUrl } from "@/engine/assets";
 
 export interface LeaseHandle {
   account: SipAccount;
@@ -11,7 +12,7 @@ export interface LeaseHandle {
 
 /** Chọn ngẫu nhiên từ public/accounts.json (mức tối thiểu). */
 export async function pickRandomAccount(): Promise<SipAccount> {
-  const res = await fetch("/accounts.json", { cache: "no-store" });
+  const res = await fetch(assetUrl("/accounts.json"), { cache: "no-store" });
   if (!res.ok) throw new Error("Không tải được accounts.json");
   const data = (await res.json()) as { accounts: SipAccount[] };
   if (!data.accounts?.length) throw new Error("Pool tài khoản trống");

@@ -13,8 +13,10 @@
           "id": "title_main",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/title.svg",
-            "mobile": "/assets/art/flat/title_m.svg"
+            "desktop": "/assets/art/noir/title.svg",
+            "rainMask": "/assets/art/noir/office_rain_mask.svg",
+            "mobileRainMask": "/assets/art/noir/title_rain_mask_m.svg",
+            "mobile": "/assets/art/noir/title_m.svg"
           },
           "hotspots": [
             {
@@ -49,8 +51,9 @@
           "id": "p1",
           "frame": { "x": 2, "y": 3, "w": 47, "h": 45 },
           "background": {
-            "desktop": "/assets/art/flat/intro_1.svg",
-            "mobile": "/assets/art/flat/intro_1.svg"
+            "desktop": "/assets/art/noir/intro_1.svg",
+            "rainMask": "/assets/art/noir/office_rain_mask.svg",
+            "mobile": "/assets/art/noir/intro_1.svg"
           },
           "revealWithLine": 0,
           "bubbles": [
@@ -68,8 +71,8 @@
           "frame": { "x": 51, "y": 3, "w": 47, "h": 45 },
           "clipPath": "polygon(4% 0, 100% 0, 100% 100%, 0 100%)",
           "background": {
-            "desktop": "/assets/art/flat/intro_2.svg",
-            "mobile": "/assets/art/flat/intro_2.svg"
+            "desktop": "/assets/art/noir/intro_2.svg",
+            "mobile": "/assets/art/noir/intro_2.svg"
           },
           "revealWithLine": 1,
           "sfxLetters": [
@@ -85,8 +88,8 @@
           "id": "p3",
           "frame": { "x": 2, "y": 51, "w": 47, "h": 46 },
           "background": {
-            "desktop": "/assets/art/flat/intro_3.svg",
-            "mobile": "/assets/art/flat/intro_3.svg"
+            "desktop": "/assets/art/noir/intro_3.svg",
+            "mobile": "/assets/art/noir/intro_3.svg"
           },
           "revealWithLine": 2,
           "bubbles": [
@@ -103,8 +106,8 @@
           "id": "p4",
           "frame": { "x": 51, "y": 51, "w": 47, "h": 46 },
           "background": {
-            "desktop": "/assets/art/flat/intro_4.svg",
-            "mobile": "/assets/art/flat/intro_4.svg"
+            "desktop": "/assets/art/noir/intro_4.svg",
+            "mobile": "/assets/art/noir/intro_4.svg"
           },
           "revealWithLine": 3,
           "bubbles": [
@@ -130,92 +133,85 @@
           "id": "office_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/office_hub.svg",
-            "mobile": "/assets/art/flat/office_hub.svg"
+            "desktop": "/assets/art/noir/office_hub.svg",
+            "rainMask": "/assets/art/noir/office_rain_mask.svg",
+            "mobile": "/assets/art/noir/office_hub.svg"
           },
           "props": [],
           "hotspots": [
             {
               "id": "hs_phone",
               "label": "Điện thoại bàn",
-              "shape": { "kind": "rect", "rect": { "x": 10, "y": 55, "w": 20, "h": 26 } },
+              "shape": { "kind": "rect", "rect": { "x": 15, "y": 59, "w": 18, "h": 23 } },
               "action": { "type": "phone" },
               "when": { "flagsAll": ["directory_complete"] }
             },
             {
               "id": "hs_phone_locked",
               "label": "Điện thoại bàn (chưa danh bạ)",
-              "shape": { "kind": "rect", "rect": { "x": 10, "y": 55, "w": 20, "h": 26 } },
+              "shape": { "kind": "rect", "rect": { "x": 15, "y": 59, "w": 18, "h": 23 } },
               "action": { "type": "dialogue", "dialogueId": "office_phone_locked" },
               "when": { "flagsNone": ["directory_complete"] }
             },
             {
               "id": "hs_window",
               "label": "Cửa sổ",
-              "shape": { "kind": "rect", "rect": { "x": 16, "y": 5, "w": 34, "h": 44 } },
+              "shape": { "kind": "rect", "rect": { "x": 18, "y": 9, "w": 34, "h": 44 } },
               "action": { "type": "dialogue", "dialogueId": "office_window" }
             },
             {
               "id": "hs_door_main",
               "label": "Cửa thoát hiểm",
-              "shape": { "kind": "rect", "rect": { "x": 57, "y": 12, "w": 22, "h": 48 } },
+              "shape": { "kind": "rect", "rect": { "x": 68, "y": 15, "w": 18, "h": 52 } },
               "action": { "type": "goto", "pageId": "page_door", "stage": "door" },
               "when": { "flagsAll": ["cables_complete"] }
             },
             {
               "id": "hs_door_main_locked",
               "label": "Cửa thoát hiểm (khóa)",
-              "shape": { "kind": "rect", "rect": { "x": 57, "y": 12, "w": 22, "h": 48 } },
+              "shape": { "kind": "rect", "rect": { "x": 68, "y": 15, "w": 18, "h": 52 } },
               "action": { "type": "dialogue", "dialogueId": "door_main_locked" },
               "when": { "flagsNone": ["cables_complete"] }
             },
             {
               "id": "hs_door_side",
               "label": "Lối sang phòng bảo vệ",
-              "shape": { "kind": "rect", "rect": { "x": 0, "y": 50, "w": 7, "h": 34 } },
+              "shape": { "kind": "rect", "rect": { "x": 1, "y": 18, "w": 10, "h": 57 } },
               "action": { "type": "goto", "pageId": "page_guard", "stage": "guard" },
               "when": { "flagsAll": ["directory_complete"] }
             },
             {
               "id": "hs_door_side_locked",
               "label": "Lối phụ (khóa)",
-              "shape": { "kind": "rect", "rect": { "x": 0, "y": 50, "w": 7, "h": 34 } },
+              "shape": { "kind": "rect", "rect": { "x": 1, "y": 18, "w": 10, "h": 57 } },
               "action": { "type": "dialogue", "dialogueId": "door_side_locked" },
               "when": { "flagsNone": ["directory_complete"] }
             },
             {
               "id": "hs_scrap_keyboard",
               "label": "Mảnh giấy dưới bàn phím",
-              "shape": { "kind": "rect", "rect": { "x": 30, "y": 68, "w": 24, "h": 12 } },
+              "shape": { "kind": "rect", "rect": { "x": 36, "y": 70, "w": 22, "h": 14 } },
               "action": { "type": "pickup", "itemId": "scrap_a" },
               "when": { "flagsNone": ["got_scrap_a"] }
             },
             {
               "id": "hs_scrap_mug",
               "label": "Mảnh giấy trong cốc",
-              "shape": { "kind": "rect", "rect": { "x": 67, "y": 64, "w": 12, "h": 20 } },
+              "shape": { "kind": "rect", "rect": { "x": 69, "y": 65, "w": 9, "h": 19 } },
               "action": { "type": "pickup", "itemId": "scrap_b" },
               "when": { "flagsNone": ["got_scrap_b"] }
             },
             {
               "id": "hs_scrap_frame",
               "label": "Mảnh giấy sau khung ảnh",
-              "shape": {
-                "kind": "polygon",
-                "points": [
-                  { "x": 82, "y": 56 },
-                  { "x": 94, "y": 56 },
-                  { "x": 94, "y": 76 },
-                  { "x": 82, "y": 76 }
-                ]
-              },
+              "shape": { "kind": "rect", "rect": { "x": 80, "y": 55, "w": 12, "h": 22 } },
               "action": { "type": "pickup", "itemId": "scrap_c" },
               "when": { "flagsNone": ["got_scrap_c"] }
             },
             {
               "id": "hs_secret_plant",
               "label": "Chậu cây",
-              "shape": { "kind": "rect", "rect": { "x": 2, "y": 22, "w": 12, "h": 27 } },
+              "shape": { "kind": "rect", "rect": { "x": 11, "y": 36, "w": 8, "h": 29 } },
               "action": { "type": "secret", "secretId": "plant", "dialogueId": "secret_plant" },
               "when": { "flagsNone": ["secret_plant"] },
               "chrome": "secret"
@@ -223,7 +219,7 @@
             {
               "id": "hs_assemble",
               "label": "Ghép danh bạ",
-              "shape": { "kind": "rect", "rect": { "x": 36, "y": 82, "w": 24, "h": 9 } },
+              "shape": { "kind": "rect", "rect": { "x": 49, "y": 83, "w": 19, "h": 9 } },
               "action": { "type": "puzzle", "puzzleId": "directory_torn" },
               "when": {
                 "flagsAll": ["scraps_ready"],
@@ -245,8 +241,8 @@
           "id": "guard_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/guard_room.svg",
-            "mobile": "/assets/art/flat/guard_room.svg"
+            "desktop": "/assets/art/noir/guard_room.svg",
+            "mobile": "/assets/art/noir/guard_room.svg"
           },
           "hotspots": [
             {
@@ -305,8 +301,8 @@
           "id": "archive_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/archive_room.svg",
-            "mobile": "/assets/art/flat/archive_room.svg"
+            "desktop": "/assets/art/noir/archive_room.svg",
+            "mobile": "/assets/art/noir/archive_room.svg"
           },
           "hotspots": [
             {
@@ -358,8 +354,8 @@
           "id": "hacker_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/minh_room.svg",
-            "mobile": "/assets/art/flat/minh_room.svg"
+            "desktop": "/assets/art/noir/minh_room.svg",
+            "mobile": "/assets/art/noir/minh_room.svg"
           },
           "hotspots": [
             {
@@ -408,8 +404,8 @@
           "id": "door_wide",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/door_room.svg",
-            "mobile": "/assets/art/flat/door_room.svg"
+            "desktop": "/assets/art/noir/door_room.svg",
+            "mobile": "/assets/art/noir/door_room.svg"
           },
           "hotspots": [
             {
@@ -438,8 +434,8 @@
           "id": "end_win",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/end_win.svg",
-            "mobile": "/assets/art/flat/end_win.svg"
+            "desktop": "/assets/art/noir/end_win.svg",
+            "mobile": "/assets/art/noir/end_win.svg"
           },
           "hotspots": []
         }
@@ -455,8 +451,8 @@
           "id": "end_alarm",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/end_alarm.svg",
-            "mobile": "/assets/art/flat/end_alarm.svg"
+            "desktop": "/assets/art/noir/end_alarm.svg",
+            "mobile": "/assets/art/noir/end_alarm.svg"
           },
           "hotspots": []
         }
@@ -472,8 +468,8 @@
           "id": "end_police",
           "frame": { "x": 0, "y": 0, "w": 100, "h": 100 },
           "background": {
-            "desktop": "/assets/art/flat/end_police.svg",
-            "mobile": "/assets/art/flat/end_police.svg"
+            "desktop": "/assets/art/noir/end_police.svg",
+            "mobile": "/assets/art/noir/end_police.svg"
           },
           "hotspots": []
         }

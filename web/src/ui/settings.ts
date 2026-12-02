@@ -1,5 +1,6 @@
 import type { Game } from "@/engine/game";
 import { trapDialogFocus } from "./focus";
+import { requestNewGame } from "./new-game";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -72,9 +73,7 @@ export function openSettingsModal(game: Game, onClose: () => void): void {
     document.querySelector<HTMLButtonElement>('[data-hud="settings"]')?.focus();
   });
   modal.querySelector("[data-reset]")?.addEventListener("click", () => {
-    modal.remove();
-    game.startNewGame();
-    onClose();
+    requestNewGame(game, () => modal.remove());
   });
   (modal.querySelector("[data-close]") as HTMLButtonElement)?.focus();
 }

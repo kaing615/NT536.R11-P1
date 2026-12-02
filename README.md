@@ -7,6 +7,9 @@ Bạn được hẹn tới lấy bản gốc của một báo cáo tai nạn. 22
 
 ## Chơi thử
 
+[Chơi trực tiếp trên GitHub Pages](https://kaing615.github.io/NT536.R11-P1/).
+Bản public chạy hoàn toàn trong trình duyệt, có tranh, mưa và giọng đọc Việt tạo sẵn; không cần tài khoản, micro hay server riêng. Tiến trình lưu trên trình duyệt đang dùng. Tổng đài SIP/Asterisk trực tiếp chỉ dùng trong môi trường có backend.
+
 Cần Node.js 20+ và npm. Trong thư mục `web`:
 
 ```sh
@@ -34,6 +37,14 @@ npm run preview -- --host 127.0.0.1
 Mở http://127.0.0.1:4173. `web/dist` là sản phẩm tĩnh, có đủ tranh và âm thanh; giao diện dùng Arial có sẵn trên máy, không tải font bên ngoài. Không có service worker: «ngoại tuyến» ở đây là chơi không cần tổng đài, không phải cam kết tải lần đầu khi mất Internet.
 
 Để cố định bản demo không dùng SIP, đặt `VITE_FORCE_OFFLINE=1` trước khi build. PowerShell: `$env:VITE_FORCE_OFFLINE='1'`. Hướng dẫn tổng đài ở [docs/PHASE_C.md](docs/PHASE_C.md); cấu hình web hiện tại ở [docs/WEB.md](docs/WEB.md).
+
+## Xuất bản GitHub Pages
+
+Workflow [deploy-pages.yml](.github/workflows/deploy-pages.yml) build và xuất bản khi có thay đổi trong `web/` được push lên `main`. Repository dùng **Settings → Pages → Source: GitHub Actions**.
+
+`npm run build:pages` dùng đường dẫn gốc `/NT536.R11-P1/`, ép chế độ âm thanh tạo sẵn và loại `accounts.json` khỏi sản phẩm web. Chỉ `web/dist` được xuất bản; video hướng dẫn, ảnh kiểm tra và báo cáo thiết kế trong `outputs/` giữ trên máy. Kiểm tra bản build bằng `npm run preview`, rồi mở `http://localhost:4173/NT536.R11-P1/`.
+
+GitHub Pages phục vụ web tĩnh miễn phí cho repository public: [tài liệu GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Nếu đổi tên repository, cập nhật `--base` trong lệnh `build:pages` và liên kết chơi ở trên.
 
 ## Kiểm tra
 

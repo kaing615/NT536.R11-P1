@@ -3,6 +3,7 @@ import type { SaveData } from "@/engine/types";
 import { PhoneController } from "./controller";
 import type { PhoneLcdState } from "./types";
 import phoneDialogue from "@/data/phone-dialogue.json";
+import { assetUrl } from "@/engine/assets";
 
 export { PhoneController } from "./controller";
 export type { PhoneLcdState, PhoneMode } from "./types";
@@ -51,10 +52,12 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
       <div class="phone-lcd">
         <div class="phone-lcd-status" data-lcd-status>Sẵn sàng</div>
         <div class="phone-lcd-msg" data-lcd-msg aria-live="polite"></div>
-        <canvas class="phone-wave" width="220" height="36" aria-hidden="true"></canvas>
+        <canvas class="phone-wave" width="220" height="36" aria-hidden="true" hidden></canvas>
+        <progress class="phone-progress" data-audio-progress max="1" value="0" aria-label="Tiến trình lời thoại" hidden></progress>
         <div class="phone-lcd-digits" data-digits></div>
       </div>
       <audio data-remote-audio playsinline></audio>
+      <button type="button" class="btn phone-retry" data-audio-retry hidden>Nghe lại lời thoại</button>
       <p class="phone-transcript" data-clip-transcript aria-live="polite" hidden></p>
       <div class="phone-quick" data-quick></div>
       <div class="phone-pad" role="group" aria-label="Bàn phím số">
@@ -82,9 +85,63 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   const quick = wrap.querySelector("[data-quick]")!;
 
   let buffer = "";
+  let lastFile = "";
+  let hasPlayback = false;
+  const retry = wrap.querySelector<HTMLButtonElement>("[data-audio-retry]")!;
+  const progress = wrap.querySelector<HTMLProgressElement>("[data-audio-progress]")!;
+  const failed = () => {
+    msgEl.textContent = "Không phát được lời thoại. Bấm Nghe lại để thử lại.";
+    retry.textContent = "Nghe lại lời thoại";
+    retry.hidden = false;
+    canvas.hidden = true;
+  };
+  const updatePlaying = () => {
+    if (!hasPlayback) return;
+    const muted = audioEl.muted || audioEl.volume === 0;
+    msgEl.textContent = muted ? "Giọng đang tắt." : `Đang nghe máy ${buffer}`;
+    retry.hidden = !muted;
+    retry.textContent = muted ? "Bật giọng và nghe lại" : "Nghe lại lời thoại";
+  };
+  const playFile = (url: string) => {
+    lastFile = url;
+    hasPlayback = true;
+    retry.hidden = true;
+    progress.hidden = false;
+    progress.value = 0;
+    msgEl.textContent = "Đang tải lời thoại…";
+    h.controller.getWave().playFile(url, audioEl, canvas, failed);
+  };
+  audioEl.addEventListener("playing", updatePlaying);
+  audioEl.addEventListener("volumechange", () => {
+    if (!audioEl.paused) updatePlaying();
+  });
+  audioEl.addEventListener("waiting", () => {
+    if (hasPlayback) msgEl.textContent = "Đang tải lời thoại…";
+  });
+  audioEl.addEventListener("timeupdate", () => {
+    if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+      progress.value = audioEl.currentTime / audioEl.duration;
+    }
+  });
+  audioEl.addEventListener("ended", () => {
+    if (!hasPlayback) return;
+    msgEl.textContent = "Đã nghe xong. Bạn có thể nghe lại lời thoại.";
+    retry.textContent = "Nghe lại lời thoại";
+    retry.hidden = false;
+    canvas.hidden = true;
+  });
+  audioEl.addEventListener("error", () => { if (hasPlayback) failed(); });
+  retry.addEventListener("click", () => {
+    if (audioEl.muted || audioEl.volume === 0) {
+      audioEl.muted = false;
+      audioEl.volume = 0.9;
+    }
+    if (lastFile) playFile(lastFile);
+    else void audioEl.play().catch(failed);
+  });
 
   const playSfx = (name: "key" | "ring" | "pickup" | "hangup" | "dial") => {
-    const a = new Audio(`/assets/audio/sfx/${name}.wav`);
+    const a = new Audio(assetUrl(`/assets/audio/sfx/${name}.wav`));
     a.volume = h.save.settings.volSfx;
     void a.play().catch(() => undefined);
   };
@@ -103,10 +160,21 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
       }
     },
     setWaveStream: (stream) => {
-      if (stream) h.controller.getWave().attach(stream, audioEl, canvas);
-      else h.controller.getWave().detach();
+      if (stream) {
+        hasPlayback = true;
+        lastFile = "";
+        progress.hidden = true;
+        h.controller.getWave().attach(stream, audioEl, canvas, failed);
+      } else {
+        hasPlayback = false;
+        lastFile = "";
+        retry.hidden = true;
+        progress.hidden = true;
+        canvas.hidden = true;
+        h.controller.getWave().detach();
+      }
     },
-    playFileOnWave: (url) => h.controller.getWave().playFile(url, audioEl, canvas),
+    playFileOnWave: playFile,
     onClipStart: (clip) => {
       const entry = (phoneDialogue as Record<string, { speaker: string; text: string }>)[clip];
       transcript.hidden = !entry || !h.save.settings.subtitles;

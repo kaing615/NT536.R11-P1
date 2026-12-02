@@ -133,7 +133,7 @@ try {
   await page.evaluate(() =>
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 10000))]),
   );
-  await page.locator("#a11y-enter").click();
+  assert.equal(await page.locator("#a11y-warn").count(), 0);
   await page.evaluate(() =>
     window.__ORION_GAME__.applySettingsPatch({ reducedMotion: true, difficulty: "de" }),
   );
@@ -159,9 +159,6 @@ try {
         g.debugGoto("page_title");
       }, scale);
       await audit(prefix + "-title-record");
-      await page.evaluate(() => (document.querySelector("#a11y-warn").hidden = false));
-      await audit(prefix + "-gate");
-      await page.evaluate(() => (document.querySelector("#a11y-warn").hidden = true));
       await scene();
       // Every dialogue line on the shortest scene frame tests long, scaled captions.
       const longest = Object.entries(dialogues)

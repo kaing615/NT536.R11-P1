@@ -1,12 +1,52 @@
 """Package the real browser recording and narration into a shareable H.264/AAC MP4."""
 import json
+import argparse
 from pathlib import Path
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-out = root / 'outputs/tutorial'
+parser = argparse.ArgumentParser()
+parser.add_argument('--out', type=Path, default=root / 'outputs/tutorial')
+args = parser.parse_args()
+out = args.out.resolve()
 recording = json.loads((out / 'recording.json').read_text(encoding='utf-8'))
 steps = recording['timeline']
+raw = out / 'orion-tutorial-raw.webm'
+
+def align_frames():
+    """Read the corner slate from encoded frames, never infer sync from total duration."""
+    colors = [s['syncColor'] for s in steps] + [recording['sync_end_color']]
+    palette = [tuple(bytes.fromhex(color[1:])) for color in colors]
+    pixels = subprocess.check_output(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', str(raw),
+             '-vf', 'fps=25,crop=8:8:4:4,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
+    marks = []
+    target = 0
+    streak = 0
+    for frame in range(len(pixels) // 3):
+        rgb = pixels[frame*3:frame*3+3]
+        distance = sum((value - reference)**2 for value, reference in zip(rgb, palette[target]))
+        streak = streak + 1 if distance < 1800 else 0
+        if streak >= 3:
+            marks.append((frame - 2) / 25)
+            target += 1
+            streak = 0
+            if target == len(palette):
+                break
+    assert len(marks) == len(palette), f'Missing sync slates: {len(marks)}/{len(palette)}'
+    for i, step in enumerate(steps):
+        step.setdefault('wall_start', step['start'])
+        step.setdefault('wall_duration', step['duration'])
+        step['start'] = marks[i] - marks[0]
+        step['duration'] = marks[i+1] - marks[i]
+        assert step['duration'] > step['voice_seconds'] + .5, f'Narration would be cut off: {step["id"]}'
+    recording['video_preroll_seconds'] = marks[0]
+    recording['content_seconds'] = marks[-1] - marks[0]
+    recording['frame_sync_verified'] = True
+    (out / 'recording.json').write_text(json.dumps(recording, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(f'Located {len(marks)} sync slates; content starts at {marks[0]:.2f}s.', flush=True)
+
+if recording.get('sync_end_color'):
+    align_frames()
 
 def probe(path):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
@@ -33,12 +73,12 @@ for index, step in enumerate(steps):
 (out / 'tutorial.ass').write_text('\n'.join(ass) + '\n', encoding='utf-8-sig')
 (out / 'ORION_Huong_dan_choi.srt').write_text('\n'.join(srt), encoding='utf-8-sig')
 
-raw = out / 'orion-tutorial-raw.webm'
 raw_seconds = probe(raw)
 content_seconds = recording['content_seconds']
-preroll = max(0.0, raw_seconds - content_seconds)
+preroll = recording.get('video_preroll_seconds', max(0.0, raw_seconds - content_seconds))
 inputs = ['-ss', f'{preroll:.3f}', '-i', str(raw)]
-filters = ['[0:v]scale=1800:1000,pad=1920:1080:60:0:color=0x0b141c,setsar=1,subtitles=tutorial.ass[v]']
+slate_mask = 'drawbox=x=0:y=0:w=16:h=16:color=0x111e25:t=fill,' if recording.get('sync_end_color') else ''
+filters = [f'[0:v]{slate_mask}scale=1800:1000,pad=1920:1080:60:0:color=0x0b141c,setsar=1,subtitles=tutorial.ass[v]']
 for i, step in enumerate(steps):
     inputs += ['-i', step['audio']]
     filters.append(f'[{i+1}:a]aresample=48000,adelay=400:all=1,apad,atrim=duration={step["duration"]:.6f},asetpts=PTS-STARTPTS[a{i}]')

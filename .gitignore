@@ -1,5 +1,6 @@
 .env
 .env.local
+.env.*.local
 web/.env.local
 accounts.csv
 # accounts.json được commit cho demo lớp (rủi ro credential — xem docs/PHASE_C.md)
@@ -23,6 +24,10 @@ services/**/node_modules/
 web/node_modules/
 web/dist/
 web/artifacts/
+outputs/
+.hallmark/
+.impeccable/
+.unslop-anything/
 web/server/dev-*.pem
 web/.vite/
 audio/models/

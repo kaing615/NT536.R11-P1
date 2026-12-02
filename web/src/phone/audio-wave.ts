@@ -6,13 +6,22 @@ export class CallAudioWave {
   private source: MediaStreamAudioSourceNode | null = null;
   private raf = 0;
   private audioEl: HTMLAudioElement | null = null;
+  private revision = 0;
 
-  attach(stream: MediaStream, audioEl: HTMLAudioElement, canvas: HTMLCanvasElement): void {
+  private play(audioEl: HTMLAudioElement, onError?: () => void): void {
+    const revision = this.revision;
+    void audioEl.play().catch(() => {
+      if (revision === this.revision) onError?.();
+    });
+  }
+
+  attach(stream: MediaStream, audioEl: HTMLAudioElement, canvas: HTMLCanvasElement, onError?: () => void): void {
     this.detach();
     this.audioEl = audioEl;
     audioEl.srcObject = stream;
     audioEl.autoplay = true;
-    void audioEl.play().catch(() => undefined);
+    canvas.hidden = false;
+    this.play(audioEl, onError);
 
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     this.ctx = new AC();
@@ -47,35 +56,18 @@ export class CallAudioWave {
     draw();
   }
 
-  /** Offline: phát file → vẫn vẽ sóng giả */
-  playFile(url: string, audioEl: HTMLAudioElement, canvas: HTMLCanvasElement): void {
+  /** Offline files use native playback progress in the UI, never a synthetic signal. */
+  playFile(url: string, audioEl: HTMLAudioElement, canvas: HTMLCanvasElement, onError?: () => void): void {
     this.detach();
     this.audioEl = audioEl;
     audioEl.srcObject = null;
     audioEl.src = url;
-    void audioEl.play().catch(() => undefined);
-    const c2d = canvas.getContext("2d");
-    if (!c2d) return;
-    let t = 0;
-    const draw = () => {
-      this.raf = requestAnimationFrame(draw);
-      t += 0.15;
-      const { width, height } = canvas;
-      c2d.fillStyle = "#0a1a12";
-      c2d.fillRect(0, 0, width, height);
-      c2d.strokeStyle = "#5dff9a";
-      c2d.beginPath();
-      for (let x = 0; x < width; x++) {
-        const y = height / 2 + Math.sin(x * 0.08 + t) * (8 + 6 * Math.sin(t * 0.7));
-        if (x === 0) c2d.moveTo(x, y);
-        else c2d.lineTo(x, y);
-      }
-      c2d.stroke();
-    };
-    draw();
+    canvas.hidden = true;
+    this.play(audioEl, onError);
   }
 
   detach(): void {
+    this.revision++;
     cancelAnimationFrame(this.raf);
     try {
       this.source?.disconnect();
@@ -90,6 +82,7 @@ export class CallAudioWave {
       this.audioEl.pause();
       this.audioEl.srcObject = null;
       this.audioEl.removeAttribute("src");
+      this.audioEl = null;
     }
   }
 }

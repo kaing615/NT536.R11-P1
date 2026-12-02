@@ -171,8 +171,8 @@ try {
   await p.close();
 
   const gate = await fresh({ width: 390, height: 844 }, true);
-  await gate.locator("#a11y-reduce").check();
-  await gate.locator("#a11y-enter").click();
+  assert.equal(await gate.locator("#a11y-warn").count(), 0, "no redundant entry dialog");
+  await gate.locator("[data-reduce]").check();
   await gate.waitForSelector(".title-start");
   assert.equal(await gate.evaluate(() => window.__ORION_GAME__.save.settings.reducedMotion), true);
   await intoOffice(gate);

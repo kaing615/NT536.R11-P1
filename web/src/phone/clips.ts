@@ -1,4 +1,5 @@
 import voiceManifest from "@/data/voice-manifest.json";
+import { assetUrl } from "@/engine/assets";
 
 const CLIP_IDS = [
   "intro", "guard_clue1", "archive_clue2", "friend_clue3", "friend_refuse",
@@ -12,6 +13,6 @@ const versions = voiceManifest.clips as Record<string, { sha256: string }>;
 export const LOCAL_CLIPS: Record<string, string> = Object.fromEntries(
   CLIP_IDS.map((id) => {
     const version = versions[id]?.sha256.slice(0, 12);
-    return [id, `/assets/audio/${id}.wav${version ? `?v=${version}` : ""}`];
+    return [id, assetUrl(`/assets/audio/${id}.wav${version ? `?v=${version}` : ""}`)];
   }),
 );

@@ -5,9 +5,13 @@ import { resolve, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import assert from "node:assert/strict";
 
-const out = resolve("../outputs/tutorial");
+const outIndex = process.argv.indexOf("--out");
+const out = resolve(outIndex >= 0 ? process.argv[outIndex + 1] : "../outputs/tutorial");
 mkdirSync(out, { recursive: true });
 const timings = JSON.parse(readFileSync(join(out, "timings.json"), "utf8"));
+// A small removable corner slate provides frame-accurate sync despite screencast delays.
+const syncColors = ['#4040e0', '#40e040', '#e04040', '#40e0e0', '#e040e0', '#e0e040', '#404080', '#408040', '#804040'];
+const endColor = '#e0e0e0';
 const browser = await chromium.launch({ headless: true, channel: "chrome" });
 const context = await browser.newContext({
   viewport: { width: 1440, height: 800 }, deviceScaleFactor: 1,
@@ -20,6 +24,11 @@ await context.addInitScript(() => {
     cursor.style.cssText = "position:fixed;left:0;top:0;width:28px;height:34px;z-index:2147483647;pointer-events:none;transform:translate(-100px,-100px)";
     cursor.innerHTML = '<svg width="28" height="34" viewBox="0 0 28 34"><path d="M3 2v26l7-7 6 11 5-3-6-10h10Z" fill="white" stroke="#132631" stroke-width="2"/></svg>';
     document.body.append(cursor);
+    const sync = document.createElement('div');
+    sync.dataset.tutorialSync = '1';
+    sync.style.cssText = 'position:fixed;left:0;top:0;width:16px;height:16px;z-index:2147483647;pointer-events:none';
+    sync.style.background = sessionStorage.getItem('orion.tutorial.sync') ?? '#202020';
+    document.body.append(sync);
     document.addEventListener("mousemove", (event) => cursor.style.transform = `translate(${event.clientX}px,${event.clientY}px)`);
     document.addEventListener("mousedown", () => cursor.style.filter = "drop-shadow(0 0 5px #e8b367)");
     document.addEventListener("mouseup", () => cursor.style.filter = "none");
@@ -47,13 +56,18 @@ async function closeDialogue() {
 }
 async function take(id, action) {
   const source = timings.find((step) => step.id === id);
+  const syncColor = syncColors[timings.indexOf(source)];
+  await page.evaluate(color => {
+    sessionStorage.setItem('orion.tutorial.sync', color);
+    document.querySelector('[data-tutorial-sync]').style.background = color;
+  }, syncColor);
   const start = performance.now();
   origin ??= start;
   console.log(`Recording ${id}...`, { seconds: source.duration.toFixed(2) });
   await action();
   await page.waitForTimeout(Math.max(0, source.duration * 1000 - (performance.now() - start)));
   const duration = (performance.now() - start) / 1000;
-  timeline.push({ ...source, start: (start - origin) / 1000, duration });
+  timeline.push({ ...source, syncColor, start: (start - origin) / 1000, duration });
   await page.screenshot({ path: join(out, `${id}-capture.png`) });
 }
 try {
@@ -66,6 +80,7 @@ try {
     await closeDialogue();
     await page.waitForSelector('[data-page-id="page_office"]');
   });
+  assert.match(await page.locator('[data-panel-id="office_wide"] .panel-bg').getAttribute("src"), /\/noir\//);
   await take("objective", async () => {
     await point(page.locator(".chapter-copy p"));
     await page.waitForTimeout(1200);
@@ -115,16 +130,22 @@ try {
     await point(page.locator('[data-k="volVoice"]'));
     await page.locator('[data-k="volVoice"]').fill("0.65");
     await page.locator('[data-k="volVoice"]').dispatchEvent("input");
+    await point(page.locator('[data-k="fontScale"]'));
+    await page.locator('[data-k="fontScale"]').fill("1.1");
     await click(page.locator('[data-k="reducedMotion"]'));
   });
   await take("resume", async () => {
     await click(page.locator('#settings-modal [data-close]'));
     await page.reload({ waitUntil: "networkidle" });
-    await page.waitForSelector(".title-continue");
-    await point(page.locator(".title-continue"));
+    const resume = page.locator('[data-hotspot-id="hs_continue"]');
+    await resume.waitFor({ state: "visible" });
+    await point(resume);
     await page.waitForTimeout(1400);
-    await click(page.locator(".title-continue"));
+    await click(resume);
     await page.waitForSelector('[data-page-id="page_office"]');
+    assert.equal(await page.locator("#new-game-confirm").count(), 0);
+    assert.equal(await page.evaluate(() => window.__ORION_GAME__.save.inventory.length), 3, "Continue must preserve collected evidence");
+    await page.mouse.move(1380, 760, { steps: 12 });
   });
   const audit = await page.evaluate(() => {
     const save = window.__ORION_GAME__.save;
@@ -143,10 +164,14 @@ try {
     // Include screenshot/transition gaps so later narration cannot drift early.
     timeline[i].duration = (timeline[i + 1]?.start ?? contentSeconds) - timeline[i].start;
   }
+  await page.evaluate(color => {
+    document.querySelector('[data-tutorial-sync]').style.background = color;
+  }, endColor);
+  await page.waitForTimeout(350);
   await page.close();
   await video.saveAs(join(out, "orion-tutorial-raw.webm"));
   writeFileSync(join(out, "recording.json"), JSON.stringify({ timeline, audit,
-    content_seconds: contentSeconds, viewport: { width: 1440, height: 800 } }, null, 2));
+    content_seconds: contentSeconds, sync_end_color: endColor, artwork: "noir", viewport: { width: 1440, height: 800 } }, null, 2));
   console.log("Recording complete. Spoiler audit passed; no puzzle solved, code heard, digits entered in notes, or ending shown.");
 } finally {
   await context.close();

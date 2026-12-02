@@ -61,20 +61,24 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
         <span class="hud-clock-label">${timed ? "Tuần tra" : diff.label}</span>
         <span class="hud-clock-time" data-clock-time>${timed ? formatClock(left) : "∞"}</span>
       </span>
+      <div class="hud-investigation" role="group" aria-label="Vật dụng điều tra">
       <button type="button" class="hud-btn" data-hud="inv" aria-expanded="false" aria-controls="hud-inv">
         Túi đồ (${items.length})
       </button>
       <button type="button" class="hud-btn" data-hud="note" aria-expanded="false" aria-controls="hud-note">
-        Hồ sơ / Sổ tay
+        Hồ sơ
       </button>
       <button type="button" class="hud-btn" data-hud="phone" title="Gọi các máy nội bộ">
         Điện thoại
       </button>
+      </div>
+      <div class="hud-tools" role="group" aria-label="Hỗ trợ chơi">
       <button type="button" class="hud-btn" data-hud="hint">
         Gợi ý (${hintsLeft})${hintCost}
       </button>
       <button type="button" class="hud-btn" data-hud="settings">Cài đặt</button>
       <button type="button" class="hud-btn hud-look" data-hud="look" aria-pressed="${document.documentElement.dataset.observing === "1"}">Quan sát</button>
+      </div>
     </div>
     <div id="hud-inv" class="hud-panel" hidden>
       <div class="hud-panel-head"><h2>Vật chứng mang theo</h2><button type="button" class="btn" data-panel-close>Đóng</button></div>

@@ -45,6 +45,9 @@ export interface BackgroundAsset {
   desktop: string;
   mobile?: string;
   avif?: string;
+  /** Alpha masks in the artwork's coordinates: rain is visible only through glass. */
+  rainMask?: string;
+  mobileRainMask?: string;
 }
 
 export interface PropLayer {

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:demo": "tsc --noEmit && vite build --mode demo",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base=/NT536.R11-P1/ && node scripts/prepare-pages.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -18,6 +19,10 @@
     "test:playthrough-d": "node scripts/playthrough-d.mjs",
     "test:experience": "node scripts/experience-tests.mjs",
     "test:story-voice": "node scripts/story-voice-tests.mjs",
+    "test:design-refresh": "node scripts/design-refresh-tests.mjs",
+    "test:weather": "node scripts/weather-tests.mjs",
+    "test:pages": "node scripts/pages-tests.mjs",
+    "gen:noir": "node scripts/generate-noir-art.mjs",
     "test:hotspot-labels": "node scripts/hotspot-label-tests.mjs",
     "test:text-layout": "node scripts/text-layout-tests.mjs",
     "test:bridge-contract": "node scripts/bridge-contract-tests.mjs"
