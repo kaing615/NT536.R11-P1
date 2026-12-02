@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><g><rect x="15" y="18" width="120" height="100" rx="3" fill="#e5dfcf" stroke="#10232e" stroke-width="4"/><path d="M111 18v24h24" fill="#c5bdab" stroke="#10232e" stroke-width="3"/><path d="M29 36L113 36" fill="none" stroke="#8a8c82" stroke-width="3"/><path d="M29 49L113 49" fill="none" stroke="#8a8c82" stroke-width="3"/><path d="M29 62L113 62" fill="none" stroke="#8a8c82" stroke-width="3"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><defs>
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4553"/><stop offset="1" stop-color="#1b303b"/></linearGradient>
+<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#182b36"/><stop offset="1" stop-color="#0b171f"/></linearGradient>
+<linearGradient id="gWoodTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0825f"/><stop offset="1" stop-color="#7f644a"/></linearGradient>
+<linearGradient id="gWoodFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5341"/><stop offset="1" stop-color="#46362a"/></linearGradient>
+<linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6c4c9"/><stop offset="1" stop-color="#7d8f96"/></linearGradient>
+<linearGradient id="gMetalD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c717a"/><stop offset="1" stop-color="#394b54"/></linearGradient>
+<linearGradient id="gMetalH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d838c"/><stop offset=".5" stop-color="#8ea1a8"/><stop offset="1" stop-color="#5b707a"/></linearGradient>
+<linearGradient id="gDoor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#547079"/><stop offset=".5" stop-color="#4a636d"/><stop offset="1" stop-color="#3a525c"/></linearGradient>
+<linearGradient id="gPhone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b8189"/><stop offset="1" stop-color="#3d515a"/></linearGradient>
+<linearGradient id="gHandset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4f57"/><stop offset="1" stop-color="#1d2b32"/></linearGradient>
+<linearGradient id="gScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#235a5e"/><stop offset="1" stop-color="#0e2c32"/></linearGradient>
+<linearGradient id="gKb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7077"/><stop offset="1" stop-color="#3a4c53"/></linearGradient>
+<linearGradient id="gCeramic" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bba98b"/><stop offset=".4" stop-color="#e2d4b8"/><stop offset="1" stop-color="#a7957a"/></linearGradient>
+<linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa66b"/><stop offset="1" stop-color="#1b7a4c"/></linearGradient>
+<linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a3a52"/><stop offset="1" stop-color="#0a1a28"/></linearGradient>
+<linearGradient id="gLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f2e0"/><stop offset="1" stop-color="#a5bfb2"/></linearGradient>
+<linearGradient id="gLamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b865" stop-opacity=".2"/><stop offset="1" stop-color="#f0b865" stop-opacity="0"/></linearGradient>
+<linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fae8f"/><stop offset="1" stop-color="#3f7357"/></linearGradient>
+<filter id="cloudBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="blur" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs><rect x="20" y="26" width="120" height="100" rx="2" fill="#02080c" opacity=".4" filter="url(#blur)"/><path d="M16 18L136 18L133.2 40.2L137.4 64.5L132.2 92L130.1 120.7L109.8 114.7L96 119.8L73.3 116.2L51.6 117.5L32.4 115.1L13 115.9L17.7 91.5L15.5 69.2L13 40.4L15.1 18.1Z" fill="#e6dfcd" stroke="#8d8672" stroke-width="1"/><path d="M30 38L100 38" fill="none" stroke="#6f7068" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/><path d="M30 50L80 50" fill="none" stroke="#6f7068" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/><path d="M30 62L100 62" fill="none" stroke="#6f7068" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/><path d="M30 74L80 74" fill="none" stroke="#6f7068" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/><path d="M30 86L100 86" fill="none" stroke="#6f7068" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/><path d="M30 98L80 98" fill="none" stroke="#6f7068" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/></svg>

@@ -52,6 +52,23 @@ export interface PropLayer {
   src: string;
   rect: RectPct;
   z?: number;
+  /** Chỉ hiện khi điều kiện đúng (vật nhặt xong thì biến mất) */
+  when?: Condition;
+  /** Xoay nhẹ (độ) để vật nằm tự nhiên trên bàn */
+  rotate?: number;
+  /** clip-path CSS: chỉ để lộ một phần vật (vd. thò ra dưới khung ảnh) */
+  clip?: string;
+}
+
+/** Cảnh rộng hơn khung nhìn: khung trượt giữa các điểm dừng. Đơn vị là toạ độ SVG của nền. */
+export interface PanelCamera {
+  worldX: number;
+  worldW: number;
+  viewW: number;
+  /** x trái của khung nhìn tại mỗi điểm dừng; điểm đầu là mặc định */
+  stops: number[];
+  /** Tên vùng tại mỗi điểm dừng, dùng cho nút mũi tên */
+  stopLabels: string[];
 }
 
 export interface BubbleDef {
@@ -96,6 +113,7 @@ export interface PanelDef {
   clipPath?: string;
   background: BackgroundAsset;
   props?: PropLayer[];
+  camera?: PanelCamera;
   bubbles?: BubbleDef[];
   sfxLetters?: SfxLettering[];
   hotspots?: HotspotDef[];
@@ -206,6 +224,8 @@ export interface SaveData {
   seenPages: string[];
 }
 
+export type ThemeId = "exit" | "dossier" | "acetate" | "section" | "canon";
+
 export interface SettingsState {
   volVoice: number;
   volSfx: number;
@@ -219,4 +239,6 @@ export interface SettingsState {
   skipSeen: boolean;
   /** Áp dụng cho ván mới; ván đang chơi khóa trong flags.difficulty */
   difficulty?: "de" | "thuong" | "kho";
+  /** Thế giới thị giác của giao diện; đổi được bất cứ lúc nào */
+  theme?: ThemeId;
 }

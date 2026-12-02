@@ -4,6 +4,8 @@ import { getDialogue } from "@/engine/scene-loader";
 import type { HotspotDef, PanelDef } from "@/engine/types";
 import { applyTransition } from "./transitions";
 import { BADGES } from "@/engine/badges";
+import { THEME_IDS, THEMES, isThemeId, themeOf } from "@/engine/theme";
+import type { ThemeId } from "@/engine/types";
 import { renderOverlayBubble } from "./bubble";
 import { bindHotspotLabels } from "./hotspot-labels";
 import {
@@ -34,17 +36,60 @@ function renderDifficultyPicker(game: Game): HTMLElement {
       const v = btn.dataset.difficulty;
       if (isDifficultyId(v)) {
         game.applySettingsPatch({ difficulty: v });
-        document.querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${v}"]`)?.focus({ preventScroll: true });
+        document
+          .querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${v}"]`)
+          ?.focus({ preventScroll: true });
       }
     });
-    btn.addEventListener("keydown", event => {
+    btn.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
       event.preventDefault();
       const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
       const index = DIFFICULTY_IDS.indexOf(current);
-      const next = DIFFICULTY_IDS[(index + direction + DIFFICULTY_IDS.length) % DIFFICULTY_IDS.length];
+      const next =
+        DIFFICULTY_IDS[(index + direction + DIFFICULTY_IDS.length) % DIFFICULTY_IDS.length];
       game.applySettingsPatch({ difficulty: next });
-      document.querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${next}"]`)?.focus({ preventScroll: true });
+      document
+        .querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${next}"]`)
+        ?.focus({ preventScroll: true });
+    });
+  });
+  return box;
+}
+
+function renderThemePicker(game: Game): HTMLElement {
+  const current = themeOf(game.save.settings);
+  const box = document.createElement("div");
+  box.className = "title-theme";
+  box.setAttribute("role", "radiogroup");
+  box.setAttribute("aria-label", "Giao diện");
+  box.innerHTML = `
+    <p class="title-theme-label">Giao diện</p>
+    <div class="title-difficulty-row">
+      ${THEME_IDS.map(
+        (id) =>
+          `<button type="button" role="radio" class="diff-chip${id === current ? " is-on" : ""}" data-theme-id="${id}" aria-checked="${id === current}">${THEMES[id].label}</button>`,
+      ).join("")}
+    </div>
+  `;
+  box.querySelectorAll<HTMLButtonElement>("[data-theme-id]").forEach((btn) => {
+    btn.tabIndex = btn.dataset.themeId === current ? 0 : -1;
+    const pick = (id: ThemeId) => {
+      game.applySettingsPatch({ theme: id });
+      document
+        .querySelector<HTMLButtonElement>(`.title-theme [data-theme-id="${id}"]`)
+        ?.focus({ preventScroll: true });
+    };
+    btn.addEventListener("click", () => {
+      const v = btn.dataset.themeId;
+      if (isThemeId(v)) pick(v);
+    });
+    btn.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+      const index = THEME_IDS.indexOf(current);
+      pick(THEME_IDS[(index + direction + THEME_IDS.length) % THEME_IDS.length]);
     });
   });
   return box;
@@ -67,7 +112,10 @@ function shapeStyle(hs: HotspotDef): string {
   const maxX = Math.max(...xs);
   const maxY = Math.max(...ys);
   const clip = hs.shape.points
-    .map((p) => `${((p.x - minX) / (maxX - minX || 1)) * 100}% ${((p.y - minY) / (maxY - minY || 1)) * 100}%`)
+    .map(
+      (p) =>
+        `${((p.x - minX) / (maxX - minX || 1)) * 100}% ${((p.y - minY) / (maxY - minY || 1)) * 100}%`,
+    )
     .join(", ");
   return `left:${pct(minX)};top:${pct(minY)};width:${pct(maxX - minX)};height:${pct(maxY - minY)};clip-path:polygon(${clip});`;
 }
@@ -79,6 +127,22 @@ let panCueDismissed = false;
 /** Mobile dọc: cảnh chơi dùng art 16:9 + cuộn ngang để hotspot khớp tọa độ (art 9:16 chỉ cho title). */
 export function usePanMode(stage: string): boolean {
   return stage !== "title" && window.matchMedia("(max-width: 720px)").matches;
+}
+
+const cameraStop = new Map<string, number>();
+const STATIC_ART = new Set(["office_hub", "title", "title_m"]);
+
+/** Chế độ giảm chuyển động dùng bản SVG không hoạt ảnh (mưa, mây). */
+function artSrc(src: string, game: Game): string {
+  const reduce =
+    game.save.settings.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const m = /^(.*\/)([a-z_0-9]+)\.svg$/.exec(src);
+  return reduce && m && STATIC_ART.has(m[2]) ? `${m[1]}${m[2]}.static.svg` : src;
+}
+
+function cameraLeftPct(panel: PanelDef, index: number): number {
+  const c = panel.camera!;
+  return -((c.stops[index] - c.worldX) / c.viewW) * 100;
 }
 
 function renderPanel(
@@ -96,19 +160,25 @@ function renderPanel(
   el.style.top = pct(f.y);
   el.style.width = pct(f.w);
   el.style.height = pct(f.h);
+  if (panel.camera) {
+    el.dataset.camera = "1";
+    el.style.width = pct((panel.camera.worldW / panel.camera.viewW) * 100);
+    el.style.left = pct(cameraLeftPct(panel, cameraStop.get(panel.id) ?? 0));
+  }
   if (panel.clipPath) el.style.clipPath = panel.clipPath;
 
   const mobile = !pan && window.matchMedia("(max-width: 720px)").matches;
   const bg = mobile && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
   const img = document.createElement("img");
   img.className = "panel-bg";
-  img.src = bg;
+  img.src = artSrc(bg, game);
   img.alt = "";
   img.decoding = "async";
   img.loading = "lazy";
   el.append(img);
 
   for (const prop of panel.props ?? []) {
+    if (!evalCondition(prop.when, game.save)) continue;
     const p = document.createElement("img");
     p.className = "panel-prop";
     p.src = prop.src;
@@ -119,6 +189,8 @@ function renderPanel(
     p.style.width = pct(prop.rect.w);
     p.style.height = pct(prop.rect.h);
     p.style.zIndex = String(prop.z ?? 2);
+    if (prop.rotate) p.style.transform = `rotate(${prop.rotate}deg)`;
+    if (prop.clip) p.style.clipPath = prop.clip;
     el.append(p);
   }
 
@@ -139,7 +211,9 @@ function renderPanel(
     el.append(s);
   }
 
-  const hintHl = String(game.save.flags.hintHighlight ?? "").split(",").filter(Boolean);
+  const hintHl = String(game.save.flags.hintHighlight ?? "")
+    .split(",")
+    .filter(Boolean);
 
   for (const hs of panel.hotspots ?? []) {
     if (game.save.stage === "title") continue;
@@ -198,6 +272,54 @@ function renderPanel(
   return el;
 }
 
+function renderCameraNav(board: HTMLElement, panels: PanelDef[]): HTMLElement | null {
+  const panel = panels.find((p) => p.camera && p.camera.stops.length > 1);
+  if (!panel) return null;
+  const cam = panel.camera!;
+  const nav = document.createElement("div");
+  nav.className = "camera-nav";
+  const mk = (dir: -1 | 1) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `camera-arrow camera-arrow-${dir < 0 ? "left" : "right"}`;
+    b.dataset.camera = dir < 0 ? "left" : "right";
+    b.innerHTML = `<span class="camera-arrow-glyph" aria-hidden="true">${dir < 0 ? "←" : "→"}</span><span class="camera-arrow-label"></span>`;
+    b.addEventListener("click", () => {
+      const next = (cameraStop.get(panel.id) ?? 0) + (dir < 0 ? 1 : -1);
+      if (next < 0 || next >= cam.stops.length) return;
+      cameraStop.set(panel.id, next);
+      const el = board.querySelector<HTMLElement>(`[data-panel-id="${panel.id}"]`);
+      if (el) el.style.left = pct(cameraLeftPct(panel, next));
+      sync();
+      const other = nav.querySelector<HTMLButtonElement>(
+        `[data-camera="${dir < 0 ? "right" : "left"}"]:not([hidden])`,
+      );
+      if (b.hidden) other?.focus({ preventScroll: true });
+    });
+    return b;
+  };
+  const left = mk(-1);
+  const right = mk(1);
+  const sync = () => {
+    const i = cameraStop.get(panel.id) ?? 0;
+    const hasLeft = i < cam.stops.length - 1;
+    const hasRight = i > 0;
+    left.hidden = !hasLeft;
+    right.hidden = !hasRight;
+    if (hasLeft) {
+      left.querySelector(".camera-arrow-label")!.textContent = cam.stopLabels[i + 1] ?? "";
+      left.setAttribute("aria-label", `Nhìn sang trái: ${cam.stopLabels[i + 1] ?? ""}`);
+    }
+    if (hasRight) {
+      right.querySelector(".camera-arrow-label")!.textContent = cam.stopLabels[i - 1] ?? "";
+      right.setAttribute("aria-label", `Nhìn sang phải: ${cam.stopLabels[i - 1] ?? ""}`);
+    }
+  };
+  sync();
+  nav.append(left, right);
+  return nav;
+}
+
 export function renderPageView(
   mount: HTMLElement,
   game: Game,
@@ -211,7 +333,11 @@ export function renderPageView(
 
   const previousPage = mount.querySelector<HTMLElement>(".page-stage")?.dataset.pageId;
   labelCleanup.get(mount)?.();
-  const revealed = new Set([...mount.querySelectorAll<HTMLElement>(".comic-panel.is-revealed")].map(p => p.dataset.panelId));
+  const revealed = new Set(
+    [...mount.querySelectorAll<HTMLElement>(".comic-panel.is-revealed")].map(
+      (p) => p.dataset.panelId,
+    ),
+  );
   const pan = usePanMode(page.stage);
   mount.classList.toggle("is-title", page.stage === "title");
   const stage = document.createElement("div");
@@ -280,9 +406,14 @@ export function renderPageView(
         ${game.save.flags.hasSave ? '<button type="button" class="title-continue" data-hotspot-id="hs_continue">Tiếp tục hồ sơ đang mở →</button>' : ""}
       </div>
     `;
-    brand.querySelector('[data-hotspot-id="hs_start"]')?.addEventListener("click", () => game.startNewGame());
-    brand.querySelector('[data-hotspot-id="hs_continue"]')?.addEventListener("click", () => game.continueGame());
+    brand
+      .querySelector('[data-hotspot-id="hs_start"]')
+      ?.addEventListener("click", () => game.startNewGame());
+    brand
+      .querySelector('[data-hotspot-id="hs_continue"]')
+      ?.addEventListener("click", () => game.continueGame());
     brand.append(renderDifficultyPicker(game));
+    brand.append(renderThemePicker(game));
     const owned = game.save.badges?.length ?? 0;
     if (owned || game.save.bestStars) {
       const record = document.createElement("p");
@@ -311,6 +442,8 @@ export function renderPageView(
     cue.textContent = "↔ Vuốt ngang để nhìn quanh";
     cue.hidden = panCueDismissed;
     wrap.append(scroller, cue, overlay);
+    const camNavPan = renderCameraNav(board, page.panels);
+    if (camNavPan) wrap.append(camNavPan);
     mount.replaceChildren(wrap);
     const remembered = panMemory.get(page.id);
     scroller.scrollLeft = remembered ?? (scroller.scrollWidth - scroller.clientWidth) / 2;
@@ -331,8 +464,11 @@ export function renderPageView(
     );
   } else {
     stage.append(board, overlay);
+    const camNav = renderCameraNav(board, page.panels);
+    if (camNav) stage.append(camNav);
     mount.replaceChildren(stage);
   }
   labelCleanup.set(mount, bindHotspotLabels(mount));
-  if (previousPage !== page.id) void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
+  if (previousPage !== page.id)
+    void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
 }

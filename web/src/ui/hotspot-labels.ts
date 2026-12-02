@@ -13,10 +13,11 @@ export function bindHotspotLabels(mount: HTMLElement): () => void {
       const panel = label.parentElement!;
       const panelRect = panel.getBoundingClientRect();
       const target = hotspot.getBoundingClientRect();
-      const left = Math.max(0, panelRect.left + panel.clientLeft, viewport?.left ?? 0);
-      const right = Math.min(document.documentElement.clientWidth, panelRect.right - panel.clientLeft, viewport?.right ?? Infinity);
-      const top = Math.max(0, panelRect.top + panel.clientTop, viewport?.top ?? 0);
-      const bottom = Math.min(window.innerHeight, panelRect.bottom - panel.clientTop, viewport?.bottom ?? Infinity);
+      const stageRect = panel.closest<HTMLElement>(".page-stage")?.getBoundingClientRect();
+      const left = Math.max(0, panelRect.left + panel.clientLeft, viewport?.left ?? 0, stageRect?.left ?? 0);
+      const right = Math.min(document.documentElement.clientWidth, panelRect.right - panel.clientLeft, viewport?.right ?? Infinity, stageRect?.right ?? Infinity);
+      const top = Math.max(0, panelRect.top + panel.clientTop, viewport?.top ?? 0, stageRect?.top ?? 0);
+      const bottom = Math.min(window.innerHeight, panelRect.bottom - panel.clientTop, viewport?.bottom ?? Infinity, stageRect?.bottom ?? Infinity);
       const visible = target.right > left && target.left < right && target.bottom > top && target.top < bottom;
       label.hidden = !visible || right <= left || bottom <= top;
       if (label.hidden) continue;
@@ -41,6 +42,7 @@ export function bindHotspotLabels(mount: HTMLElement): () => void {
   mount.addEventListener("pointerover", schedule);
   mount.addEventListener("focusin", schedule);
   mount.addEventListener("animationend", schedule);
+  mount.addEventListener("transitionend", schedule);
   window.addEventListener("resize", schedule);
   document.fonts.addEventListener("loadingdone", schedule);
   position();
@@ -52,6 +54,7 @@ export function bindHotspotLabels(mount: HTMLElement): () => void {
     mount.removeEventListener("pointerover", schedule);
     mount.removeEventListener("focusin", schedule);
     mount.removeEventListener("animationend", schedule);
+    mount.removeEventListener("transitionend", schedule);
     window.removeEventListener("resize", schedule);
     document.fonts.removeEventListener("loadingdone", schedule);
   };
