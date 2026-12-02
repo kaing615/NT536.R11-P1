@@ -52,6 +52,13 @@ function door(x,y,w,h,label='LỐI RA',open=false) {
     + line(0,h,w,h,amber,3));
 }
 function phone(x,y,s=1) {
+  const cord = Array.from({length:28},(_,i)=>{
+    const t=i/27, u=1-t;
+    const cx=u*u*u*29+3*u*u*t*(-60)+3*u*t*t*25+t*t*t*(-35);
+    const cy=u*u*u*136+3*u*u*t*167+3*u*t*t*208+t*t*t*246;
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="5" ry="7" fill="none" stroke="#12252c" stroke-width="3"/>`
+      +path(`M${(cx-4).toFixed(1)} ${cy.toFixed(1)}q0-6 5-6`,'none','#869183',1.2);
+  }).join('');
   return group(x,y,s,
     ellipse(140,151,157,27,'#172124')
     + path('M28 18L251 6L279 127L6 150Z','#586760',ink,3)
@@ -63,8 +70,9 @@ function phone(x,y,s=1) {
     + Array.from({length:12},(_,i)=>{const xx=115+i%3*37, yy=78+Math.floor(i/3)*17;return path(`M${xx} ${yy}l27-2 2 11-28 3Z`,'#b2b3a0',ink,1);}).join('')
     + path('M41 25C29 52 24 95 31 128L58 128L68 105L52 98L62 55L77 55L78 30Z','#182a2e','#a2aa92',2)
     + path('M39 30C30 68 28 91 35 121','none','#61736c',5)
-    + path('M29 136C-25 175 65 187-14 207S-66 243-35 246','none','#111f26',7)
-    + path('M29 136C-25 175 65 187-14 207S-66 243-35 246','none','#7b8476',2));
+    + [0,1,2].map(i=>line(40+i*6,39,37+i*6,49,'#718279',1.5)).join('')
+    + [0,1,2].map(i=>line(35+i*6,112,34+i*6,120,'#718279',1.5)).join('')
+    + cord);
 }
 function paperSheet(x,y,w=140,h=68) {
   return group(x,y,1,path(`M4 8L${w} 0L${w+6} ${h}L0 ${h+7}Z`,'#162128','none')
@@ -103,13 +111,18 @@ function keyboard(x,y,s=1) {
 }
 function mug(x,y) {
   return group(x,y,1,ellipse(0,58,58,14,'#414736')+path('M34 0C94-19 90 54 33 41','none','#1b3033',13)
+    +path('M40 3C77-8 78 42 40 38','none','#ac9672',6)
     +path('M-37-4L-32 51Q1 73 35 48L39-7Z','#b59c72','#243537',3)
     +path('M-37-4L-32 51Q-16 61-7 58L-11-5Z','#8c7a5c','none')
     +ellipse(1,-6,38,12,'#d1bd91')+ellipse(1,-6,30,8,'#393f35')
+    +path('M-25 8L-21 42','none','#d3bb8d',3)
+    +path('M-30-9Q-3-20 28-11','none','#e2cf9e',2)
     +paperSheet(-14,-65,27,55));
 }
 function photograph(x,y) {
-  return group(x,y,1,path('M7 5L142 0L158 149L0 158Z','#182a2f',ink,3)
+  return group(x,y,1,path('M127 13L174 145L138 150Z','#162b31',ink,2)
+    +path('M7 5L142 0L158 149L0 158Z','#182a2f',ink,3)
+    +path('M7 5L142 0M7 5L0 158','none','#71817a',3)
     +path('M16 15L131 11L144 136L11 145Z','#b0aa8c',ink,2)
     +path('M25 24L120 21L132 122L21 131Z','#507075','none')
     +path('M22 101L59 71L83 90L101 63L132 122L21 131Z','#a3b2a4','none')

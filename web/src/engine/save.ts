@@ -1,4 +1,5 @@
 import type { SaveData, SettingsState, StageId } from "./types";
+import { themeOf } from "./theme";
 
 const KEY = "orion.comic.save.v1";
 
@@ -7,6 +8,7 @@ export function defaultSettings(): SettingsState {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return {
+    theme: "dossier",
     volVoice: 0.9,
     volSfx: 0.7,
     volMusic: 0.35,
@@ -51,6 +53,7 @@ export function loadSave(): SaveData | null {
     if (!raw) return null;
     const data = JSON.parse(raw) as SaveData;
     if (data?.v !== 1) return null;
+    data.settings = { ...defaultSettings(), ...data.settings, theme: themeOf(data.settings ?? {}) };
     return data;
   } catch {
     return null;

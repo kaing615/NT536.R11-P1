@@ -44,10 +44,16 @@ async function resetCase(solved = false) {
 }
 
 async function checkTypography() {
-  const fonts = await page.locator("body *").evaluateAll((elements) => [...new Set(elements
-    .filter((element) => element.getClientRects().length && element.textContent.trim())
-    .map((element) => getComputedStyle(element).fontFamily))]);
-  assert.ok(fonts.every((font) => /^Arial, sans-serif$/i.test(font)), `unexpected fonts: ${fonts.join("; ")}`);
+  const unexpected = await page.locator("body *").evaluateAll(elements => elements
+    .filter(element => element.getClientRects().length && element.textContent.trim())
+    .filter(element => {
+      const font = getComputedStyle(element).fontFamily;
+      if (/^Arial, sans-serif$/i.test(font)) return false;
+      if (element.closest(".title-brand-name")) return !font.startsWith("Georgia,");
+      if (element.closest("#hud-note h2, #hud-note h3")) return !font.startsWith("Cambria,");
+      return true;
+    }).map(element => `${element.tagName}.${element.className}: ${getComputedStyle(element).fontFamily}`));
+  assert.deepEqual(unexpected, [], "serif belongs only to the title and notebook headings");
   assert.ok(!(await page.locator("body").innerText()).includes("·"), "visible copy must not use bullet separators");
 }
 
@@ -57,7 +63,7 @@ try {
   await checkTypography();
   assert.match(await page.locator(".title-brand-line").textContent(), /Bạn đến tầng 7.*tìm cách mở cửa/);
   assert.equal(await page.locator('link[href*="fonts.google"]').count(), 0);
-  await page.screenshot({ path: "artifacts/story-voice/arial-title-mobile.png", fullPage: true });
+  await page.screenshot({ path: "artifacts/story-voice/casefile-title-mobile.png", fullPage: true });
   await resetCase();
   assert.match(await page.locator(".chapter-copy p").textContent(), /Làm tiếp:.*0\/3.*Quan sát/);
   await page.screenshot({ path: "artifacts/story-voice/clear-objective-mobile.png", fullPage: true });

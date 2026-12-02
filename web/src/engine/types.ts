@@ -210,6 +210,7 @@ export interface SaveData {
 }
 
 export interface SettingsState {
+  theme?: import("./theme").ThemeId;
   volVoice: number;
   volSfx: number;
   volMusic: number;

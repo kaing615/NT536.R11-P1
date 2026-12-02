@@ -21,6 +21,7 @@
     "test:story-voice": "node scripts/story-voice-tests.mjs",
     "test:design-refresh": "node scripts/design-refresh-tests.mjs",
     "test:weather": "node scripts/weather-tests.mjs",
+    "test:casefile-ui": "node scripts/casefile-ui-tests.mjs",
     "test:pages": "node scripts/pages-tests.mjs",
     "gen:noir": "node scripts/generate-noir-art.mjs",
     "test:hotspot-labels": "node scripts/hotspot-label-tests.mjs",

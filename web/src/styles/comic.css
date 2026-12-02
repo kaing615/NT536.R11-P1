@@ -497,30 +497,8 @@ html[data-debug-hotspots="1"] .hotspot-glow + .hotspot-name {
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
-.page-pan-cue {
-  position: absolute;
-  top: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 0.3rem 0.7rem;
-  border: 2px solid #05070b;
-  background: rgba(10, 16, 24, 0.86);
-  color: var(--amber);
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 9;
-  animation: pan-cue 1.6s var(--ease-out) infinite alternate;
-}
 .page-pan-wrap > .dialogue-layer {
   inset: auto 0.4rem 0.6rem 0.4rem;
-}
-@keyframes pan-cue {
-  to {
-    transform: translateX(calc(-50% + 10px));
-  }
 }
 @media (max-width: 720px) {
   .page-stage.is-pan {
@@ -529,9 +507,6 @@ html[data-debug-hotspots="1"] .hotspot-glow + .hotspot-name {
     width: calc(min(64dvh, 560px) * 16 / 9);
     max-width: none;
   }
-}
-html[data-reduced-motion="1"] .page-pan-cue {
-  animation: none;
 }
 
 /* Hồ sơ ẩn: không tự sáng, chỉ lộ khi rê/focus — thưởng cho người chịu tìm */

@@ -37,7 +37,7 @@ export function mountApp(root: HTMLElement): Game {
   game.save.lineIndex = 0;
   game.activeDialogueId = null;
   game.overlay = null;
-  if (hasProgress) game.save.flags.hasSave = true;
+  game.save.flags.hasSave = hasProgress;
   if (disk) {
     game.save.settings = { ...disk.settings };
     game.save.endingsOpened = [...disk.endingsOpened];

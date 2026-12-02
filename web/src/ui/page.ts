@@ -8,6 +8,7 @@ import { renderOverlayBubble } from "./bubble";
 import { bindHotspotLabels } from "./hotspot-labels";
 import { requestNewGame } from "./new-game";
 import { renderRain } from "./weather";
+import { openSettingsModal } from "./settings";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -76,7 +77,6 @@ function shapeStyle(hs: HotspotDef): string {
 
 const panMemory = new Map<string, number>();
 const labelCleanup = new WeakMap<HTMLElement, () => void>();
-let panCueDismissed = false;
 
 /** Mobile dọc: cảnh chơi dùng art 16:9 + cuộn ngang để hotspot khớp tọa độ (art 9:16 chỉ cho title). */
 export function usePanMode(stage: string): boolean {
@@ -297,6 +297,13 @@ export function renderPageView(
       document.querySelector<HTMLInputElement>("[data-reduce]")?.focus({ preventScroll: true });
     });
     brand.append(preferences);
+    const settingsButton = document.createElement("button");
+    settingsButton.type = "button";
+    settingsButton.className = "title-settings";
+    settingsButton.dataset.titleSettings = "";
+    settingsButton.textContent = "Giao diện và âm thanh";
+    settingsButton.addEventListener("click", () => openSettingsModal(game, () => {}));
+    brand.append(settingsButton);
     const owned = game.save.badges?.length ?? 0;
     if (owned || game.save.bestStars) {
       const record = document.createElement("p");
@@ -319,27 +326,36 @@ export function renderPageView(
     scroller.append(stage);
     const wrap = document.createElement("div");
     wrap.className = "page-pan-wrap";
-    const cue = document.createElement("p");
-    cue.className = "page-pan-cue";
-    cue.setAttribute("aria-hidden", "true");
-    cue.textContent = "↔ Vuốt ngang để nhìn quanh";
-    cue.hidden = panCueDismissed;
-    wrap.append(scroller, cue, overlay);
+    wrap.append(scroller, overlay);
+    const navigation = document.createElement("nav");
+    navigation.className = "scene-pan-nav";
+    navigation.setAttribute("aria-label", "Góc nhìn căn phòng");
+    navigation.innerHTML = `<button type="button" data-pan="left">← Nhìn trái</button><span>Vuốt để nhìn quanh</span><button type="button" data-pan="right">Nhìn phải →</button>`;
+    const left = navigation.querySelector<HTMLButtonElement>('[data-pan="left"]')!;
+    const right = navigation.querySelector<HTMLButtonElement>('[data-pan="right"]')!;
+    const syncNavigation = () => {
+      left.disabled = scroller.scrollLeft <= 2;
+      right.disabled = scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 2;
+    };
+    for (const [button, direction] of [[left, -1], [right, 1]] as const) {
+      button.addEventListener("click", event => {
+        const reduce = game.save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: reduce || event.detail === 0 ? "instant" : "smooth" });
+      });
+    }
+    wrap.append(navigation);
     mount.replaceChildren(wrap);
     const remembered = panMemory.get(page.id);
     scroller.scrollLeft = remembered ?? (scroller.scrollWidth - scroller.clientWidth) / 2;
-    const startLeft = scroller.scrollLeft;
-    panMemory.set(page.id, startLeft);
+    panMemory.set(page.id, scroller.scrollLeft);
+    syncNavigation();
     scroller.addEventListener(
       "scroll",
       () => {
         // Sự kiện xếp hàng từ khung đã bị thay khi repaint đọc scrollLeft = 0
         if (!scroller.isConnected) return;
         panMemory.set(page.id, scroller.scrollLeft);
-        if (Math.abs(scroller.scrollLeft - startLeft) > 24) {
-          panCueDismissed = true;
-          cue.hidden = true;
-        }
+        syncNavigation();
       },
       { passive: true },
     );

@@ -18,6 +18,7 @@ import { cctvJournalText } from "@/puzzles/cctv";
 import { CONTENT } from "@/puzzles/content";
 import { defaultDifficultyId, difficultyIdOf } from "./difficulty";
 import { LOCAL_CLIPS } from "@/phone/clips";
+import { themeOf } from "./theme";
 
 export type GameListener = () => void;
 
@@ -162,6 +163,9 @@ export class Game {
 
   applySettingsPatch(patch: Partial<SaveData["settings"]>) {
     Object.assign(this.save.settings, patch);
+    this.save.settings.theme = themeOf(this.save.settings);
+    document.documentElement.dataset.theme = this.save.settings.theme;
+    document.documentElement.dataset.allowFlash = this.save.settings.allowFlash ? "1" : "0";
     document.documentElement.dataset.reducedMotion = this.save.settings.reducedMotion
       ? "1"
       : "0";
@@ -170,6 +174,11 @@ export class Game {
       "--font-scale",
       String(this.save.settings.fontScale),
     );
+    // Title preferences must survive reload without replacing the saved playthrough.
+    if (!this.allowPersist && Object.keys(patch).length) {
+      const disk = loadSave() ?? newSave();
+      this.storageOk = writeSave({ ...disk, settings: { ...this.save.settings } });
+    }
     this.emit();
   }
 
