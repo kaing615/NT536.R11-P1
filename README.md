@@ -83,6 +83,28 @@ Thông số lấy từ [difficulty.json](web/src/data/difficulty.json). Số l�
 
 ## Điện thoại và kết nối SIP
 
+SIP là giao thức dùng để đăng ký, thiết lập và kết thúc cuộc gọi qua mạng. Trong ORION, SIP chạy phía sau giao diện điện thoại: người chơi bấm số và gọi, còn SIP.js trao đổi với tổng đài Asterisk để nối máy.
+
+### Công cụ, framework và thư viện sử dụng
+
+| Thành phần | Công cụ / công nghệ | Công dụng trong phần điện thoại |
+|---|---|---|
+| Giao diện | HTML, CSS, **TypeScript 5.6.3** | Hiển thị điện thoại, bàn phím và trạng thái cuộc gọi |
+| Framework giao diện | **TypeScript thuần + DOM API**, không dùng React/Vue | Điều khiển trực tiếp các thành phần trên trang |
+| Công cụ phát triển | **Vite 5.4.11** | Chạy web khi phát triển và đóng gói sản phẩm |
+| Thư viện SIP | **SIP.js 0.21.2** | Đăng ký tài khoản, gọi máy nhánh và kết thúc cuộc gọi |
+| Tổng đài | **Asterisk 20.21.0**, module **PJSIP** | Tiếp nhận cuộc gọi, phát lời thoại và xử lý mã cửa |
+| Kênh điều khiển cuộc gọi | **SIP qua WSS**, cổng **8089** | Truyền yêu cầu đăng ký, gọi và ngắt cuộc gọi |
+| Kênh âm thanh | **WebRTC** | Truyền tiếng giữa tổng đài và trình duyệt |
+| Codec âm thanh | **G.711 μ-law / A-law** | Mã hóa và giải mã âm thanh cho endpoint WebRTC |
+| Tín hiệu bàn phím | **DTMF, chuẩn RFC 4733** | Gửi các chữ số người chơi nhập tới tổng đài |
+| Backend phụ trợ | **Node.js ≥20** | Chạy dịch vụ cấp tài khoản và chuyển tiếp sự kiện |
+| Cấp tài khoản | **account-lease**, cổng **8790** | Cho mỗi phiên chơi mượn một tài khoản SIP còn rảnh |
+| Cập nhật giao diện | **event-bridge**, thư viện **ws 8.23.0**, cổng **8788** | Nhận sự kiện Asterisk qua AMI rồi chuyển về game bằng WebSocket |
+| Triển khai backend | **Docker Compose** | Chạy Asterisk và hai dịch vụ phụ trợ |
+
+Vite là công cụ phát triển/build, SIP.js là thư viện phía trình duyệt, còn Asterisk là phần mềm tổng đài. Các phiên bản được đối chiếu với [web/package.json](web/package.json), [account-lease/package.json](services/account-lease/package.json), [event-bridge/package.json](services/event-bridge/package.json) và [docker-compose.yml](docker-compose.yml).
+
 ### Hai chế độ hoạt động
 
 | | Bản GitHub Pages hiện tại | Bản tích hợp SIP |
@@ -95,6 +117,17 @@ Thông số lấy từ [difficulty.json](web/src/data/difficulty.json). Số l�
 | Mục đích | Chia sẻ game, demo nội dung và giao diện | Demo tích hợp tổng đài và giao thức thoại |
 
 Bản Pages đặt `VITE_FORCE_OFFLINE=1` trong [web/.env.pages](web/.env.pages). Vì vậy, nghe được giọng trên link public **không chứng minh đang có cuộc gọi SIP**. “Ngoại tuyến” trong game nghĩa là không cần tổng đài; lần tải trang và tài nguyên vẫn cần kết nối tới máy phục vụ web.
+
+### Ví dụ sử dụng để thuyết trình
+
+Ví dụ dưới đây mô tả **bản tích hợp SIP khi backend đang chạy**:
+
+1. Sau khi mở khóa số **101**, người chơi mở điện thoại, nhập số và bấm **Gọi**.
+2. SIP.js gửi yêu cầu tới Asterisk, có thể hiểu là: “Tôi muốn nối máy đến số 101.” Tổng đài trả lời và phát lời thoại của bảo vệ; WebRTC truyền âm thanh về trình duyệt để người chơi nghe manh mối.
+3. Khi đến bước nhập mã cửa ở nhánh **100**, các phím số được gửi bằng DTMF. Asterisk kiểm tra mã; event-bridge chuyển kết quả về game để mở cửa hoặc thông báo nhập sai.
+4. Khi người chơi bấm **Cúp**, SIP.js gửi yêu cầu kết thúc cuộc gọi.
+
+Các máy nhánh này là kịch bản tự động trong đồ án, phát lời thoại có sẵn. Khi trình diễn bản GitHub Pages, giới thiệu rõ rằng điện thoại đang dùng âm thanh cục bộ để mô phỏng luồng chơi.
 
 ### Sơ đồ kết nối
 
