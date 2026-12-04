@@ -235,10 +235,19 @@ export class Game {
     delete this.save.flags.hintHighlight;
     sfx("solve");
     // unlock next stage in save.unlocked
-    if (puzzleId === "directory_torn") unlockStage(this.save, "guard");
+    if (puzzleId === "directory_torn") {
+      unlockStage(this.save, "guard");
+      window.setTimeout(() => sfx("ring"), 450);
+    }
     if (puzzleId === "cctv_timeline") unlockStage(this.save, "archive");
-    if (puzzleId === "terminal_password") unlockStage(this.save, "hacker");
-    if (puzzleId === "cable_patch") unlockStage(this.save, "door");
+    if (puzzleId === "terminal_password") {
+      unlockStage(this.save, "hacker");
+      window.setTimeout(() => sfx("ring"), 450);
+    }
+    if (puzzleId === "cable_patch") {
+      unlockStage(this.save, "door");
+      window.setTimeout(() => sfx("ring"), 450);
+    }
     this.announce("Câu đố hoàn thành");
     if (opts?.close) {
       this.finishPuzzleClose(puzzleId);
@@ -345,6 +354,7 @@ export class Game {
         }
         this.activeDialogueId = null;
         this.activeLine = 0;
+        sfx("step");
         void this.preloadForPage(action.pageId);
         this.announce(`Chuyển tới ${action.pageId}`);
         this.emit();

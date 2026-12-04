@@ -6,6 +6,7 @@ import { getDialogue } from "@/engine/scene-loader";
 import ui from "@/data/ui-strings.json";
 import { difficultyOf } from "@/engine/difficulty";
 import { formatClock, isTimed, timeLeftMs } from "@/engine/clock";
+import { sfx } from "@/engine/sfx";
 
 const ENDING_DIALOGUE: Record<string, string> = {
   ending_win: "ending_win",
@@ -94,6 +95,9 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
     const L = lines[line];
     if (!L) return;
     lineEl.innerHTML = `<strong>${L.speaker}</strong> — ${L.text}`;
+    lineEl.classList.remove("is-line-enter");
+    void (lineEl as HTMLElement).offsetWidth;
+    lineEl.classList.add("is-line-enter");
     frames.querySelectorAll(".ending-frame").forEach((el, i) => {
       el.classList.toggle("is-active", i === Math.min(line, frameCount - 1));
     });
@@ -115,6 +119,7 @@ export function mountEndingOverlay(root: HTMLElement, game: Game, onDone: () => 
   };
 
   btnNext.addEventListener("click", () => {
+    sfx("click");
     if (line < lines.length - 1) {
       line += 1;
       paintLine();

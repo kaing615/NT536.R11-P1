@@ -9,6 +9,20 @@ import { bindHotspotLabels } from "./hotspot-labels";
 import { requestNewGame } from "./new-game";
 import { renderRain } from "./weather";
 import { openSettingsModal } from "./settings";
+import { renderLivingScene, syncLivingScene } from "./living-scene";
+import {
+  bindSceneMotion,
+  isReducedMotion,
+  spawnClickRipple,
+  spawnFloatingNotice,
+  triggerStageShake,
+} from "./scene-motion";
+import { bindFirstPersonCamera, type FirstPersonCamera } from "./fp-camera";
+import { renderRoomProps } from "./room-props";
+import { sfx } from "@/engine/sfx";
+import { goToStage } from "@/engine/state-machine";
+import { canUseWebGL } from "@/scene3d/webgl";
+import type { World3DController } from "@/scene3d/types";
 import {
   DIFFICULTY_IDS,
   defaultDifficultyId,
@@ -36,6 +50,7 @@ function renderDifficultyPicker(game: Game): HTMLElement {
     btn.addEventListener("click", () => {
       const v = btn.dataset.difficulty;
       if (isDifficultyId(v)) {
+        sfx("click");
         game.applySettingsPatch({ difficulty: v });
         document.querySelector<HTMLButtonElement>(`.title-difficulty [data-difficulty="${v}"]`)?.focus({ preventScroll: true });
       }
@@ -57,6 +72,19 @@ function pct(n: number): string {
   return `${n}%`;
 }
 
+function shapeCenterPct(hs: HotspotDef): { x: number; y: number } {
+  if (hs.shape.kind === "rect") {
+    const r = hs.shape.rect;
+    return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  }
+  const xs = hs.shape.points.map((p) => p.x);
+  const ys = hs.shape.points.map((p) => p.y);
+  return {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+}
+
 function shapeStyle(hs: HotspotDef): string {
   if (hs.shape.kind === "rect") {
     const r = hs.shape.rect;
@@ -75,72 +103,74 @@ function shapeStyle(hs: HotspotDef): string {
   return `left:${pct(minX)};top:${pct(minY)};width:${pct(maxX - minX)};height:${pct(maxY - minY)};clip-path:polygon(${clip});`;
 }
 
+function shouldGlintHotspot(hs: HotspotDef, game: Game): boolean {
+  if (hs.chrome === "secret" || hs.chrome === "cta") return false;
+  if (hs.action.type === "pickup") return true;
+  if (hs.action.type === "puzzle") return true;
+  if (hs.id === "hs_rack_note" && !game.save.flags.got_rack_note) return true;
+  if (hs.id === "hs_keypad") return true;
+  if (
+    hs.action.type === "goto" &&
+    ["hs_door_side", "hs_to_archive", "hs_to_hacker", "hs_to_door", "hs_door_main"].includes(hs.id)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 const panMemory = new Map<string, number>();
 const labelCleanup = new WeakMap<HTMLElement, () => void>();
+const motionCleanup = new WeakMap<HTMLElement, () => void>();
+const fpCameraMap = new WeakMap<HTMLElement, FirstPersonCamera>();
+const world3dMap = new WeakMap<
+  HTMLElement,
+  { ctrl: World3DController | null; loading: boolean; prefer2D: boolean; walkedRoom: string | null }
+>();
+const stageMeta = new WeakMap<
+  HTMLElement,
+  {
+    pageId: string;
+    pan: boolean;
+    mobile: boolean;
+    dialogueKey: string;
+    fontScale: number;
+    want3D: boolean;
+  }
+>();
+
+function get3DState(mount: HTMLElement) {
+  let s = world3dMap.get(mount);
+  if (!s) {
+    s = { ctrl: null, loading: false, prefer2D: false, walkedRoom: null };
+    world3dMap.set(mount, s);
+  }
+  return s;
+}
 
 /** Mobile dọc: cảnh chơi dùng art 16:9 + cuộn ngang để hotspot khớp tọa độ (art 9:16 chỉ cho title). */
 export function usePanMode(stage: string): boolean {
   return stage !== "title" && window.matchMedia("(max-width: 960px) and (orientation: portrait)").matches;
 }
 
-function renderPanel(
+function populatePanelInteractive(
+  el: HTMLElement,
   panel: PanelDef,
   game: Game,
   lineIndex: number,
   showHotspotOutline: boolean,
-  pan: boolean,
-): HTMLElement {
-  const el = document.createElement("article");
-  el.className = "comic-panel";
-  el.dataset.panelId = panel.id;
-  const f = panel.frame;
-  el.style.left = pct(f.x);
-  el.style.top = pct(f.y);
-  el.style.width = pct(f.w);
-  el.style.height = pct(f.h);
-  if (panel.clipPath) el.style.clipPath = panel.clipPath;
+  stageEl: HTMLElement | null,
+  fp: FirstPersonCamera | undefined,
+): void {
+  el.querySelectorAll(".sfx-letter, .hotspot, .hotspot-name").forEach((n) => n.remove());
+  renderRoomProps(el, panel.id, game, stageEl, fp);
 
-  const mobile = !pan && window.matchMedia("(max-width: 720px)").matches;
-  const bg = mobile && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
-  const img = document.createElement("img");
-  img.className = "panel-bg";
-  img.src = bg;
-  img.alt = "";
-  img.decoding = "async";
-  img.loading = "lazy";
-  el.append(img);
-  const rainMask = mobile && panel.background.mobileRainMask
-    ? panel.background.mobileRainMask : panel.background.rainMask;
-  if (rainMask) el.append(renderRain(rainMask, panel.id));
-
-  for (const prop of panel.props ?? []) {
-    const p = document.createElement("img");
-    p.className = "panel-prop";
-    p.src = prop.src;
-    p.alt = "";
-    p.dataset.propId = prop.id;
-    p.style.left = pct(prop.rect.x);
-    p.style.top = pct(prop.rect.y);
-    p.style.width = pct(prop.rect.w);
-    p.style.height = pct(prop.rect.h);
-    p.style.zIndex = String(prop.z ?? 2);
-    el.append(p);
-  }
-
-  // Intro: ẩn panel chưa tới dòng
-  if (typeof panel.revealWithLine === "number" && lineIndex < panel.revealWithLine) {
-    el.classList.add("is-hidden");
-  } else if (typeof panel.revealWithLine === "number") {
-    el.classList.add("is-revealed");
-  }
-
-  for (const sfx of panel.sfxLetters ?? []) {
+  for (const sfxLetter of panel.sfxLetters ?? []) {
     if (typeof panel.revealWithLine === "number" && lineIndex < panel.revealWithLine) continue;
     const s = document.createElement("span");
-    s.className = `sfx-letter sfx-${sfx.anim ?? "pop"}`;
-    s.textContent = sfx.text;
-    s.style.left = pct(sfx.anchor.x);
-    s.style.top = pct(sfx.anchor.y);
+    s.className = `sfx-letter sfx-${sfxLetter.anim ?? "pop"}`;
+    s.textContent = sfxLetter.text;
+    s.style.left = pct(sfxLetter.anchor.x);
+    s.style.top = pct(sfxLetter.anchor.y);
     el.append(s);
   }
 
@@ -159,17 +189,22 @@ function renderPanel(
           ? "hotspot hotspot-glow hotspot-secret"
           : "hotspot hotspot-glow";
     btn.dataset.hotspotId = hs.id;
+    btn.dataset.actionKind = hs.action.type;
+    if (shouldGlintHotspot(hs, game)) btn.classList.add("has-glint");
     btn.setAttribute("aria-label", hs.label);
     btn.setAttribute("style", shapeStyle(hs));
     let label: HTMLElement | undefined;
     if (chrome === "cta") {
-      // Title menu: nút hiện sẵn
       const span = document.createElement("span");
       span.className = "hotspot-cta-label";
       span.textContent = hs.label;
       btn.append(span);
     } else {
-      // Scene: hover sáng vàng + hiện tên (không box)
+      const reticle = document.createElement("span");
+      reticle.className = "hotspot-reticle";
+      reticle.setAttribute("aria-hidden", "true");
+      btn.append(reticle);
+
       const tag = document.createElement("span");
       tag.className = "hotspot-name";
       tag.textContent = hs.label;
@@ -195,12 +230,126 @@ function renderPanel(
         el.querySelectorAll(".panel-prop.is-lit").forEach((n) => n.classList.remove("is-lit"));
       }
     });
-    btn.addEventListener("click", () => game.runAction(hs.action));
+    btn.addEventListener("click", (ev) => {
+      const center = shapeCenterPct(hs);
+      if (ev.detail > 0) {
+        spawnClickRipple(el, ev.clientX, ev.clientY, hs.action.type);
+      } else {
+        const r = btn.getBoundingClientRect();
+        spawnClickRipple(el, r.left + r.width / 2, r.top + r.height / 2, hs.action.type);
+      }
+      if (hs.action.type === "pickup") {
+        spawnFloatingNotice(el, center.x, center.y, "+1 Vật chứng", "pickup");
+        fp?.focusOn(center.x, center.y, 1.38);
+      } else if (hs.action.type === "secret") {
+        spawnFloatingNotice(el, center.x, center.y, "Hồ sơ ẩn!", "secret");
+        fp?.focusOn(center.x, center.y, 1.42);
+      } else if (hs.action.type === "dialogue" && hs.id.includes("locked")) {
+        sfx("wrong");
+        triggerStageShake(stageEl, "wrong");
+        fp?.focusOn(center.x, center.y, 1.32);
+      } else if (hs.action.type === "dialogue" || hs.action.type === "inspect") {
+        sfx("click");
+        fp?.focusOn(center.x, center.y, 1.38);
+      } else if (hs.action.type !== "goto") {
+        sfx("click");
+      }
+      game.runAction(hs.action);
+    });
     el.append(btn);
     if (label) el.append(label);
   }
+}
 
+function renderPanel(
+  panel: PanelDef,
+  game: Game,
+  lineIndex: number,
+  showHotspotOutline: boolean,
+  pan: boolean,
+  stageEl: HTMLElement | null,
+  fp: FirstPersonCamera | undefined,
+): HTMLElement {
+  const el = document.createElement("article");
+  el.className = "comic-panel";
+  el.dataset.panelId = panel.id;
+  const f = panel.frame;
+  el.style.left = pct(f.x);
+  el.style.top = pct(f.y);
+  el.style.width = pct(f.w);
+  el.style.height = pct(f.h);
+  if (panel.clipPath) el.style.clipPath = panel.clipPath;
+
+  const mobile = !pan && window.matchMedia("(max-width: 720px)").matches;
+  const bg = mobile && panel.background.mobile ? panel.background.mobile : panel.background.desktop;
+  const img = document.createElement("img");
+  img.className = "panel-bg";
+  img.src = bg;
+  img.alt = "";
+  img.decoding = "async";
+  img.loading = "lazy";
+  el.append(img);
+  const rainMask = mobile && panel.background.mobileRainMask
+    ? panel.background.mobileRainMask : panel.background.rainMask;
+  if (rainMask) el.append(renderRain(rainMask, panel.id));
+
+  el.append(renderLivingScene(panel.id, game.save, mobile && game.save.stage === "title"));
+
+  for (const prop of panel.props ?? []) {
+    const p = document.createElement("img");
+    p.className = "panel-prop";
+    p.src = prop.src;
+    p.alt = "";
+    p.dataset.propId = prop.id;
+    p.style.left = pct(prop.rect.x);
+    p.style.top = pct(prop.rect.y);
+    p.style.width = pct(prop.rect.w);
+    p.style.height = pct(prop.rect.h);
+    p.style.zIndex = String(prop.z ?? 3);
+    el.append(p);
+  }
+
+  if (typeof panel.revealWithLine === "number" && lineIndex < panel.revealWithLine) {
+    el.classList.add("is-hidden");
+  } else if (typeof panel.revealWithLine === "number") {
+    el.classList.add("is-revealed");
+  }
+
+  populatePanelInteractive(el, panel, game, lineIndex, showHotspotOutline, stageEl, fp);
   return el;
+}
+
+function renderDialogueOverlay(overlay: HTMLElement, game: Game, pageSequenceId?: string): void {
+  overlay.replaceChildren();
+  const seqLines = pageSequenceId ? getDialogue(pageSequenceId) : [];
+
+  if (game.activeDialogueId) {
+    const lines = getDialogue(game.activeDialogueId);
+    const line = lines[game.activeLine];
+    if (line) {
+      renderOverlayBubble(overlay, line, game.save.settings.fontScale);
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "dialogue-next";
+      next.textContent = "Tiếp tục →";
+      next.addEventListener("click", () => {
+        sfx("click");
+        game.advanceDialogue();
+      });
+      overlay.querySelector(".bubble")?.append(next);
+      if (line.sfxLetter) {
+        const sfxEl = document.createElement("span");
+        sfxEl.className = "sfx-letter sfx-pop sfx-overlay";
+        sfxEl.textContent = line.sfxLetter;
+        overlay.append(sfxEl);
+      }
+    }
+  } else if (pageSequenceId && seqLines.length && game.save.stage === "intro") {
+    game.activeDialogueId = pageSequenceId;
+    game.activeLine = game.save.lineIndex;
+    const line = seqLines[game.activeLine];
+    if (line) renderOverlayBubble(overlay, line, game.save.settings.fontScale);
+  }
 }
 
 export function renderPageView(
@@ -214,20 +363,15 @@ export function renderPageView(
     return;
   }
 
-  const previousPage = mount.querySelector<HTMLElement>(".page-stage")?.dataset.pageId;
-  labelCleanup.get(mount)?.();
-  const revealed = new Set([...mount.querySelectorAll<HTMLElement>(".comic-panel.is-revealed")].map(p => p.dataset.panelId));
+  const prevStage = mount.querySelector<HTMLElement>(".page-stage");
+  const prevMeta = stageMeta.get(mount);
+  const st3d = get3DState(mount);
   const pan = usePanMode(page.stage);
-  mount.classList.toggle("is-title", page.stage === "title");
-  const stage = document.createElement("div");
-  stage.className = pan ? "page-stage is-pan" : "page-stage";
-  stage.dataset.pageId = page.id;
-
-  const board = document.createElement("div");
-  board.className = "page-board";
-  board.setAttribute("role", "main");
-  board.setAttribute("aria-label", page.title);
-
+  const mobile = !pan && window.matchMedia("(max-width: 720px)").matches;
+  const isPlayableRoom =
+    !pan &&
+    !["title", "intro", "ending_win", "ending_alarm", "ending_police"].includes(page.stage);
+  const want3D = isPlayableRoom && !isReducedMotion() && !st3d.prefer2D && canUseWebGL();
   const seqLines = page.sequenceDialogueId ? getDialogue(page.sequenceDialogueId) : [];
   const lineIndex =
     game.activeDialogueId === page.sequenceDialogueId
@@ -235,9 +379,144 @@ export function renderPageView(
       : page.sequenceDialogueId
         ? game.save.lineIndex
         : 99;
+  const dialogueKey = `${game.activeDialogueId ?? ""}:${game.activeLine}`;
+
+  // In-place patch for playable scenes (and seamless room-to-room traversal in 3D!)
+  if (
+    prevStage &&
+    prevMeta &&
+    prevMeta.pan === pan &&
+    prevMeta.mobile === mobile &&
+    page.stage !== "title" &&
+    ((prevMeta.want3D && want3D) || (!prevMeta.want3D && !want3D && prevMeta.pageId === page.id))
+  ) {
+    labelCleanup.get(mount)?.();
+
+    if (prevMeta.pageId !== page.id) {
+      prevStage.dataset.pageId = page.id;
+      const board = prevStage.querySelector<HTMLElement>(".page-board");
+      if (board) {
+        board.setAttribute("aria-label", page.title);
+        board.replaceChildren(
+          ...page.panels.map((p) =>
+            renderPanel(p, game, lineIndex, opts.showHotspotOutline, pan, prevStage, undefined),
+          ),
+        );
+      }
+      const overlay = prevStage.querySelector<HTMLElement>(".dialogue-layer");
+      if (overlay) renderDialogueOverlay(overlay, game, page.sequenceDialogueId);
+    } else {
+      for (const panel of page.panels) {
+        const panelEl = prevStage.querySelector<HTMLElement>(`[data-panel-id="${panel.id}"]`);
+        if (!panelEl) continue;
+
+        const wasHidden = panelEl.classList.contains("is-hidden");
+        const nowHidden =
+          typeof panel.revealWithLine === "number" && lineIndex < panel.revealWithLine;
+        panelEl.classList.toggle("is-hidden", nowHidden);
+        if (typeof panel.revealWithLine === "number") {
+          panelEl.classList.toggle("is-revealed", !nowHidden);
+        }
+        if (wasHidden && !nowHidden && panel.id === "p2") {
+          triggerStageShake(prevStage, "impact");
+          sfx("step");
+        }
+
+        const living = panelEl.querySelector<HTMLElement>(".panel-living");
+        if (living) syncLivingScene(living, panel.id, game.save);
+
+        populatePanelInteractive(
+          panelEl,
+          panel,
+          game,
+          lineIndex,
+          opts.showHotspotOutline,
+          prevStage,
+          fpCameraMap.get(mount),
+        );
+      }
+
+      const overlay = mount.querySelector<HTMLElement>(".dialogue-layer");
+      if (
+        overlay &&
+        (prevMeta.dialogueKey !== dialogueKey ||
+          prevMeta.fontScale !== game.save.settings.fontScale)
+      ) {
+        renderDialogueOverlay(overlay, game, page.sequenceDialogueId);
+      }
+      if (prevMeta.dialogueKey !== ":" && dialogueKey === ":" && !game.overlay) {
+        fpCameraMap.get(mount)?.releaseAutoFocus();
+      }
+    }
+
+    if (want3D) {
+      const teleport = prevMeta.pageId !== page.id && st3d.walkedRoom !== page.id;
+      st3d.walkedRoom = null;
+      st3d.ctrl?.setPaused(Boolean(game.overlay));
+      st3d.ctrl?.syncState(game.save, page.id, teleport);
+    }
+
+    stageMeta.set(mount, {
+      pageId: page.id,
+      pan,
+      mobile,
+      dialogueKey: `${game.activeDialogueId ?? ""}:${game.activeLine}`,
+      fontScale: game.save.settings.fontScale,
+      want3D,
+    });
+    labelCleanup.set(mount, bindHotspotLabels(mount));
+    return;
+  }
+
+  labelCleanup.get(mount)?.();
+  motionCleanup.get(mount)?.();
+  fpCameraMap.get(mount)?.dispose();
+  fpCameraMap.delete(mount);
+  st3d.ctrl?.dispose();
+  st3d.ctrl = null;
+  st3d.loading = false;
+  st3d.walkedRoom = null;
+
+  const previousPage = prevStage?.dataset.pageId;
+  const revealed = new Set([...mount.querySelectorAll<HTMLElement>(".comic-panel.is-revealed")].map(p => p.dataset.panelId));
+  mount.classList.toggle("is-title", page.stage === "title");
+  const stage = document.createElement("div");
+  stage.className = pan
+    ? "page-stage is-pan"
+    : want3D
+      ? "page-stage is-3d-active"
+      : isPlayableRoom
+        ? "page-stage has-fp-camera"
+        : "page-stage";
+  stage.dataset.pageId = page.id;
+
+  const board = document.createElement("div");
+  board.className = "page-board";
+  board.setAttribute("role", "main");
+  board.setAttribute("aria-label", page.title);
+
+  const fp = isPlayableRoom && !want3D ? bindFirstPersonCamera(stage, board, game) : undefined;
+  if (fp) fpCameraMap.set(mount, fp);
+  if (isPlayableRoom && !want3D && !isReducedMotion() && canUseWebGL() && st3d.prefer2D) {
+    const controls = stage.querySelector(".fp-controls");
+    if (controls) {
+      const btn3d = document.createElement("button");
+      btn3d.type = "button";
+      btn3d.className = "fp-btn fp-btn-text";
+      btn3d.dataset.fp = "mode3d";
+      btn3d.title = "Chuyển sang không gian 3D";
+      btn3d.textContent = "3D";
+      btn3d.addEventListener("click", () => {
+        sfx("click");
+        st3d.prefer2D = false;
+        game.notify();
+      });
+      controls.append(btn3d);
+    }
+  }
 
   for (const panel of page.panels) {
-    const rendered = renderPanel(panel, game, lineIndex, opts.showHotspotOutline, pan);
+    const rendered = renderPanel(panel, game, lineIndex, opts.showHotspotOutline, pan, stage, fp);
     if (previousPage === page.id && revealed.has(panel.id)) rendered.style.animation = "none";
     board.append(rendered);
   }
@@ -245,37 +524,12 @@ export function renderPageView(
   const overlay = document.createElement("div");
   overlay.className = "dialogue-layer";
   overlay.dataset.dialogue = "1";
-
-  if (game.activeDialogueId) {
-    const lines = getDialogue(game.activeDialogueId);
-    const line = lines[game.activeLine];
-    if (line) {
-      renderOverlayBubble(overlay, line, game.save.settings.fontScale);
-      const next = document.createElement("button");
-      next.type = "button";
-      next.className = "dialogue-next";
-      next.textContent = "Tiếp tục →";
-      next.addEventListener("click", () => game.advanceDialogue());
-      overlay.querySelector(".bubble")?.append(next);
-      if (line.sfxLetter) {
-        const sfx = document.createElement("span");
-        sfx.className = "sfx-letter sfx-pop sfx-overlay";
-        sfx.textContent = line.sfxLetter;
-        overlay.append(sfx);
-      }
-    }
-  } else if (page.sequenceDialogueId && seqLines.length && game.save.stage === "intro") {
-    // Chưa mở overlay — auto mở sequence
-    game.activeDialogueId = page.sequenceDialogueId;
-    game.activeLine = game.save.lineIndex;
-    const line = seqLines[game.activeLine];
-    if (line) renderOverlayBubble(overlay, line, game.save.settings.fontScale);
-  }
+  renderDialogueOverlay(overlay, game, page.sequenceDialogueId);
 
   // Title: brand + CTA nằm trong vùng wash trái của art (không đè điện thoại)
   if (page.stage === "title") {
     const brand = document.createElement("div");
-    brand.className = "title-brand";
+    brand.className = previousPage === page.id ? "title-brand" : "title-brand title-enter";
     brand.innerHTML = `
       <p class="title-brand-kicker">Hồ sơ 0711 <span>Chưa khép lại</span></p>
       <h1 class="title-brand-name">Tòa nhà<br>đóng cửa.</h1>
@@ -363,6 +617,52 @@ export function renderPageView(
     stage.append(board, overlay);
     mount.replaceChildren(stage);
   }
+
+  if (seqLines.length === 0 && !game.activeDialogueId && page.stage === "intro") {
+    // fallback safe
+  }
+  stageMeta.set(mount, {
+    pageId: page.id,
+    pan,
+    mobile,
+    dialogueKey: `${game.activeDialogueId ?? ""}:${game.activeLine}`,
+    fontScale: game.save.settings.fontScale,
+    want3D,
+  });
   labelCleanup.set(mount, bindHotspotLabels(mount));
+  if (want3D) {
+    const loadingEl = document.createElement("div");
+    loadingEl.className = "scene-3d-loading";
+    loadingEl.setAttribute("aria-hidden", "true");
+    loadingEl.textContent = "Đang dựng không gian 3D...";
+    stage.append(loadingEl);
+    st3d.loading = true;
+    void import("@/scene3d/world3d")
+      .then((mod) => {
+        loadingEl.remove();
+        if (!stage.isConnected || !st3d.loading) return;
+        st3d.loading = false;
+        const ctrl = mod.mountWorld3D(stage, mount, game, {
+          onRoomWalked: (newPageId, newStage) => {
+            st3d.walkedRoom = newPageId;
+            goToStage(game.save, newStage, newPageId);
+            game.notify();
+          },
+          onSwitchTo2D: () => {
+            st3d.prefer2D = true;
+            game.notify();
+          },
+        });
+        st3d.ctrl = ctrl;
+        ctrl.setPaused(Boolean(game.overlay));
+        ctrl.syncState(game.save, game.save.pageId, false);
+      })
+      .catch(() => {
+        loadingEl.remove();
+        st3d.loading = false;
+      });
+  } else {
+    motionCleanup.set(mount, bindSceneMotion(stage));
+  }
   if (previousPage !== page.id) void applyTransition(stage, page.transitionIn, game.save.settings.reducedMotion);
 }

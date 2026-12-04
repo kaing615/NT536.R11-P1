@@ -98,6 +98,8 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   const updatePlaying = () => {
     if (!hasPlayback) return;
     const muted = audioEl.muted || audioEl.volume === 0;
+    wrap.classList.toggle("is-talking", !muted && !audioEl.paused);
+    wrap.classList.remove("is-ringing");
     msgEl.textContent = muted ? "Giọng đang tắt." : `Đang nghe máy ${buffer}`;
     retry.hidden = !muted;
     retry.textContent = muted ? "Bật giọng và nghe lại" : "Nghe lại lời thoại";
@@ -105,6 +107,8 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   const playFile = (url: string) => {
     lastFile = url;
     hasPlayback = true;
+    wrap.classList.add("is-ringing");
+    wrap.classList.remove("is-talking");
     retry.hidden = true;
     progress.hidden = false;
     progress.value = 0;
@@ -125,6 +129,7 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   });
   audioEl.addEventListener("ended", () => {
     if (!hasPlayback) return;
+    wrap.classList.remove("is-talking", "is-ringing");
     msgEl.textContent = "Đã nghe xong. Bạn có thể nghe lại lời thoại.";
     retry.textContent = "Nghe lại lời thoại";
     retry.hidden = false;
@@ -150,6 +155,8 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
     setLcd: (state, message, offline) => {
       modeEl.hidden = !offline;
       wrap.classList.toggle("is-offline", offline);
+      wrap.classList.toggle("is-ringing", state === "dialing" || state === "ringing");
+      wrap.classList.toggle("is-talking", state === "talking");
       // Tránh trùng chữ: badge offline + 1 dòng LCD ngắn
       if (offline) {
         statusEl.textContent = "";
@@ -206,6 +213,9 @@ export function mountPhonePanel(root: HTMLElement, h: PhonePanelHandlers): () =>
   wrap.querySelectorAll<HTMLButtonElement>("[data-digit]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playSfx("key");
+      digitsEl.classList.remove("is-key-pop");
+      void (digitsEl as HTMLElement).offsetWidth;
+      digitsEl.classList.add("is-key-pop");
       if (buffer.length >= 4) return;
       buffer += btn.dataset.digit!;
       digitsEl.textContent = buffer;

@@ -5,6 +5,7 @@ import ui from "@/data/ui-strings.json";
 import { addItem } from "@/engine/inventory";
 import { difficultyOf } from "@/engine/difficulty";
 import { addJournal } from "@/engine/journal";
+import { sfx } from "@/engine/sfx";
 
 const CCTV = CONTENT.cctv;
 const FRAMES = CCTV.frames;
@@ -59,8 +60,11 @@ export const cctvPuzzle: PuzzleModule = {
       const [m] = copy.splice(from, 1);
       copy.splice(to, 0, m);
       items = copy;
+      sfx("click");
       render();
-      list.querySelector<HTMLElement>(`[data-id="${m.id}"]`)?.focus();
+      const moved = list.querySelector<HTMLElement>(`[data-id="${m.id}"]`);
+      moved?.classList.add("is-moved");
+      moved?.focus();
     };
 
     const render = () => {
@@ -72,7 +76,7 @@ export const cctvPuzzle: PuzzleModule = {
         li.tabIndex = 0;
         li.dataset.id = f.id;
         li.innerHTML = `
-          <span class="cctv-cam">CAM ${escapeHtml(f.label)}</span>
+          <span class="cctv-cam"><span class="cctv-rec" aria-hidden="true"></span>CAM ${escapeHtml(f.label)}</span>
           ${timeHtml(f.id, f.time)}
           <span class="cctv-desc">${escapeHtml(f.desc)}</span>
           <span class="cctv-move">
@@ -104,6 +108,7 @@ export const cctvPuzzle: PuzzleModule = {
       const correct = items.filter((f, i) => f.id === FRAMES[i].id).length;
       if (correct === FRAMES.length) {
         ordered = true;
+        sfx("unlock");
         render();
         list.classList.add("is-solved");
         feedback.textContent = "Dòng thời gian khớp. Khung cuối: ngăn tủ 3 hé mở.";
@@ -113,6 +118,10 @@ export const cctvPuzzle: PuzzleModule = {
         return;
       }
       recordFail(ctx, "cctv_timeline", hintHost);
+      sfx("wrong");
+      wrap.classList.remove("is-shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("is-shake");
       const msg = `${correct}/${FRAMES.length} khung đúng vị trí.`;
       feedback.textContent = msg;
       ctx.announce(msg);

@@ -10,6 +10,9 @@ import { escapeHtml } from "@/puzzles/content";
 import { showToast } from "./toast";
 import { investigationStep } from "@/engine/investigation";
 import { mountDossier } from "./dossier";
+import { sfx } from "@/engine/sfx";
+
+let lastHudState = { inv: -1, journal: -1, objective: "" };
 
 export function clockClass(leftMs: number): string {
   if (!Number.isFinite(leftMs)) return "";
@@ -50,6 +53,11 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   const journal = listJournal(save);
   const diff = difficultyOf(save);
   const chapter = investigationStep(save);
+  const hasUnheardCall = Boolean(
+    (save.flags.phone_101 && !save.flags.heard101) ||
+      (save.flags.phone_102 && !save.flags.heard102) ||
+      (save.flags.phone_103 && !save.flags.heard103),
+  );
   const hintCost =
     diff.hintPenaltyMs > 0 && hintsLeft > 0 ? `, −${formatPenalty(diff.hintPenaltyMs)}` : "";
 
@@ -68,7 +76,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
       <button type="button" class="hud-btn" data-hud="note" aria-expanded="false" aria-controls="hud-note">
         Hồ sơ
       </button>
-      <button type="button" class="hud-btn" data-hud="phone" title="Gọi các máy nội bộ">
+      <button type="button" class="hud-btn${hasUnheardCall ? " is-calling" : ""}" data-hud="phone" title="Gọi các máy nội bộ">
         Điện thoại
       </button>
       </div>
@@ -117,6 +125,17 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   const inv = mount.querySelector<HTMLElement>("#hud-inv")!;
   const note = mount.querySelector<HTMLElement>("#hud-note")!;
   mountDossier(mount.querySelector<HTMLElement>("[data-dossier]")!, game);
+  if (lastHudState.inv >= 0 && items.length > lastHudState.inv) {
+    mount.querySelector('[data-hud="inv"]')?.classList.add("is-ping");
+  }
+  if (lastHudState.journal >= 0 && journal.length > lastHudState.journal) {
+    mount.querySelector('[data-hud="note"]')?.classList.add("is-ping");
+  }
+  if (lastHudState.objective && lastHudState.objective !== chapter.objective) {
+    mount.querySelector(".chapter-copy")?.classList.add("is-updated");
+    mount.querySelector(".chapter-number")?.classList.add("is-updated");
+  }
+  lastHudState = { inv: items.length, journal: journal.length, objective: chapter.objective };
   const closePanels = () => {
     inv.hidden = true;
     note.hidden = true;
@@ -135,6 +154,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
     }
   });
   mount.querySelector('[data-hud="look"]')?.addEventListener("click", (event) => {
+    sfx("click");
     const on = document.documentElement.dataset.observing !== "1";
     document.documentElement.dataset.observing = on ? "1" : "0";
     (event.currentTarget as HTMLElement).setAttribute("aria-pressed", String(on));
@@ -143,6 +163,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   mount.querySelector('[data-hud="inv"]')?.addEventListener("click", (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     const open = inv.hidden;
+    sfx(open ? "paper" : "click");
     closePanels();
     inv.hidden = !open;
     note.hidden = true;
@@ -152,6 +173,7 @@ export function renderHud(mount: HTMLElement, game: Game, openSettings: () => vo
   mount.querySelector('[data-hud="note"]')?.addEventListener("click", (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     const open = note.hidden;
+    sfx(open ? "paper" : "click");
     closePanels();
     note.hidden = !open;
     inv.hidden = true;

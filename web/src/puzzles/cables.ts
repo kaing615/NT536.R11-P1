@@ -3,6 +3,7 @@ import { mountHintBar, recordFail } from "./hint-ui";
 import { CONTENT, escapeHtml } from "./content";
 import { difficultyOf } from "@/engine/difficulty";
 import ui from "@/data/ui-strings.json";
+import { sfx } from "@/engine/sfx";
 
 const CAB = CONTENT.cables;
 
@@ -99,12 +100,23 @@ export const cablesPuzzle: PuzzleModule = {
         const y2 = rr.top + rr.height / 2 - br.top;
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         const mx = (x1 + x2) / 2;
-        path.setAttribute("d", `M${x1},${y1} C${mx},${y1 + 18} ${mx},${y2 + 18} ${x2},${y2}`);
+        const d = `M${x1},${y1} C${mx},${y1 + 18} ${mx},${y2 + 18} ${x2},${y2}`;
+        const stroke = getComputedStyle(L).getPropertyValue("--jack").trim() || "#ccc";
+        path.setAttribute("class", "cable-wire");
+        path.setAttribute("d", d);
         path.setAttribute("fill", "none");
-        path.setAttribute("stroke", getComputedStyle(L).getPropertyValue("--jack").trim() || "#ccc");
+        path.setAttribute("stroke", stroke);
         path.setAttribute("stroke-width", "5");
         path.setAttribute("stroke-linecap", "round");
         svg.append(path);
+        const pulse = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        pulse.setAttribute("class", "cable-pulse");
+        pulse.setAttribute("d", d);
+        pulse.setAttribute("fill", "none");
+        pulse.setAttribute("stroke", "#fff8dc");
+        pulse.setAttribute("stroke-width", "2");
+        pulse.setAttribute("stroke-linecap", "round");
+        svg.append(pulse);
       }
       rightCol.querySelectorAll<HTMLElement>(".cable-port").forEach((port) => {
         const owner = [...links].find(([, r]) => r === port.dataset.id)?.[0];
@@ -119,6 +131,7 @@ export const cablesPuzzle: PuzzleModule = {
       if (links.size !== CAB.left.length) return;
       if (cablesSolved(links)) {
         done = true;
+        wrap.classList.add("is-powered");
         power.textContent = "Đèn nguồn: SÁNG — BÍP!";
         power.classList.add("is-on");
         ctx.save.flags.cables_complete = true;
@@ -128,6 +141,7 @@ export const cablesPuzzle: PuzzleModule = {
         return;
       }
       recordFail(ctx, "cable_patch", hintHost);
+      sfx("spark");
       power.textContent = "CHẬP! Cầu dao nhảy — các dây bật ra.";
       ctx.announce("Chập điện — nối sai. Các dây đã bật ra.");
       wrap.classList.remove("is-spark");
@@ -145,6 +159,7 @@ export const cablesPuzzle: PuzzleModule = {
         if (l === leftId || r === rightId) links.delete(l);
       }
       links.set(leftId, rightId);
+      sfx("plug");
       drawLinks();
       checkWin();
     };

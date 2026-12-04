@@ -4,6 +4,7 @@ import { CONTENT } from "./content";
 import { difficultyOf } from "@/engine/difficulty";
 import ui from "@/data/ui-strings.json";
 import { LOCAL_CLIPS } from "@/phone/clips";
+import { sfx } from "@/engine/sfx";
 
 /** Bỏ dấu + thường hoá để chấp nhận KHAI / khai / Khải. */
 export function normalizeName(raw: string): string {
@@ -118,9 +119,12 @@ export const terminalPuzzle: PuzzleModule = {
 
     const submit = () => {
       if (paintLock()) return;
+      sfx("click");
       const result = checkTerminal(nameInput.value, pinInput?.value ?? "", needsPin);
       if (result === "ok") {
         screen.textContent = ui.terminal.ok;
+        screen.classList.remove("is-denied");
+        screen.classList.add("is-granted");
         ctx.save.flags.terminal_complete = true;
         ctx.save.flags.phone_102 = true;
         ctx.announce(ui.puzzle.win);
@@ -128,6 +132,13 @@ export const terminalPuzzle: PuzzleModule = {
         return;
       }
       recordFail(ctx, "terminal_password", hintHost);
+      sfx("wrong");
+      screen.classList.remove("is-denied");
+      void screen.offsetWidth;
+      screen.classList.add("is-denied");
+      wrap.classList.remove("is-shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("is-shake");
       const streak = Number(ctx.save.flags.terminal_streak ?? 0) + 1;
       ctx.save.flags.terminal_streak = streak;
       screen.textContent =

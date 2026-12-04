@@ -2,6 +2,7 @@ import ui from "@/data/ui-strings.json";
 import { mockDoorCheck } from "./mock-server";
 import type { PhoneController } from "@/phone/controller";
 import { LOCAL_CLIPS } from "@/phone/clips";
+import { sfx } from "@/engine/sfx";
 
 export interface DoorKeypadHandlers {
   onWin: () => void;
@@ -55,7 +56,20 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
   root.append(wrap);
 
   let buffer = "";
-  const dots = wrap.querySelector("[data-dots]")!;
+  const dots = wrap.querySelector<HTMLElement>("[data-dots]")!;
+
+  const pulseDots = () => {
+    dots.classList.remove("is-pop");
+    void dots.offsetWidth;
+    dots.classList.add("is-pop");
+  };
+
+  const shakeWrong = () => {
+    sfx("wrong");
+    wrap.classList.remove("is-shake");
+    void wrap.offsetWidth;
+    wrap.classList.add("is-shake");
+  };
 
   const refreshDots = () => {
     const shown = buffer.split("").join(" ");
@@ -84,6 +98,7 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
       refreshLights();
       buffer = "";
       refreshDots();
+      shakeWrong();
       h.announce(`Sai — còn ${triesLeft} lần`);
     },
     onClipStart: (clip) => h.announce(`Clip: ${clip}`),
@@ -100,15 +115,18 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
     btn.addEventListener("click", async () => {
       const k = btn.dataset.key!;
       if (k === "clear") {
+        sfx("click");
         buffer = "";
         refreshDots();
         return;
       }
       if (k === "ok") {
         if (buffer.length !== 3) {
+          shakeWrong();
           h.announce("Cần đủ 3 chữ số");
           return;
         }
+        sfx("click");
         if (useSip) {
           h.announce("Đã gửi DTMF — chờ phản hồi Asterisk…");
           return;
@@ -118,12 +136,15 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
         buffer = "";
         refreshDots();
         if (result.ok) {
+          sfx("unlock");
           h.onWin();
           return;
         }
         h.setTries(result.triesLeft);
         refreshLights();
+        shakeWrong();
         if (result.ending === "alarm") {
+          sfx("alarm");
           h.onAlarm();
           return;
         }
@@ -138,8 +159,10 @@ export function mountDoorKeypad(root: HTMLElement, h: DoorKeypadHandlers): () =>
         return;
       }
       if (buffer.length >= 3) return;
+      sfx("beep");
       buffer += k;
       refreshDots();
+      pulseDots();
       h.phone?.sendDoorDigit(k);
     });
   });

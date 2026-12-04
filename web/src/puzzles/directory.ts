@@ -2,6 +2,7 @@ import type { PuzzleModule, PuzzleContext } from "./types";
 import { mountHintBar, recordFail } from "./hint-ui";
 import { CONTENT, escapeHtml, shuffleNotIdentity, type PaperPiece } from "./content";
 import { difficultyOf } from "@/engine/difficulty";
+import { sfx } from "@/engine/sfx";
 import ui from "@/data/ui-strings.json";
 
 const DIR = CONTENT.directory;
@@ -89,6 +90,7 @@ export const directoryPuzzle: PuzzleModule = {
           selected = p.id;
         });
         btn.addEventListener("click", () => {
+          sfx("paper");
           selected = p.id;
           piecesHost.querySelectorAll(".dir-piece").forEach((n) => n.classList.remove("is-sel"));
           btn.classList.add("is-sel");
@@ -101,7 +103,9 @@ export const directoryPuzzle: PuzzleModule = {
       if (!placed.every(Boolean)) return;
       if (placed.every((p, i) => p === ORDER[i])) {
         done = true;
-        wrap.querySelector<HTMLElement>(".dir-result")!.hidden = false;
+        const resultEl = wrap.querySelector<HTMLElement>(".dir-result")!;
+        resultEl.hidden = false;
+        resultEl.classList.add("is-solved-reveal");
         feedback.textContent = "";
         ctx.save.flags.directory_complete = true;
         ctx.save.flags.phone_101 = true;
@@ -110,6 +114,7 @@ export const directoryPuzzle: PuzzleModule = {
         return;
       }
       recordFail(ctx, "directory_torn", hintHost);
+      sfx("wrong");
       const msg = placed.includes(DIR.decoy.id)
         ? "Có một mảnh không thuộc tờ danh bạ này."
         : "Chữ ở mép xé không khớp nhau.";
@@ -130,7 +135,12 @@ export const directoryPuzzle: PuzzleModule = {
       }
       placed[slotIndex] = pieceId;
       selected = null;
+      sfx("paper");
       renderSlots();
+      const targetSlot = slots[slotIndex];
+      targetSlot.classList.remove("is-snapped");
+      void targetSlot.offsetWidth;
+      targetSlot.classList.add("is-snapped");
       renderPieces();
       checkWin();
     };
