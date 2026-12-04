@@ -1563,6 +1563,57 @@ body:has(.prop-inspector) .fp-crosshair {
   }
 }
 
+/* 12b. Fullscreen Mode (edge-to-edge 3D + maximized 2D stage) */
+html[data-fullscreen="1"] .page-mount:has(.page-stage.is-3d-active),
+html:fullscreen .page-mount:has(.page-stage.is-3d-active) {
+  padding: 0;
+  min-height: 100dvh;
+}
+html[data-fullscreen="1"] .page-stage.is-3d-active,
+html:fullscreen .page-stage.is-3d-active {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  aspect-ratio: auto;
+}
+html[data-fullscreen="1"] .app-shell:has(.page-stage.is-3d-active) .investigation-bar,
+html:fullscreen .app-shell:has(.page-stage.is-3d-active) .investigation-bar {
+  padding: 10px 24px 18px;
+  background: linear-gradient(180deg, rgba(17, 30, 37, 0.88) 0%, rgba(17, 30, 37, 0.48) 70%, transparent 100%);
+  border-bottom: 0;
+  pointer-events: none;
+}
+html[data-fullscreen="1"] .app-shell:has(.page-stage.is-3d-active) .hud-mount,
+html:fullscreen .app-shell:has(.page-stage.is-3d-active) .hud-mount {
+  padding: 10px 24px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(17, 30, 37, 0.9) 0%, rgba(17, 30, 37, 0.52) 75%, transparent 100%);
+  border-top: 0;
+}
+html[data-fullscreen="1"] .page-stage.is-3d-active .fp-controls,
+html[data-fullscreen="1"] .page-stage.is-3d-active .fp-minimap,
+html:fullscreen .page-stage.is-3d-active .fp-controls,
+html:fullscreen .page-stage.is-3d-active .fp-minimap {
+  top: calc(var(--scene-top, 76px) + 6px);
+}
+html[data-fullscreen="1"] .page-stage.is-3d-active .fp-hint,
+html[data-fullscreen="1"] .page-stage.is-3d-active .fp-focus-prompt,
+html:fullscreen .page-stage.is-3d-active .fp-hint,
+html:fullscreen .page-stage.is-3d-active .fp-focus-prompt {
+  bottom: calc(var(--scene-bottom, 64px) + 8px);
+}
+html[data-fullscreen="1"] .page-stage.is-3d-active .dialogue-layer,
+html:fullscreen .page-stage.is-3d-active .dialogue-layer {
+  inset: calc(var(--scene-top, 76px) + 8px) 4% calc(var(--scene-bottom, 64px) + 14px);
+}
+html[data-fullscreen="1"] .page-mount:has(.page-stage.has-fp-camera),
+html:fullscreen .page-mount:has(.page-stage.has-fp-camera) {
+  padding: calc(var(--scene-top, 84px) + 6px) 10px calc(var(--scene-bottom, 68px) + 6px);
+}
+html[data-fullscreen="1"] .page-stage.has-fp-camera,
+html:fullscreen .page-stage.has-fp-camera {
+  width: min(calc((100dvh - var(--scene-top, 84px) - var(--scene-bottom, 68px) - 12px) * 16 / 9), calc(100vw - 20px));
+}
+
 /* 13. Accessibility Overrides (Flash Opt-out & Reduced Motion) */
 html[data-allow-flash="0"] .fx-flash,
 html[data-allow-flash="0"] .fx-beacon,

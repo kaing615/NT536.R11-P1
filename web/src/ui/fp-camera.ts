@@ -1,6 +1,7 @@
 import type { Game } from "@/engine/game";
 import { sfx } from "@/engine/sfx";
 import { isReducedMotion } from "./scene-motion";
+import { RESET_ICON, syncFullscreenButton, toggleFullscreen } from "./fullscreen";
 
 export interface FirstPersonCamera {
   focusOn: (xPct: number, yPct: number, zoom?: number) => void;
@@ -71,8 +72,9 @@ export function bindFirstPersonCamera(
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 6.5H7.5L11 4V12L7.5 9.5H3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.5 5.5L14 4.5M12.5 8H14.5M12.5 10.5L14 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
     <button type="button" class="fp-btn" data-fp="reset" title="Đặt lại toàn cảnh (R)" aria-label="Đặt lại toàn cảnh" disabled>
-      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 5.5V2.5H5.5M10.5 2.5H13.5V5.5M13.5 10.5V13.5H10.5M5.5 13.5H2.5V10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ${RESET_ICON}
     </button>
+    <button type="button" class="fp-btn" data-fp="fullscreen" title="Toàn màn hình (Alt+Enter)" aria-label="Toàn màn hình" aria-pressed="false"></button>
   `;
 
   const compass = document.createElement("div");
@@ -98,6 +100,8 @@ export function bindFirstPersonCamera(
   const zoomLabel = controls.querySelector<HTMLElement>("[data-fp-zoom]")!;
   const resetBtn = controls.querySelector<HTMLButtonElement>('[data-fp="reset"]')!;
   const flashBtn = controls.querySelector<HTMLButtonElement>('[data-fp="flashlight"]')!;
+  const fullBtn = controls.querySelector<HTMLButtonElement>('[data-fp="fullscreen"]')!;
+  const unbindFullscreen = syncFullscreenButton(fullBtn);
   const compassBar = compass.querySelector<HTMLElement>("[data-fp-compass]")!;
 
   const canControl = (target: EventTarget | null): boolean => {
@@ -515,6 +519,11 @@ export function bindFirstPersonCamera(
     reset();
     sfx("click");
   });
+  fullBtn.addEventListener("click", (ev) => {
+    (ev.currentTarget as HTMLElement).blur();
+    sfx("click");
+    void toggleFullscreen();
+  });
 
   stage.addEventListener("pointermove", onPointerMove, { passive: true });
   stage.addEventListener("pointerdown", onPointerDown);
@@ -547,6 +556,7 @@ export function bindFirstPersonCamera(
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
+      unbindFullscreen();
       controls.remove();
       compass.remove();
       crosshair.remove();

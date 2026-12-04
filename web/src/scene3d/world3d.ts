@@ -5,6 +5,7 @@ import { canEnterStage } from "@/engine/state-machine";
 import { sfx } from "@/engine/sfx";
 import type { HotspotDef, SaveData, StageId } from "@/engine/types";
 import { buildFloor7, detectRoom, ROOM_ZONES } from "./floor7";
+import { RESET_ICON, syncFullscreenButton, toggleFullscreen } from "@/ui/fullscreen";
 import type { Interactable3D, RoomPageId, World3DController } from "./types";
 
 const WALK_KEYS = new Set([
@@ -159,8 +160,9 @@ export function mountWorld3D(
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 6.5H7.5L11 4V12L7.5 9.5H3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.5 5.5L14 4.5M12.5 8H14.5M12.5 10.5L14 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
     <button type="button" class="fp-btn" data-fp3d="reset" title="Đặt lại vị trí trong phòng (R)" aria-label="Đặt lại vị trí">
-      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 5.5V2.5H5.5M10.5 2.5H13.5V5.5M13.5 10.5V13.5H10.5M5.5 13.5H2.5V10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ${RESET_ICON}
     </button>
+    <button type="button" class="fp-btn" data-fp3d="fullscreen" title="Toàn màn hình (Alt+Enter)" aria-label="Toàn màn hình" aria-pressed="false"></button>
     <button type="button" class="fp-btn fp-btn-text" data-fp3d="mode2d" title="Chuyển về chế độ minh họa 2D">2D</button>
   `;
 
@@ -204,6 +206,8 @@ export function mountWorld3D(
 
   const fpsBtn = controls.querySelector<HTMLButtonElement>('[data-fp3d="fps"]')!;
   const flashBtn = controls.querySelector<HTMLButtonElement>('[data-fp3d="flashlight"]')!;
+  const fullBtn = controls.querySelector<HTMLButtonElement>('[data-fp3d="fullscreen"]')!;
+  const unbindFullscreen = syncFullscreenButton(fullBtn);
   const playerMarker = minimap.querySelector<SVGGElement>("[data-mm-player]")!;
 
   // Player state
@@ -489,6 +493,7 @@ export function mountWorld3D(
         return;
       }
       if (
+        !ev.altKey &&
         (ev.code === "Space" || ev.code === "Enter" || ev.code === "KeyE") &&
         !ev.repeat &&
         !targetEl?.closest(".hud-bar, .hud-panel, .modal, .dialogue-next")
@@ -550,6 +555,11 @@ export function mountWorld3D(
     (ev.currentTarget as HTMLElement).blur();
     teleportToRoom(currentRoom);
     sfx("click");
+  });
+  fullBtn.addEventListener("click", (ev) => {
+    (ev.currentTarget as HTMLElement).blur();
+    sfx("click");
+    void toggleFullscreen();
   });
   controls.querySelector('[data-fp3d="mode2d"]')?.addEventListener("click", (ev) => {
     (ev.currentTarget as HTMLElement).blur();
@@ -763,6 +773,7 @@ export function mountWorld3D(
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
+      unbindFullscreen();
       if (document.pointerLockElement === renderer.domElement) {
         document.exitPointerLock();
       }

@@ -13,12 +13,14 @@ import {
   TOAST_BONUS_EVENT,
 } from "@/engine/clock";
 import { mountAmbience } from "./ambience";
+import { sfx } from "@/engine/sfx";
 import { TOAST_EVENT } from "./toast";
 import { addJournal, type JournalKey } from "@/engine/journal";
 import { renderPageView } from "./page";
 import { openSettingsModal } from "./settings";
 import { clearOverlayHost, ensureOverlayHost, showOverlayHost } from "./overlay-host";
 import { mountEndingOverlay } from "./ending";
+import { toggleFullscreen } from "./fullscreen";
 import { trapDialogFocus } from "./focus";
 import phoneDialogue from "@/data/phone-dialogue.json";
 import { EXT_CLIP } from "@/phone/types";
@@ -258,7 +260,13 @@ export function mountApp(root: HTMLElement): Game {
   });
 
   window.addEventListener("keydown", (ev) => {
-    if (ev.key === " " || ev.key === "Enter") {
+    if (ev.altKey && ev.key === "Enter" && !ev.repeat) {
+      ev.preventDefault();
+      sfx("click");
+      void toggleFullscreen();
+      return;
+    }
+    if ((ev.key === " " || (ev.key === "Enter" && !ev.altKey))) {
       const t = ev.target as HTMLElement;
       if (t.closest("button, input, textarea, select, .hud-panel, .modal")) return;
       if (t.closest(".puzzle-shell") || t.closest(".phone-panel") || t.closest(".door-keypad"))
